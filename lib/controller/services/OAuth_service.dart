@@ -9,8 +9,8 @@ import 'auth_service.dart';
 class OAuthService {
   static final GoogleSignIn _googleSignIn = GoogleSignIn(
     scopes: ['email', 'profile'],
-    // add a Server client ID
-    // serverClientId: 'the SERVER_CLIENT_ID.apps.googleusercontent.com',
+    serverClientId:
+        "174845136526-93l9gls6th7jq4fspsicofjbgudk9q4q.apps.googleusercontent.com",
   );
   static Future<bool> signInWithGoogle(BuildContext context) async {
     try {
@@ -21,7 +21,8 @@ class OAuthService {
         Log.w('<OAUTH_SERVICE> Google sign in cancelled by user');
         return false;
       }
-      final GoogleSignInAuthentication googleAuth = await googleUser.authentication;
+      final GoogleSignInAuthentication googleAuth =
+          await googleUser.authentication;
 
       if (googleAuth.idToken == null) {
         throw Exception('Google ID token not available');
@@ -33,10 +34,15 @@ class OAuthService {
       final response = await http.post(
         Uri.parse('${ApiConfig.authUrl}/google'),
         headers: {'Content-Type': 'application/json'},
-        body: json.encode({'idToken': googleAuth.idToken, 'accessToken': googleAuth.accessToken}),
+        body: json.encode({
+          'idToken': googleAuth.idToken,
+          'accessToken': googleAuth.accessToken,
+        }),
       );
 
-      Log.d('<OAUTH_SERVICE> Backend response: ${response.statusCode}, body: ${response.body}');
+      Log.d(
+        '<OAUTH_SERVICE> Backend response: ${response.statusCode}, body: ${response.body}',
+      );
 
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
@@ -73,7 +79,9 @@ class OAuthService {
             ),
             backgroundColor: const Color(0xFFEF4444),
             behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
           ),
         );
       }
@@ -83,7 +91,10 @@ class OAuthService {
 
   static Future<bool> signInWithApple(BuildContext context) async {
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Apple OAuth not implemented in backend yet'), backgroundColor: Color(0xFFF59E0B)),
+      const SnackBar(
+        content: Text('Apple OAuth not implemented in backend yet'),
+        backgroundColor: Color(0xFFF59E0B),
+      ),
     );
     return false;
   }
