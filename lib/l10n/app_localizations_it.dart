@@ -850,4 +850,20 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get failedToGetResponse => 'Impossibile ottenere risposta';
+
+  @override
+  String get lessLikeThis => 'Less like this';
+
+  @override
+  String hideStoriesFrom(String source) {
+    return 'Hide stories from $source';
+  }
+
+  @override
+  String notInterestedIn(String topic) {
+    return 'Not interested in $topic';
+  }
+
+  @override
+  String get feedbackThanks => 'Got it. You\'ll see less like this.';
 }

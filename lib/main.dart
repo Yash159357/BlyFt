@@ -1,3 +1,4 @@
+import 'package:blyft/controller/services/event_tracker.dart';
 import 'package:blyft/views/inner_screens/about_screen.dart';
 import 'package:blyft/views/inner_screens/contact_screen.dart';
 import 'package:flutter/material.dart';
@@ -427,6 +428,9 @@ void main() async {
     Log.d("[Main][main]: Initializing ApiService");
     await backend.ApiService().initializeTokens();
     Log.i("[Main][main]: ApiService initialization completed");
+
+    // Reading signals for the personalised feed (batched, flushed on pause).
+    EventTracker.instance.start();
 
     Log.d("[Main][main]: Initializing notification service");
     final notificationService = NotificationService();

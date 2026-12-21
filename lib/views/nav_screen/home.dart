@@ -22,6 +22,7 @@ import 'package:blyft/l10n/app_localizations.dart';
 import '../common_widgets/end_of_news.dart';
 import '../common_widgets/tutorial_overlay_widget.dart';
 import '../../controller/services/backend_service.dart';
+import 'package:blyft/controller/services/event_tracker.dart';
 
 class HomeScreen extends StatelessWidget {
   final NewsCategory category;
@@ -54,6 +55,20 @@ class _HomeScreenContentState extends State<_HomeScreenContent> {
   final GlobalKey _dislikeKey = GlobalKey();
   final GlobalKey _speakerKey = GlobalKey();
 
+  // Reading signals: how long each card stayed on screen.
+  List<Article> _articles = const [];
+  int _shownIndex = 0;
+  DateTime _shownAt = DateTime.now();
+
+  void _recordDwell() {
+    if (_shownIndex < _articles.length) {
+      EventTracker.instance.trackView(
+        _articles[_shownIndex],
+        DateTime.now().difference(_shownAt),
+      );
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -70,6 +85,8 @@ class _HomeScreenContentState extends State<_HomeScreenContent> {
     }
 
     _pageController = PageController(initialPage: initialPage);
+    _shownIndex = initialPage;
+    _shownAt = DateTime.now();
 
     // Check if tutorial should be shown
     _checkTutorial();
@@ -113,6 +130,7 @@ class _HomeScreenContentState extends State<_HomeScreenContent> {
 
   @override
   void dispose() {
+    _recordDwell();
     _pageController.dispose();
     super.dispose();
   }
@@ -167,6 +185,7 @@ class _HomeScreenContentState extends State<_HomeScreenContent> {
 
   Widget _buildNewsViewPager(BuildContext context, NewsLoaded state) {
     final articles = state.articles;
+    _articles = articles;
     if (articles.isEmpty) {
       return  Center(
         child: Text(
@@ -197,6 +216,9 @@ class _HomeScreenContentState extends State<_HomeScreenContent> {
                         : articles.length + 1,
                 onPageChanged: (index) {
                   Log.i("HOME: User scrolled to page $index");
+                  _recordDwell();
+                  _shownIndex = index;
+                  _shownAt = DateTime.now();
                   context.read<NewsBloc>().add(UpdateNewsIndex(index));
 
                   if (!state.hasReachedMax && index >= articles.length - 3) {
@@ -444,6 +466,7 @@ class _NewsCardState extends State<_NewsCard> {
   }
 
   Future<void> _handleShare() async {
+    EventTracker.instance.trackShare(widget.article);
     try {
       // Prepare article data for the API
       final articleData = {
@@ -486,6 +509,47 @@ class _NewsCardState extends State<_NewsCard> {
       );
       Log.e('Share error, shared original URL', e);
     }
+  }
+
+  void _showLessLikeThis() {
+    final l10n = AppLocalizations.of(context)!;
+    final article = widget.article;
+    final messenger = ScaffoldMessenger.of(context);
+    void done(void Function(Article) send) {
+      send(article);
+      Navigator.of(context).pop();
+      messenger.showSnackBar(SnackBar(content: Text(l10n.feedbackThanks)));
+    }
+
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder:
+          (sheetContext) => SafeArea(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ListTile(
+                  title: Text(
+                    l10n.lessLikeThis,
+                    style: Theme.of(sheetContext).textTheme.titleMedium,
+                  ),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.block),
+                  title: Text(l10n.hideStoriesFrom(article.sourceName)),
+                  onTap: () => done(EventTracker.instance.hideSource),
+                ),
+                if (article.category != null)
+                  ListTile(
+                    leading: const Icon(Icons.thumb_down_alt_outlined),
+                    title: Text(l10n.notInterestedIn(article.category!)),
+                    onTap: () => done(EventTracker.instance.notInterested),
+                  ),
+              ],
+            ),
+          ),
+    );
   }
 
   @override
@@ -817,6 +881,7 @@ class _NewsCardState extends State<_NewsCard> {
                       ),
                       onPressed: () {
                         Log.i('HOME.DART: Opening article URL: ${widget.article.url}');
+                        EventTracker.instance.trackReadFull(widget.article);
                         _launchUrl(widget.article.url);
                       },
                     ),
@@ -827,6 +892,15 @@ class _NewsCardState extends State<_NewsCard> {
                         size: 28,
                       ),
                       onPressed: _handleShare,
+                    ),
+                    IconButton(
+                      tooltip: AppLocalizations.of(context)!.lessLikeThis,
+                      icon: const Icon(
+                        Icons.more_horiz_rounded,
+                        color: Colors.white,
+                        size: 28,
+                      ),
+                      onPressed: _showLessLikeThis,
                     ),
 
                     Spacer(),

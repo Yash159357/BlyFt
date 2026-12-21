@@ -1713,6 +1713,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Failed to get response'**
   String get failedToGetResponse;
+
+  /// No description provided for @lessLikeThis.
+  ///
+  /// In en, this message translates to:
+  /// **'Less like this'**
+  String get lessLikeThis;
+
+  /// No description provided for @hideStoriesFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide stories from {source}'**
+  String hideStoriesFrom(String source);
+
+  /// No description provided for @notInterestedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Not interested in {topic}'**
+  String notInterestedIn(String topic);
+
+  /// No description provided for @feedbackThanks.
+  ///
+  /// In en, this message translates to:
+  /// **'Got it. You\'ll see less like this.'**
+  String get feedbackThanks;
 }
 
 class _AppLocalizationsDelegate

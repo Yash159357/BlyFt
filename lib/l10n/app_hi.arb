@@ -345,5 +345,9 @@
   "pleaseEnterReason": "कृपया एक कारण दर्ज करें (अधिकतम 50 वर्ण)",
   "maxAllowed50Chars": "अधिकतम अनुमत 50 वर्ण",
   "pleaseSpecifyMax50": "कृपया निर्दिष्ट करें (अधिकतम 50 वर्ण)",
-  "failedToGetResponse": "प्रतिक्रिया प्राप्त करने में विफल"
+  "failedToGetResponse": "प्रतिक्रिया प्राप्त करने में विफल",
+  "lessLikeThis": "इस तरह की खबरें कम दिखाएँ",
+  "hideStoriesFrom": "{source} की खबरें छिपाएँ",
+  "notInterestedIn": "{topic} में रुचि नहीं",
+  "feedbackThanks": "ठीक है। आपको ऐसी खबरें कम दिखेंगी।"
 }

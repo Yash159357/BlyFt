@@ -1,1 +1,50 @@
-{}
+{
+  "de": [
+    "lessLikeThis",
+    "hideStoriesFrom",
+    "notInterestedIn",
+    "feedbackThanks"
+  ],
+
+  "es": [
+    "lessLikeThis",
+    "hideStoriesFrom",
+    "notInterestedIn",
+    "feedbackThanks"
+  ],
+
+  "fr": [
+    "lessLikeThis",
+    "hideStoriesFrom",
+    "notInterestedIn",
+    "feedbackThanks"
+  ],
+
+  "it": [
+    "lessLikeThis",
+    "hideStoriesFrom",
+    "notInterestedIn",
+    "feedbackThanks"
+  ],
+
+  "ja": [
+    "lessLikeThis",
+    "hideStoriesFrom",
+    "notInterestedIn",
+    "feedbackThanks"
+  ],
+
+  "ru": [
+    "lessLikeThis",
+    "hideStoriesFrom",
+    "notInterestedIn",
+    "feedbackThanks"
+  ],
+
+  "zh": [
+    "lessLikeThis",
+    "hideStoriesFrom",
+    "notInterestedIn",
+    "feedbackThanks"
+  ]
+}

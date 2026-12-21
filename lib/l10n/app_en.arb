@@ -1139,5 +1139,11 @@
   "failedToGetResponse": "Failed to get response",
   "@failedToGetResponse": {
     "description": "Error message when AI service fails to respond"
-  }
+  },
+  "lessLikeThis": "Less like this",
+  "hideStoriesFrom": "Hide stories from {source}",
+  "@hideStoriesFrom": {"placeholders": {"source": {"type": "String"}}},
+  "notInterestedIn": "Not interested in {topic}",
+  "@notInterestedIn": {"placeholders": {"topic": {"type": "String"}}},
+  "feedbackThanks": "Got it. You'll see less like this."
 }
