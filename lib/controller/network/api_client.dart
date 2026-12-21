@@ -63,8 +63,12 @@ class ApiClient {
     Map<String, String>? query,
   }) => _send('GET', path, auth: auth, query: query);
 
-  Future<ApiResult> post(String path, {Object? body, bool auth = true}) =>
-      _send('POST', path, body: body, auth: auth);
+  Future<ApiResult> post(
+    String path, {
+    Object? body,
+    bool auth = true,
+    Duration? timeout,
+  }) => _send('POST', path, body: body, auth: auth, timeout: timeout);
 
   Future<ApiResult> put(String path, {Object? body, bool auth = true}) =>
       _send('PUT', path, body: body, auth: auth);
@@ -78,6 +82,7 @@ class ApiClient {
     Object? body,
     bool auth = true,
     Map<String, String>? query,
+    Duration? timeout,
   }) async {
     await _tokens.load();
     var response = await _raw(
@@ -86,6 +91,7 @@ class ApiClient {
       body: body,
       auth: auth,
       query: query,
+      timeout: timeout,
     );
 
     if (response.statusCode == 401 && auth && _tokens.refreshToken != null) {
@@ -96,6 +102,7 @@ class ApiClient {
           body: body,
           auth: auth,
           query: query,
+          timeout: timeout,
         );
       }
     }
@@ -108,6 +115,7 @@ class ApiClient {
     Object? body,
     required bool auth,
     Map<String, String>? query,
+    Duration? timeout,
   }) async {
     final uri = Uri.parse('$_baseUrl$path').replace(queryParameters: query);
     final request = http.Request(method, uri)
@@ -122,7 +130,9 @@ class ApiClient {
     }
 
     try {
-      final streamed = await _http.send(request).timeout(timeout);
+      final streamed = await _http
+          .send(request)
+          .timeout(timeout ?? this.timeout);
       return await http.Response.fromStream(streamed);
     } on TimeoutException {
       throw ApiNetworkException('Request timed out: $method $path');

@@ -1,54 +1,41 @@
-import 'dart:async';
-import 'dart:convert';
-
-import 'package:blyft/controller/services/auth_service.dart' as auth;
-import 'package:blyft/controller/services/backend_service.dart' as backend;
-import 'package:blyft/utils/api_config.dart';
+import 'package:blyft/controller/network/api_client.dart';
+import 'package:blyft/controller/network/token_store.dart';
 import 'package:blyft/utils/logger.dart';
-import 'package:http/http.dart' as http;
 
 /// Sends chat prompts to the BlyFt backend, which calls Gemini server-side.
 ///
 /// The app no longer holds any Gemini API key: the backend owns the key,
-/// the model choice and rate limiting. Requests are authenticated with the
-/// logged-in user's access token.
+/// the model choice and rate limiting. Requests are authenticated (and the
+/// session refreshed when needed) by [ApiClient].
 class GeminiFlashService {
   static const Duration _timeout = Duration(seconds: 45);
 
   Future<String> getFreeResponse(String input) async {
-    final token =
-        auth.AuthService().accessToken ?? backend.ApiService().accessToken;
-    if (token == null) {
+    await TokenStore.instance.load();
+    if (!TokenStore.instance.hasSession) {
       throw Exception('Please log in to use the chat assistant');
     }
 
+    final ApiResult response;
     try {
-      final response = await http
-          .post(
-            Uri.parse('${ApiConfig.baseUrl}/gemini/generate'),
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': 'Bearer $token',
-            },
-            body: jsonEncode({'input': input}),
-          )
-          .timeout(_timeout);
-
-      return _processResponse(response);
-    } on http.ClientException catch (e) {
-      throw Exception('Network error: ${e.message}');
-    } on TimeoutException {
-      throw Exception('Request timed out');
+      response = await ApiClient.instance.post(
+        '/gemini/generate',
+        body: {'input': input},
+        timeout: _timeout,
+      );
+    } on ApiNetworkException catch (e) {
+      throw Exception(
+        e.message.contains('timed out') ? 'Request timed out' : 'Network error',
+      );
     }
+    return _processResponse(response);
   }
 
-  String _processResponse(http.Response response) {
-    Map<String, dynamic>? body;
-    try {
-      body = jsonDecode(response.body) as Map<String, dynamic>;
-    } catch (_) {
-      body = null;
-    }
+  String _processResponse(ApiResult response) {
+    final body =
+        response.data is Map<String, dynamic>
+            ? response.data as Map<String, dynamic>
+            : null;
 
     if (response.statusCode == 200 && body?['success'] == true) {
       final text = body?['data']?['text'];
