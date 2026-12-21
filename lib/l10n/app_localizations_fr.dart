@@ -929,4 +929,28 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get topicLifestyle => 'Lifestyle';
+
+  @override
+  String get chatStop => 'Stop';
+
+  @override
+  String get chatStopped => 'Stopped';
+
+  @override
+  String get chatActionSummarize => 'Summarise';
+
+  @override
+  String get chatActionEli15 => 'Explain simply';
+
+  @override
+  String get chatActionKeyFacts => 'Key facts';
+
+  @override
+  String get chatActionTimeline => 'Timeline';
+
+  @override
+  String get chatActionBothSides => 'Both sides';
+
+  @override
+  String get chatActionTranslate => 'Translate';
 }

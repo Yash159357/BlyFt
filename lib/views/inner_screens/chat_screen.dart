@@ -3,7 +3,8 @@ import 'dart:ui';
 
 import 'package:blyft/controller/bloc/chat_bloc/chat_bloc.dart';
 import 'package:blyft/controller/cubit/theme/theme_cubit.dart';
-import 'package:blyft/controller/services/gemini_service.dart';
+import 'package:blyft/models/chat_models.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:blyft/models/article_model.dart';
 import 'package:blyft/models/theme_model.dart';
 import 'package:flutter/material.dart';
@@ -27,7 +28,6 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
   late Animation<double> _fadeAnimation, _pulseAnimation;
   late Animation<Offset> _slideAnimation;
   bool _isComposing = false;
-  String _pendingMessage = '';
   final Set<int> _reportedMessages = {};
 
   @override
@@ -330,8 +330,13 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
     return BlocProvider(
       create: (context) {
         Log.i('CHAT_SCREEN: Initializing chat with Gemini');
-        return ChatBloc(geminiService: GeminiFlashService())
-          ..add(InitializeChat(article: widget.article));
+        return ChatBloc()
+          ..add(
+            InitializeChat(
+              article: widget.article,
+              lang: Localizations.localeOf(context).languageCode,
+            ),
+          );
       },
       child: Scaffold(
         backgroundColor: theme.colorScheme.surface,
@@ -353,6 +358,7 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
                 _buildGlassAppBar(appTheme),
                 _buildFloatingArticleCard(appTheme),
                 Expanded(child: _buildMessageList(appTheme)),
+                _buildSuggestions(appTheme),
                 _buildGlassInputField(appTheme),
               ],
             ),
@@ -572,7 +578,6 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
           );
           _scrollToBottom();
         } else if (state is MessageSending) {
-          Log.i('CHAT_SCREEN: Sending message...');
           _scrollToBottom();
         }
       },
@@ -599,10 +604,9 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
                           _buildAiMessage(
                             conversation.response,
                             appTheme,
-                            shouldAnimate:
-                                index ==
-                                state.chatWindow.conversations.length - 1,
                             messageIndex: index,
+                            citations: conversation.citations,
+                            stopped: conversation.stopped,
                           ),
                           const Gap(24),
                         ],
@@ -628,8 +632,9 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
                     _buildAiMessage(
                       conversation.response,
                       appTheme,
-                      shouldAnimate: false,
                       messageIndex: index,
+                      citations: conversation.citations,
+                      stopped: conversation.stopped,
                     ),
                     const Gap(24),
                   ],
@@ -637,9 +642,17 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
               } else {
                 return Column(
                   children: [
-                    _buildUserMessage(_pendingMessage, appTheme),
+                    _buildUserMessage(state.pendingMessage, appTheme),
                     const Gap(16),
-                    _buildTypingIndicator(appTheme),
+                    if (state.partial.isEmpty)
+                      _buildTypingIndicator(appTheme)
+                    else
+                      _buildAiMessage(
+                        state.partial,
+                        appTheme,
+                        messageIndex: index,
+                        streaming: true,
+                      ),
                   ],
                 );
               }
@@ -833,8 +846,10 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
   Widget _buildAiMessage(
     String message,
     AppTheme appTheme, {
-    bool shouldAnimate = false,
     required int messageIndex,
+    List<ChatCitation> citations = const [],
+    bool stopped = false,
+    bool streaming = false,
   }) {
     final theme = Theme.of(context);
     final isDarkMode = theme.brightness == Brightness.dark;
@@ -910,23 +925,34 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
                           ),
                           const Gap(16),
                           Expanded(
-                            child:
-                                shouldAnimate
-                                    ? TypewriterText(
-                                      text: _sanitizeText(message.trimRight()),
-                                      style: theme.textTheme.bodyLarge!
-                                          .copyWith(height: 1.4),
-                                    )
-                                    : Text(
-                                      _sanitizeText(message.trimRight()),
-                                      style: theme.textTheme.bodyLarge!
-                                          .copyWith(height: 1.4),
-                                    ),
+                            child: SelectableText(
+                              _sanitizeText(message.trimRight()) +
+                                  (streaming ? ' ▍' : ''),
+                              style: theme.textTheme.bodyLarge!.copyWith(
+                                height: 1.4,
+                              ),
+                            ),
                           ),
                         ],
                       ),
+                      if (stopped)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 8),
+                          child: Text(
+                            AppLocalizations.of(context)!.chatStopped,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              fontStyle: FontStyle.italic,
+                            ),
+                          ),
+                        ),
+                      if (citations.isNotEmpty) ...[
+                        const SizedBox(height: 12),
+                        _buildCitations(citations, appTheme),
+                      ],
                       const SizedBox(height: 12),
-                      if (!_reportedMessages.contains(messageIndex))
+                      if (streaming)
+                        const SizedBox.shrink()
+                      else if (!_reportedMessages.contains(messageIndex))
                         Align(
                           alignment: Alignment.bottomRight,
                           child: PopupMenuButton<String>(
@@ -960,7 +986,7 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
                                   ),
                                 ],
                             onSelected: (value) {
-                              if (value == AppLocalizations.of(context)!.report) {
+                              if (value == 'report') {
                                     Log.i('CHAT_SCREEN: Report option selected for message index: $messageIndex');
                                     _showReportDialog(messageIndex);
                               }
@@ -1185,17 +1211,16 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
                               : null,
                     ),
                     child: IconButton(
+                      tooltip:
+                          isLoading
+                              ? AppLocalizations.of(context)!.chatStop
+                              : null,
                       icon:
                           isLoading
-                              ? SizedBox(
-                                width: 24,
-                                height: 24,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  valueColor: AlwaysStoppedAnimation<Color>(
-                                    theme.colorScheme.onPrimary,
-                                  ),
-                                ),
+                              ? Icon(
+                                Icons.stop_rounded,
+                                color: theme.colorScheme.onSurface,
+                                size: 24,
                               )
                               : Icon(
                                 Icons.send_rounded,
@@ -1206,24 +1231,19 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
                                 size: 24,
                               ),
                       onPressed:
-                          _isComposing && !isLoading
+                          isLoading
+                              ? () => context.read<ChatBloc>().add(
+                                StopGeneration(),
+                              )
+                              : _isComposing
                               ? () {
                                 final message = _controller.text.trim();
                                 if (message.isNotEmpty) {
                                   Log.i('CHAT_SCREEN: Sending message');
-                                  final currentState =
-                                      context.read<ChatBloc>().state;
                                   FocusScope.of(context).unfocus();
-                                  if (currentState is ChatLoaded) {
-                                    _pendingMessage = message;
-                                    context.read<ChatBloc>().add(
-                                      SendMessage(
-                                        message: message,
-                                        chatWindow: currentState.chatWindow,
-                                        context: context,
-                                      ),
-                                    );
-                                  }
+                                  context.read<ChatBloc>().add(
+                                    SendMessage(message: message),
+                                  );
                                   _controller.clear();
                                   setState(() => _isComposing = false);
                                 }
@@ -1240,6 +1260,133 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
     );
   }
 
+  /// Numbered source chips; tapping opens the publisher's page.
+  Widget _buildCitations(List<ChatCitation> citations, AppTheme appTheme) {
+    final theme = Theme.of(context);
+    return Wrap(
+      spacing: 6,
+      runSpacing: 6,
+      children: [
+        for (final c in citations)
+          ActionChip(
+            visualDensity: VisualDensity.compact,
+            avatar: CircleAvatar(
+              backgroundColor: appTheme.primaryColor,
+              child: Text(
+                '${c.n}',
+                style: const TextStyle(fontSize: 10, color: Colors.white),
+              ),
+            ),
+            label: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 160),
+              child: Text(
+                c.sourceName.isNotEmpty ? c.sourceName : c.title,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.labelSmall,
+              ),
+            ),
+            tooltip: c.title,
+            onPressed: () => _openSource(c.url),
+          ),
+      ],
+    );
+  }
+
+  Future<void> _openSource(String url) async {
+    final uri = Uri.tryParse(url);
+    if (uri == null || !uri.hasScheme) return;
+    try {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } catch (e) {
+      Log.w('CHAT_SCREEN: could not open source: $e');
+    }
+  }
+
+  String _actionLabel(ChatAction a) {
+    final l10n = AppLocalizations.of(context)!;
+    switch (a.key) {
+      case 'summarize':
+        return l10n.chatActionSummarize;
+      case 'eli15':
+        return l10n.chatActionEli15;
+      case 'key_facts':
+        return l10n.chatActionKeyFacts;
+      case 'timeline':
+        return l10n.chatActionTimeline;
+      case 'both_sides':
+        return l10n.chatActionBothSides;
+      case 'translate':
+        return l10n.chatActionTranslate;
+      default:
+        return a.label;
+    }
+  }
+
+  /// Follow-up questions after an answer; quick actions before the first one.
+  Widget _buildSuggestions(AppTheme appTheme) {
+    return BlocBuilder<ChatBloc, ChatState>(
+      builder: (context, state) {
+        if (state is! ChatLoaded) return const SizedBox.shrink();
+        final followUps = state.followUps;
+        final chips = <Widget>[];
+        if (followUps.isNotEmpty) {
+          for (final q in followUps) {
+            chips.add(_suggestionChip(
+              q,
+              Icons.subdirectory_arrow_right,
+              appTheme,
+              () => context.read<ChatBloc>().add(SendMessage(message: q)),
+            ));
+          }
+        }
+        final usedActions = {
+          for (final c in state.chatWindow.conversations)
+            if (c.action != null) c.action,
+        };
+        for (final a in state.actions) {
+          if (usedActions.contains(a.key)) continue;
+          final label = _actionLabel(a);
+          chips.add(_suggestionChip(
+            label,
+            Icons.bolt,
+            appTheme,
+            () => context.read<ChatBloc>().add(
+              SendMessage(message: label, action: a.key),
+            ),
+          ));
+        }
+        if (chips.isEmpty) return const SizedBox.shrink();
+        return SizedBox(
+          height: 44,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            itemCount: chips.length,
+            separatorBuilder: (_, __) => const Gap(8),
+            itemBuilder: (_, i) => chips[i],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _suggestionChip(
+    String label,
+    IconData icon,
+    AppTheme appTheme,
+    VoidCallback onTap,
+  ) {
+    return ActionChip(
+      avatar: Icon(icon, size: 16, color: appTheme.primaryColor),
+      label: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 260),
+        child: Text(label, overflow: TextOverflow.ellipsis),
+      ),
+      side: BorderSide(color: appTheme.primaryColor.withAlpha(90)),
+      onPressed: onTap,
+    );
+  }
+
   void _scrollToBottom() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_scrollController.hasClients) {
@@ -1253,61 +1400,3 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
     });
   }
 }
-
-class TypewriterText extends StatefulWidget {
-  final String text;
-  final TextStyle style;
-  final Duration duration;
-
-  const TypewriterText({
-    super.key,
-    required this.text,
-    required this.style,
-    this.duration = const Duration(milliseconds: 50),
-  });
-
-  @override
-  State<TypewriterText> createState() => _TypewriterTextState();
-}
-
-class _TypewriterTextState extends State<TypewriterText>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-  late Animation<int> _charAnimation;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      duration: Duration(
-        milliseconds: widget.text.length * widget.duration.inMilliseconds,
-      ),
-      vsync: this,
-    );
-    _charAnimation = IntTween(
-      begin: 0,
-      end: widget.text.length,
-    ).animate(CurvedAnimation(parent: _controller, curve: Curves.linear));
-    _controller.forward();
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _charAnimation,
-      builder: (context, child) {
-        return Text(
-          widget.text.substring(0, _charAnimation.value),
-          style: widget.style,
-        );
-      },
-    );
-  }
-}
-

@@ -368,5 +368,13 @@
   "topicEducation": "शिक्षा",
   "topicEnvironment": "पर्यावरण",
   "topicCrime": "अपराध",
-  "topicLifestyle": "लाइफ़स्टाइल"
+  "topicLifestyle": "लाइफ़स्टाइल",
+  "chatStop": "रोकें",
+  "chatStopped": "रोका गया",
+  "chatActionSummarize": "सारांश",
+  "chatActionEli15": "आसान भाषा में समझाएँ",
+  "chatActionKeyFacts": "मुख्य तथ्य",
+  "chatActionTimeline": "घटनाक्रम",
+  "chatActionBothSides": "दोनों पक्ष",
+  "chatActionTranslate": "अनुवाद करें"
 }

@@ -1164,5 +1164,13 @@
   "topicEducation": "Education",
   "topicEnvironment": "Environment",
   "topicCrime": "Crime",
-  "topicLifestyle": "Lifestyle"
+  "topicLifestyle": "Lifestyle",
+  "chatStop": "Stop",
+  "chatStopped": "Stopped",
+  "chatActionSummarize": "Summarise",
+  "chatActionEli15": "Explain simply",
+  "chatActionKeyFacts": "Key facts",
+  "chatActionTimeline": "Timeline",
+  "chatActionBothSides": "Both sides",
+  "chatActionTranslate": "Translate"
 }

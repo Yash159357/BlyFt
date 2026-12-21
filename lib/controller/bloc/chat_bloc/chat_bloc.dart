@@ -1,192 +1,209 @@
-import 'package:blyft/l10n/app_localizations.dart';
-import 'package:blyft/utils/logger.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:blyft/models/conversation_model.dart';
-import 'package:blyft/models/chat_window_model.dart';
+import 'dart:async';
+
+import 'package:blyft/controller/services/chat_repository.dart';
 import 'package:blyft/models/article_model.dart';
-import 'package:blyft/controller/services/gemini_service.dart';
+import 'package:blyft/models/chat_models.dart';
+import 'package:blyft/models/chat_window_model.dart';
+import 'package:blyft/models/conversation_model.dart';
+import 'package:blyft/utils/logger.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 part 'chat_event.dart';
 part 'chat_state.dart';
 
+/// Article chat backed by `/api/chat`: one server thread per article,
+/// answers streamed in, with citations, follow-ups and quick actions.
 class ChatBloc extends Bloc<ChatEvent, ChatState> {
-  final GeminiFlashService _geminiService;
-
-  ChatBloc({required GeminiFlashService geminiService})
-    : _geminiService = geminiService,
+  ChatBloc({ChatRepository? repository})
+    : _repo = repository ?? ChatRepository(),
       super(ChatInitial()) {
     on<InitializeChat>(_onInitializeChat);
     on<SendMessage>(_onSendMessage);
+    on<StopGeneration>(_onStop);
     on<ClearChat>(_onClearChat);
   }
 
-  @override
-  void onEvent(ChatEvent event) {
-    super.onEvent(event);
-    Log.d('<CHAT_BLOC> Event received: ${event.runtimeType}');
+  final ChatRepository _repo;
+  Article? _article;
+  String? _lang;
+  Future<ChatThread>? _thread;
+  List<ChatAction> _actions = const [];
+  StreamSubscription<ChatStreamEvent>? _answer;
+  Completer<void>? _answerDone;
+  bool _stopped = false;
+  /// Bumped by ClearChat so a cancelled answer can't land in the new thread.
+  int _generation = 0;
+
+  ChatWindow _window(List<Conversation> conversations) => ChatWindow(
+    article: _article!,
+    conversations: conversations,
+    createdAt: DateTime.now(),
+  );
+
+  List<Conversation> get _conversations {
+    final s = state;
+    if (s is ChatLoaded) return s.chatWindow.conversations;
+    if (s is MessageSending) return s.chatWindow.conversations;
+    return const [];
   }
 
-  @override
-  void onChange(Change<ChatState> change) {
-    super.onChange(change);
-    Log.d(
-      '<CHAT_BLOC> State change: {previous: ${change.currentState.runtimeType}, next: ${change.nextState.runtimeType}}',
-    );
+  Future<void> _onInitializeChat(InitializeChat event, Emitter<ChatState> emit) async {
+    _article = event.article;
+    _lang = event.lang;
+    emit(ChatLoaded(chatWindow: _window(const [])));
+    await _open(emit, fresh: false);
   }
 
-  void _onInitializeChat(InitializeChat event, Emitter<ChatState> emit) {
-    Log.d(
-      '<CHAT_BLOC> Handling InitializeChat for article: ${event.article.title}',
-    );
-    emit(
-      ChatLoaded(
-        chatWindow: ChatWindow(
-          article: event.article,
-          conversations: [],
-          createdAt: DateTime.now(),
-        ),
-      ),
-    );
+  Future<void> _open(Emitter<ChatState> emit, {required bool fresh}) async {
+    final thread = _thread = _repo.openThread(_article!, lang: _lang, fresh: fresh);
+    try {
+      final t = await thread;
+      _actions = t.actions;
+      if (state is ChatLoaded) {
+        emit(ChatLoaded(chatWindow: _window(toConversations(t.messages)), actions: _actions));
+      }
+    } catch (e) {
+      // Shown when the user sends; they may just be reading.
+      Log.w('<CHAT_BLOC> could not open thread: $e');
+      if (identical(_thread, thread)) _thread = null;
+    }
   }
 
-  Future<void> _onSendMessage(
-    SendMessage event,
-    Emitter<ChatState> emit,
-  ) async {
-    Log.d('<CHAT_BLOC> Handling SendMessage: "${event.message}"');
+  /// Pairs stored user/assistant messages into [Conversation]s.
+  static List<Conversation> toConversations(List<ChatTurn> messages) {
+    final out = <Conversation>[];
+    ChatTurn? pending;
+    for (final m in messages) {
+      if (m.isUser) {
+        pending = m;
+      } else if (pending != null) {
+        out.add(Conversation(
+          request: pending.content,
+          response: m.content,
+          timestamp: DateTime.now(),
+          action: pending.action,
+          citations: m.citations,
+          followUps: m.followUps,
+        ));
+        pending = null;
+      }
+    }
+    return out;
+  }
 
-    if (state is! ChatLoaded) {
-      Log.d(
-        '<CHAT_BLOC> Cannot send message: Chat is not in ChatLoaded state. Current state: ${state.runtimeType}',
-      );
+  Future<void> _onSendMessage(SendMessage event, Emitter<ChatState> emit) async {
+    if (state is MessageSending || _article == null) return;
+    final history = _conversations;
+    var sending = MessageSending(
+      chatWindow: _window(history),
+      pendingMessage: event.message,
+      actions: _actions,
+    );
+    emit(sending);
+
+    _stopped = false;
+    final generation = _generation;
+    final done = _answerDone = Completer<void>();
+    Object? failure;
+    ChatTurn? answer;
+    try {
+      final thread = await (_thread ??= _repo.openThread(_article!, lang: _lang));
+      _actions = thread.actions;
+      _answer = _repo
+          .send(
+            thread.id,
+            content: event.action == null ? event.message : null,
+            action: event.action,
+          )
+          .listen(
+            (e) {
+              switch (e) {
+                case ChatSourcesEvent(:final sources):
+                  sending = sending.copyWith(sources: sources);
+                case ChatDeltaEvent(:final text):
+                  sending = sending.copyWith(partial: sending.partial + text);
+                case ChatDoneEvent(:final message):
+                  answer = message;
+              }
+              if (!emit.isDone) emit(sending);
+            },
+            onError: (Object e) {
+              failure = e;
+              if (!done.isCompleted) done.complete();
+            },
+            onDone: () {
+              if (!done.isCompleted) done.complete();
+            },
+            cancelOnError: true,
+          );
+      await done.future;
+    } catch (e) {
+      failure = e;
+    } finally {
+      _answer = null;
+      _answerDone = null;
+    }
+
+    if (generation != _generation || emit.isDone) return;
+    final text = answer?.content ?? sending.partial;
+    if (failure != null && !_stopped && text.isEmpty) {
+      Log.e('<CHAT_BLOC> answer failed: $failure');
+      if (failure is ChatException && (failure as ChatException).statusCode == 404) {
+        _thread = null; // thread expired on the server; open a new one next time
+      }
+      emit(ChatError(message: failure.toString()));
+      await Future<void>.delayed(const Duration(seconds: 3));
+      if (!emit.isDone) {
+        emit(ChatLoaded(chatWindow: _window(history), actions: _actions));
+      }
       return;
     }
-
-    final currentState = state as ChatLoaded;
-
-    // Show message sending state
-    Log.d('<CHAT_BLOC> Emitting MessageSending');
-    emit(MessageSending(chatWindow: currentState.chatWindow));
-
-    try {
-      // Build full context with conversation history
-      final prompt = _buildContextualPrompt(event.chatWindow, event.message, event.context);
-
-      // Get response from Gemini
-      final response = await _geminiService.getFreeResponse(prompt);
-      Log.d(
-        '<CHAT_BLOC> Received response from Gemini (length=${response.length})',
-      );
-
-      // Create new conversation
-      final newConversation = Conversation(
-        request: event.message,
-        response: response,
-        timestamp: DateTime.now(),
-      );
-
-      Log.d(
-        '<CHAT_BLOC> New Conversation created: requestPreview="${event.message.length > 120 ? '${event.message.substring(0, 120)}...' : event.message}"',
-      );
-
-      // Add conversation to chat window
-      final updatedConversations = [
-        ...currentState.chatWindow.conversations,
-        newConversation,
-      ];
-
-      // Emit with typewriter animation flag
-      Log.d(
-        '<CHAT_BLOC> Emitting ChatLoaded with updated conversations=${updatedConversations.length}',
-      );
-      emit(
-        ChatLoaded(
-          chatWindow: currentState.chatWindow.copyWith(
-            conversations: updatedConversations,
-          ),
-          shouldAnimateLatest: true, // Flag to animate the latest message
-        ),
-      );
-    } catch (e) {
-      Log.e('<CHAT_BLOC> Error while sending message: ${e.toString()}');
-      emit(ChatError(message: '${AppLocalizations.of(event.context)!.failedToGetResponse}: ${e.toString()}'));
-
-      // Return to previous state after error
-      Future.delayed(const Duration(seconds: 3), () {
-        if (!isClosed) {
-          emit(
-            ChatLoaded(
-              chatWindow: currentState.chatWindow,
-              shouldAnimateLatest: false,
-            ),
-          );
-        }
-      });
+    if (text.isEmpty) {
+      emit(ChatLoaded(chatWindow: _window(history), actions: _actions));
+      return;
     }
+    emit(ChatLoaded(
+      chatWindow: _window([
+        ...history,
+        Conversation(
+          request: event.message,
+          response: text,
+          timestamp: DateTime.now(),
+          action: event.action,
+          citations: answer?.citations ?? _cited(text, sending.sources),
+          followUps: answer?.followUps ?? const [],
+          stopped: answer == null,
+        ),
+      ]),
+      actions: _actions,
+    ));
   }
 
-  // Emit ChatLoaded with empty conversations instead of ChatInitial
-  void _onClearChat(ClearChat event, Emitter<ChatState> emit) {
-    Log.d('<CHAT_BLOC> Handling ClearChat');
-    // Get the current article context from the existing state
-    Article currentArticle;
-    if (state is ChatLoaded) {
-      currentArticle = (state as ChatLoaded).chatWindow.article;
-    } else if (state is MessageSending) {
-      currentArticle = (state as MessageSending).chatWindow.article;
-    } else {
-      // This case should ideally not be hit if the app flow is correct,
-      // as ChatBloc is initialized with an article.
-      // create a ChatLoaded state properly. Revert to ChatInitial as a fallback.
+  /// For a stopped answer: the streamed sources that its text cites.
+  static List<ChatCitation> _cited(String text, List<ChatCitation> sources) =>
+      sources.where((s) => text.contains('[${s.n}]')).toList();
+
+  Future<void> _onStop(StopGeneration event, Emitter<ChatState> emit) async {
+    _stopped = true;
+    unawaited(_answer?.cancel());
+    final done = _answerDone;
+    if (done != null && !done.isCompleted) done.complete();
+  }
+
+  Future<void> _onClearChat(ClearChat event, Emitter<ChatState> emit) async {
+    if (_article == null) {
       emit(ChatInitial());
       return;
     }
-
-    // Emit ChatLoaded with an empty list of conversations,
-    // making the chat ready to receive new messages.
-    emit(
-      ChatLoaded(
-        chatWindow: ChatWindow(
-          article: currentArticle,
-          conversations: [],
-          createdAt: DateTime.now(),
-        ),
-        shouldAnimateLatest: false,
-      ),
-    );
+    _generation++;
+    await _onStop(StopGeneration(), emit);
+    emit(ChatLoaded(chatWindow: _window(const []), actions: _actions));
+    await _open(emit, fresh: true);
   }
 
-  String _buildContextualPrompt(ChatWindow chatWindow, String userQuery, BuildContext context) {
-    final article = chatWindow.article;
-    final history = chatWindow.conversations;
-
-    String prompt =
-        """You are an intelligent news companion that engages readers in meaningful discussions about articles. 
-
-ARTICLE CONTEXT:
-Title: ${article.title}
-Author: ${article.author} | Source: ${article.sourceName}
-Summary: ${article.description}
-Content: ${article.content}
-Locale: ${AppLocalizations.of(context)!.localeName}
-
-GUIDELINES:
-• Answer questions accurately based solely on the article content, in the specified locale
-• Match the conversational tone and style from our chat history
-• Politely redirect off-topic questions back to the article
-• Keep responses engaging by ending with thoughtful follow-up questions
-• Maintain a natural, human-like conversational flow""";
-
-    if (history.isNotEmpty) {
-      prompt += "\n\nCONVERSATION HISTORY:\n";
-      for (var conv in history) {
-        prompt += "You: ${conv.response}\nReader: ${conv.request}\n";
-      }
-    }
-
-    prompt += "\n\nReader's Question: $userQuery\n\nYour Response:";
-
-    return prompt;
+  @override
+  Future<void> close() async {
+    unawaited(_answer?.cancel());
+    return super.close();
   }
 }
