@@ -7,9 +7,10 @@ import 'package:go_router/go_router.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../models/user_model.dart';
+import '../network/api_client.dart';
+import '../network/token_store.dart';
 import '../../utils/api_config.dart';
 import '../../utils/logger.dart'; // Import shared_preferences
 
@@ -17,7 +18,10 @@ class AuthService {
   // Singleton instance
   static final AuthService _instance = AuthService._internal();
   factory AuthService() => _instance;
-  AuthService._internal();
+  AuthService._internal() {
+    // A refresh token that can no longer be used means the user must log in again.
+    ApiClient.instance.onSessionExpired.listen((_) => _clearLocalAuthState());
+  }
 
   // final String _baseUrl = 'https://blyft-backend-khaki.vercel.app/api/auth';
   //static const String _baseUrl = 'http://10.0.2.2:5001/api/auth';
@@ -26,7 +30,8 @@ class AuthService {
   // HTTP timeout duration
   static const Duration _httpTimeout = Duration(seconds: 30);
 
-  String? _accessToken;
+  // Tokens live in TokenStore so ApiClient's refreshes are seen everywhere.
+  String? get _accessToken => TokenStore.instance.accessToken;
   UserModel? _currentUser;
 
   // Auth state management
@@ -40,11 +45,9 @@ class AuthService {
   Future<void> initializeAuth() async {
     try {
       Log.i('<AUTH_SERVICE> initializeAuth started');
-      final prefs = await SharedPreferences.getInstance();
-      final storedToken = prefs.getString('accessToken');
+      await TokenStore.instance.load();
 
-      if (storedToken != null && storedToken.isNotEmpty) {
-        _accessToken = storedToken;
+      if (TokenStore.instance.hasSession) {
         // Attempt to refresh user data with the stored token
         await refreshUser();
         if (_currentUser != null) {
@@ -139,12 +142,12 @@ class AuthService {
       if (response.statusCode == 201) {
         // Rest of your existing success handling code remains the same
         final data = json.decode(response.body);
-        _accessToken = data['data']['accessToken'];
         final userData = data['data']['user'];
 
-        // Save access token locally
-        final prefs = await SharedPreferences.getInstance();
-        await prefs.setString('accessToken', _accessToken!);
+        await TokenStore.instance.save(
+          accessToken: data['data']['accessToken'],
+          refreshToken: data['data']['refreshToken'],
+        );
 
         // Create UserModel from backend response
         _currentUser = UserModel(
@@ -303,12 +306,12 @@ class AuthService {
 
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
-        _accessToken = data['data']['accessToken'];
         final userData = data['data']['user'];
 
-        // Save access token locally
-        final prefs = await SharedPreferences.getInstance();
-        await prefs.setString('accessToken', _accessToken!);
+        await TokenStore.instance.save(
+          accessToken: data['data']['accessToken'],
+          refreshToken: data['data']['refreshToken'],
+        );
 
         // Create UserModel from backend response
         _currentUser = UserModel(
@@ -381,29 +384,20 @@ class AuthService {
       Log.i('<AUTH_SERVICE> signOut started');
       // Call logout endpoint if token exists
       if (_accessToken != null) {
-        final uri = Uri.parse('$_baseUrl/logout');
-        Log.d(
-          '<AUTH_SERVICE> signOut request -> URL: $uri, headers: {"Authorization": "Bearer $_accessToken", "Content-Type": "application/json"}',
-        );
-        final response = await http.post(
-          uri,
-          headers: {
-            'Authorization': 'Bearer $_accessToken',
-            'Content-Type': 'application/json',
+        // Sending the refresh token logs out this device only.
+        final res = await ApiClient.instance.post(
+          '/auth/logout',
+          body: {
+            if (TokenStore.instance.refreshToken != null)
+              'refreshToken': TokenStore.instance.refreshToken,
           },
         );
-        Log.d(
-          '<AUTH_SERVICE> signOut response -> status: ${response.statusCode}, body: ${response.body}',
-        );
+        Log.d('<AUTH_SERVICE> signOut response -> status: ${res.statusCode}');
       }
 
       // Clear local state
-      _accessToken = null;
       _currentUser = null;
-
-      // Clear token from local storage
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.remove('accessToken');
+      await TokenStore.instance.clear();
 
       // Notify listeners of auth state change
       _authStateController.add(null);
@@ -417,13 +411,9 @@ class AuthService {
     } catch (e) {
       Log.e('<AUTH_SERVICE> Logout error: $e'); // For debugging
       // Even if logout fails on server, clear local state
-      _accessToken = null;
       _currentUser = null;
       _authStateController.add(null);
-
-      // Ensure token is cleared from local storage even on server error
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.remove('accessToken');
+      await TokenStore.instance.clear();
 
       if (context != null) {
         if (!context.mounted) return;
@@ -443,28 +433,14 @@ class AuthService {
     }
     try {
       Log.i('<AUTH_SERVICE> refreshUser started');
-      final uri = Uri.parse('$_baseUrl/me');
+      // ApiClient renews an expired access token with the refresh token.
+      final response = await ApiClient.instance.get('/auth/me');
       Log.d(
-        '<AUTH_SERVICE> refreshUser request -> URL: $uri, headers: {"Authorization": "Bearer $_accessToken", "Content-Type": "application/json"}',
-      );
-
-      final response = await http
-          .get(
-            uri,
-            headers: {
-              'Authorization': 'Bearer $_accessToken',
-              'Content-Type': 'application/json',
-            },
-          )
-          .timeout(_httpTimeout);
-
-      Log.d(
-        '<AUTH_SERVICE> refreshUser response -> status: ${response.statusCode}, body: ${response.body}',
+        '<AUTH_SERVICE> refreshUser response -> status: ${response.statusCode}',
       );
 
       if (response.statusCode == 200) {
-        final data = json.decode(response.body);
-        final userData = data['data']['user'];
+        final userData = response.data['data']['user'];
 
         _currentUser = UserModel(
           uid: userData['_id'],
@@ -490,14 +466,13 @@ class AuthService {
         Log.w('<AUTH_SERVICE> refreshUser token expired (401)');
         throw Exception('Token expired');
       } else {
-        final errorData = json.decode(response.body);
         Log.e(
-          '<AUTH_SERVICE> refreshUser failed -> status: ${response.statusCode}, body: ${response.body}',
+          '<AUTH_SERVICE> refreshUser failed -> status: ${response.statusCode}',
         );
-        throw Exception(errorData['message'] ?? 'Failed to refresh user data');
+        throw Exception(response.message ?? 'Failed to refresh user data');
       }
-    } on TimeoutException {
-      Log.e('<AUTH_SERVICE> refreshUser timeout');
+    } on ApiNetworkException {
+      Log.e('<AUTH_SERVICE> refreshUser network error');
       throw Exception('Network timeout. Please check your connection.');
     } catch (e) {
       // Only clear state if it's an auth error, not network error
@@ -513,12 +488,8 @@ class AuthService {
   // Clear local auth state without calling logout API
   Future<void> _clearLocalAuthState() async {
     Log.i('<AUTH_SERVICE> Clearing local auth state');
-    _accessToken = null;
     _currentUser = null;
-
-    // Clear token from local storage
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.remove('accessToken');
+    await TokenStore.instance.clear();
 
     // Notify listeners of auth state change
     _authStateController.add(null);
@@ -698,6 +669,7 @@ class AuthService {
       ),
     );
   }
+
   Future<void> handleOAuthSuccess({
     required String accessToken,
     required String refreshToken,
@@ -708,11 +680,10 @@ class AuthService {
       Log.i('<AUTH_SERVICE> handleOAuthSuccess started');
 
       // Store the tokens
-      _accessToken = accessToken;
-
-      // Save access token
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setString('accessToken', accessToken);
+      await TokenStore.instance.save(
+        accessToken: accessToken,
+        refreshToken: refreshToken,
+      );
 
       // Create UserModel from OAuth user data
       _currentUser = UserModel(
@@ -740,7 +711,7 @@ class AuthService {
           context,
           'Welcome! Successfully signed in with Google',
         );
-        context.go('/home/0'); 
+        context.go('/home/0');
       }
 
       Log.i('<AUTH_SERVICE> handleOAuthSuccess completed successfully');
@@ -784,19 +755,18 @@ class AuthService {
 
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
-        _accessToken = data['data']['accessToken'];
         final userData = data['data']['user'];
 
-        final prefs = await SharedPreferences.getInstance();
-        await prefs.setString('accessToken', _accessToken!);
+        await TokenStore.instance.save(
+          accessToken: data['data']['accessToken'],
+          refreshToken: data['data']['refreshToken'],
+        );
 
         _currentUser = UserModel(
           uid: userData['_id'],
           displayName: userData['displayName'] ?? '',
           email: userData['email'] ?? '',
-          emailVerified:
-              userData['emailVerified'] ??
-              true, 
+          emailVerified: userData['emailVerified'] ?? true,
           createdAt:
               userData['createdAt'] != null
                   ? DateTime.parse(userData['createdAt'])
@@ -840,8 +810,6 @@ class AuthService {
       Log.i('<AUTH_SERVICE> OAuth providers signed out');
     } catch (e) {
       Log.w('<AUTH_SERVICE> Error signing out from OAuth providers: $e');
-
     }
   }
 }
-
