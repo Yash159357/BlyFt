@@ -1,7 +1,10 @@
 class ApiConfig {
-  // Update this URL to match your backend deployment
-  static const String baseUrl = 'https://brevity-backend-khaki.vercel.app/api';
-  //static const String baseUrl = 'http://10.0.2.2:5001/api';
+  // Production backend. For a local backend run e.g.
+  //   flutter run --dart-define=API_BASE_URL=http://10.0.2.2:4000/api
+  static const String baseUrl = String.fromEnvironment(
+    'API_BASE_URL',
+    defaultValue: 'https://brevity-backend-khaki.vercel.app/api',
+  );
 
   // API endpoints
   static const String newsEndpoint = '/news';
