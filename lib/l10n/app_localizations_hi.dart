@@ -840,4 +840,20 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get failedToGetResponse => 'प्रतिक्रिया प्राप्त करने में विफल';
+
+  @override
+  String get lessLikeThis => 'इस तरह की खबरें कम दिखाएँ';
+
+  @override
+  String hideStoriesFrom(String source) {
+    return '$source की खबरें छिपाएँ';
+  }
+
+  @override
+  String notInterestedIn(String topic) {
+    return '$topic में रुचि नहीं';
+  }
+
+  @override
+  String get feedbackThanks => 'ठीक है। आपको ऐसी खबरें कम दिखेंगी।';
 }
