@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:blyft/controller/services/firestore_service.dart'; // This is your UserRepository
+import 'package:blyft/controller/services/user_repository.dart';
 import 'package:blyft/controller/services/auth_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../models/user_model.dart';
