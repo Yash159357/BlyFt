@@ -1851,6 +1851,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Lifestyle'**
   String get topicLifestyle;
+
+  /// No description provided for @chatStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get chatStop;
+
+  /// No description provided for @chatStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped'**
+  String get chatStopped;
+
+  /// No description provided for @chatActionSummarize.
+  ///
+  /// In en, this message translates to:
+  /// **'Summarise'**
+  String get chatActionSummarize;
+
+  /// No description provided for @chatActionEli15.
+  ///
+  /// In en, this message translates to:
+  /// **'Explain simply'**
+  String get chatActionEli15;
+
+  /// No description provided for @chatActionKeyFacts.
+  ///
+  /// In en, this message translates to:
+  /// **'Key facts'**
+  String get chatActionKeyFacts;
+
+  /// No description provided for @chatActionTimeline.
+  ///
+  /// In en, this message translates to:
+  /// **'Timeline'**
+  String get chatActionTimeline;
+
+  /// No description provided for @chatActionBothSides.
+  ///
+  /// In en, this message translates to:
+  /// **'Both sides'**
+  String get chatActionBothSides;
+
+  /// No description provided for @chatActionTranslate.
+  ///
+  /// In en, this message translates to:
+  /// **'Translate'**
+  String get chatActionTranslate;
 }
 
 class _AppLocalizationsDelegate

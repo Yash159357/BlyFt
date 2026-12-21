@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:blyft/controller/network/sse.dart';
 import 'package:blyft/controller/network/token_store.dart';
 import 'package:blyft/utils/api_config.dart';
 import 'package:blyft/utils/logger.dart';
@@ -26,6 +27,15 @@ class ApiNetworkException implements Exception {
   final String message;
   @override
   String toString() => 'ApiNetworkException: $message';
+}
+
+/// A non-2xx response to a streaming request.
+class ApiHttpException implements Exception {
+  ApiHttpException(this.statusCode, this.message);
+  final int statusCode;
+  final String message;
+  @override
+  String toString() => 'ApiHttpException($statusCode): $message';
 }
 
 /// One HTTP client for the whole app.
@@ -75,6 +85,74 @@ class ApiClient {
 
   Future<ApiResult> delete(String path, {Object? body, bool auth = true}) =>
       _send('DELETE', path, body: body, auth: auth);
+
+  /// POST that answers with Server-Sent Events (`Accept: text/event-stream`).
+  ///
+  /// Refreshes the session on 401 like the other calls. A non-2xx answer
+  /// throws [ApiHttpException]. If the server answers with plain JSON
+  /// instead of a stream, that body is yielded as one `json` event.
+  /// Cancelling the subscription closes the connection.
+  Stream<SseEvent> postStream(
+    String path, {
+    Object? body,
+    bool auth = true,
+    Duration idleTimeout = const Duration(seconds: 60),
+  }) async* {
+    await _tokens.load();
+    var response = await _openStream(path, body: body, auth: auth);
+    if (response.statusCode == 401 && auth && _tokens.refreshToken != null) {
+      await response.stream.drain<void>();
+      if (await _refreshSession()) {
+        response = await _openStream(path, body: body, auth: auth);
+      }
+    }
+    final type = response.headers['content-type'] ?? '';
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      final text = await response.stream.bytesToString();
+      final data = _decode(text);
+      final message =
+          data is Map && data['message'] is String
+              ? data['message'] as String
+              : 'Request failed (${response.statusCode})';
+      throw ApiHttpException(response.statusCode, message);
+    }
+    final text = response.stream
+        .timeout(
+          idleTimeout,
+          onTimeout: (sink) {
+            sink.addError(ApiNetworkException('Stream stalled: POST $path'));
+            sink.close();
+          },
+        )
+        .transform(utf8.decoder);
+    if (!type.contains('text/event-stream')) {
+      yield SseEvent('json', await text.join());
+      return;
+    }
+    yield* parseSse(text.transform(const LineSplitter()));
+  }
+
+  Future<http.StreamedResponse> _openStream(
+    String path, {
+    Object? body,
+    required bool auth,
+  }) async {
+    final request = http.Request('POST', Uri.parse('$_baseUrl$path'))
+      ..headers['Accept'] = 'text/event-stream'
+      ..headers['Content-Type'] = 'application/json'
+      ..body = jsonEncode(body ?? const {});
+    final token = _tokens.accessToken;
+    if (auth && token != null) {
+      request.headers['Authorization'] = 'Bearer $token';
+    }
+    try {
+      return await _http.send(request).timeout(timeout);
+    } on TimeoutException {
+      throw ApiNetworkException('Request timed out: POST $path');
+    } on http.ClientException catch (e) {
+      throw ApiNetworkException('Network error: ${e.message}');
+    }
+  }
 
   Future<ApiResult> _send(
     String method,

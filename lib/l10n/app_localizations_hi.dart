@@ -914,4 +914,28 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get topicLifestyle => 'लाइफ़स्टाइल';
+
+  @override
+  String get chatStop => 'रोकें';
+
+  @override
+  String get chatStopped => 'रोका गया';
+
+  @override
+  String get chatActionSummarize => 'सारांश';
+
+  @override
+  String get chatActionEli15 => 'आसान भाषा में समझाएँ';
+
+  @override
+  String get chatActionKeyFacts => 'मुख्य तथ्य';
+
+  @override
+  String get chatActionTimeline => 'घटनाक्रम';
+
+  @override
+  String get chatActionBothSides => 'दोनों पक्ष';
+
+  @override
+  String get chatActionTranslate => 'अनुवाद करें';
 }
