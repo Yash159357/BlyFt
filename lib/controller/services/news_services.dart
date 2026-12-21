@@ -331,9 +331,17 @@ class NewsService {
     }
 
     try {
-      final encodedQuery = Uri.encodeComponent(query);
-      final url =
-          '${ApiConfig.newsUrl}/search?q=$encodedQuery&page=$page&pageSize=$pageSize';
+      // Hybrid semantic + keyword search over our own India-first articles,
+      // across all languages (a Hindi query finds English coverage too).
+      final url = Uri.parse('${ApiConfig.feedUrl}/search')
+          .replace(
+            queryParameters: {
+              'q': query.trim(),
+              'page': '$page',
+              'pageSize': '$pageSize',
+            },
+          )
+          .toString();
       final response = await _makeRequest(url);
       final articles = _handleResponse(response);
 
