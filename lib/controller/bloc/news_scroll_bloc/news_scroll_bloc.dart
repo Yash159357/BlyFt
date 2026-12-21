@@ -118,6 +118,10 @@ class NewsBloc extends Bloc<NewsEvent, NewsState> {
         return newsService.fetchHealthNews(page: page ?? _page);
       case NewsCategory.politics:
         return newsService.fetchPoliticsNews(page: page ?? _page);
+      case NewsCategory.forYou:
+        return newsService.fetchForYou(page: page ?? _page, pageSize: _pageSize);
+      case NewsCategory.trending:
+        return newsService.fetchTrendingStories(page: page ?? _page);
       default:
         return newsService.fetchGeneralNews(page: page ?? _page);
     }

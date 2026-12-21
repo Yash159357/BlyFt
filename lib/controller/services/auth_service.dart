@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:blyft/models/news_category.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_sign_in/google_sign_in.dart';
@@ -334,7 +335,7 @@ class AuthService {
           // Check if email is verified before redirecting
           if (_currentUser!.emailVerified) {
             _showSuccessSnackBar(context, 'Welcome back!');
-            context.go('/home/0');
+            context.go('/home/${NewsCategory.forYou.index}');
           } else {
             // Don't show success snackbar when redirecting to email verification
             context.go(
@@ -697,7 +698,7 @@ class AuthService {
           context,
           'Welcome! Successfully signed in with Google',
         );
-        context.go('/home/0');
+        context.go('/home/${NewsCategory.forYou.index}');
       }
 
       Log.i('<AUTH_SERVICE> handleOAuthSuccess completed successfully');
@@ -766,7 +767,7 @@ class AuthService {
 
         if (context != null && context.mounted) {
           _showSuccessSnackBar(context, 'Welcome back!');
-          context.go('/home/0');
+          context.go('/home/${NewsCategory.forYou.index}');
         }
 
         _authStateController.add(_currentUser);

@@ -152,6 +152,10 @@ class _HomeScreenContentState extends State<_HomeScreenContent> {
         return l10n.technology;
       case NewsCategory.politics:
         return l10n.politics;
+      case NewsCategory.forYou:
+        return l10n.myFeed;
+      case NewsCategory.trending:
+        return l10n.topStories;
     }
   }
 
@@ -306,6 +310,63 @@ class _HomeScreenContentState extends State<_HomeScreenContent> {
         height: MediaQuery.of(context).size.height,
         width: MediaQuery.of(context).size.width,
         color: const Color.fromARGB(255, 27, 27, 27),
+      ),
+    );
+  }
+}
+
+/// "Why am I seeing this?" label from the For You / Trending feeds.
+class _ReasonChip extends StatelessWidget {
+  const _ReasonChip({required this.reason});
+
+  final ArticleReason reason;
+
+  IconData get _icon {
+    switch (reason.type) {
+      case 'trending':
+        return Icons.local_fire_department_outlined;
+      case 'similar':
+        return Icons.favorite_border;
+      case 'local':
+        return Icons.place_outlined;
+      case 'explore':
+        return Icons.explore_outlined;
+      case 'entity':
+        return Icons.person_outline;
+      case 'topic':
+        return Icons.tag;
+      case 'source':
+        return Icons.newspaper_outlined;
+      case 'latest':
+        return Icons.schedule;
+      default:
+        return Icons.auto_awesome_outlined;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: Colors.black.withAlpha(90),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: Colors.white.withAlpha(60)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(_icon, size: 14, color: Colors.white),
+          const Gap(6),
+          Flexible(
+            child: Text(
+              reason.text,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(color: Colors.white, fontSize: 12),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -627,6 +688,10 @@ class _NewsCardState extends State<_NewsCard> {
                     ),
                   ],
                 ),
+                if (widget.article.reason != null) ...[
+                  const Gap(10),
+                  _ReasonChip(reason: widget.article.reason!),
+                ],
                 const Gap(20),
                 // Bookmark Issue
                 _TappableHeadline(

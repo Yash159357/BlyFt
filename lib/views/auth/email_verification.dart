@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'package:blyft/models/news_category.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
@@ -129,7 +130,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
 
           // Navigate based on where user came from
           if (widget.isFromLogin) {
-            context.go('/home/0');
+            context.go('/home/${NewsCategory.forYou.index}');
           } else {
             context.go('/intro');
           }
@@ -310,7 +311,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
 
         // Navigate based on where user came from
         if (widget.isFromLogin) {
-          context.go('/home/0');
+          context.go('/home/${NewsCategory.forYou.index}');
         } else {
           context.go('/intro');
         }

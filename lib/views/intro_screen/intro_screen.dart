@@ -1,4 +1,5 @@
 
+import 'package:blyft/models/news_category.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -117,7 +118,7 @@ class _IntroductionScreenState extends State<IntroductionScreen>
     // Navigate to home and log it
     if (mounted) {
       logEvent("Intro completed, navigating to home");
-      context.pushReplacement('/home/0');
+      context.pushReplacement('/home/${NewsCategory.forYou.index}');
     }
   }
 

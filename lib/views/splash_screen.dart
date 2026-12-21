@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:blyft/models/news_category.dart';
 import 'package:blyft/controller/services/auth_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -178,7 +179,7 @@ class SplashScreenState extends State<SplashScreen>
 
       if (isSignedIn) {
         if (authService.isEmailVerified) {
-          context.go('/home/0');
+          context.go('/home/${NewsCategory.forYou.index}');
         } else {
           final user = authService.currentUser;
           if (user != null) {

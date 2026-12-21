@@ -1,6 +1,7 @@
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'dart:async';
+import 'package:blyft/controller/network/api_client.dart';
 import 'package:blyft/models/article_model.dart';
 import 'package:blyft/utils/api_config.dart';
 import 'package:logger/logger.dart';
@@ -187,6 +188,72 @@ class NewsService {
       page: params['page']!,
       pageSize: params['pageSize']!,
     );
+  }
+
+  /// Personalised feed (`GET /api/feed/for-you`, needs a session). The
+  /// server ranks once per refresh and pages through that ranking, so pages
+  /// are stable. Signed-out users get the general feed instead.
+  /// Not cached here: the server already caches and every like changes it.
+  Future<List<Article>> fetchForYou({
+    int page = 1,
+    int pageSize = 10,
+    bool refresh = false,
+  }) async {
+    final params = _validatePaginationParams(page: page, pageSize: pageSize);
+    try {
+      final res = await ApiClient.instance.get(
+        '/feed/for-you',
+        query: {
+          'page': '${params['page']}',
+          'pageSize': '${params['pageSize']}',
+          if (refresh) 'refresh': '1',
+        },
+      );
+      // 401: signed out. 404: backend without /feed/for-you yet.
+      if (res.statusCode == 401 || res.statusCode == 404) {
+        return fetchGeneralNews(page: params['page']!, pageSize: params['pageSize']!);
+      }
+      if (!res.ok) {
+        throw ServerException(res.message ?? 'Server error: ${res.statusCode}', res.statusCode);
+      }
+      return _articlesFrom(res.data);
+    } on ApiNetworkException catch (e) {
+      throw NetworkException(e.message);
+    }
+  }
+
+  /// Stories covered by the most publishers right now
+  /// (`GET /api/feed/trending`). One card per story; the endpoint is not
+  /// paged, so page 1 asks for up to 30 and later pages are empty.
+  Future<List<Article>> fetchTrendingStories({int page = 1}) async {
+    if (page > 1) return [];
+    const cacheKey = 'trending_stories';
+    final cached = _getCachedResponse(cacheKey);
+    if (cached != null) return cached;
+    try {
+      final res = await ApiClient.instance.get(
+        '/feed/trending',
+        auth: false,
+        query: {'limit': '30'},
+      );
+      if (!res.ok) {
+        throw ServerException(res.message ?? 'Server error: ${res.statusCode}', res.statusCode);
+      }
+      final articles = _articlesFrom(res.data);
+      _cacheResponse(cacheKey, articles);
+      return articles;
+    } on ApiNetworkException catch (e) {
+      throw NetworkException(e.message);
+    }
+  }
+
+  List<Article> _articlesFrom(dynamic body) {
+    final data = body is Map ? body['data'] : null;
+    final list = data is Map ? data['articles'] : null;
+    if (list is! List) {
+      throw NewsServiceException('Invalid articles format in response');
+    }
+    return _parseArticles(list);
   }
 
   // Fetch Technology news
