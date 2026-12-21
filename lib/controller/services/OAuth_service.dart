@@ -10,7 +10,7 @@ class OAuthService {
   static final GoogleSignIn _googleSignIn = GoogleSignIn(
     scopes: ['email', 'profile'],
     serverClientId:
-        "174845136526-93l9gls6th7jq4fspsicofjbgudk9q4q.apps.googleusercontent.com",
+        "1028748063703-l1stva3pr4hpnoub7vcgekgdahm481p1.apps.googleusercontent.com",
   );
   static Future<bool> signInWithGoogle(BuildContext context) async {
     try {

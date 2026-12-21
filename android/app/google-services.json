@@ -1,20 +1,20 @@
 {
   "project_info": {
-    "project_number": "174845136526",
-    "project_id": "blyft-6625b",
-    "storage_bucket": "blyft-6625b.firebasestorage.app"
+    "project_number": "1028748063703",
+    "project_id": "blyft-31545",
+    "storage_bucket": "blyft-31545.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:174845136526:android:ffdbf5c0111b1daf6283df",
+        "mobilesdk_app_id": "1:1028748063703:android:1d547f38ca39d7099e9192",
         "android_client_info": {
           "package_name": "com.unity.blyft"
         }
       },
       "oauth_client": [
         {
-          "client_id": "174845136526-lb2sm6lokbm8hg18urpb4qtatfmnvsrm.apps.googleusercontent.com",
+          "client_id": "1028748063703-6sh85juiqo0v3qh9b0fk8me73e08jaiv.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
             "package_name": "com.unity.blyft",
@@ -22,24 +22,24 @@
           }
         },
         {
-          "client_id": "174845136526-93l9gls6th7jq4fspsicofjbgudk9q4q.apps.googleusercontent.com",
+          "client_id": "1028748063703-l1stva3pr4hpnoub7vcgekgdahm481p1.apps.googleusercontent.com",
           "client_type": 3
         }
       ],
       "api_key": [
         {
-          "current_key": "AIzaSyCZtxPv33ad8Mtsc32f674AyZRVuv85_Bg"
+          "current_key": "AIzaSyDsOHtSHC2ZgspQ0JBmTPdkToO2MgyUZ0w"
         }
       ],
       "services": {
         "appinvite_service": {
           "other_platform_oauth_client": [
             {
-              "client_id": "174845136526-93l9gls6th7jq4fspsicofjbgudk9q4q.apps.googleusercontent.com",
+              "client_id": "1028748063703-l1stva3pr4hpnoub7vcgekgdahm481p1.apps.googleusercontent.com",
               "client_type": 3
             },
             {
-              "client_id": "174845136526-vbam1db2o468esisk4uck5m6hlmj0o29.apps.googleusercontent.com",
+              "client_id": "1028748063703-ca8qaqrnhusoqi70qgivsl743c4agn6p.apps.googleusercontent.com",
               "client_type": 2,
               "ios_info": {
                 "bundle_id": "com.example.newsai"
