@@ -111,7 +111,7 @@ class _SidePageState extends State<SidePage> with TickerProviderStateMixin {
               context.goNamed(
                 'home',
                 pathParameters: {
-                  'category': NewsCategory.general.index.toString(),
+                  'category': NewsCategory.forYou.index.toString(),
                 },
               );
             }
@@ -181,7 +181,7 @@ class _SidePageState extends State<SidePage> with TickerProviderStateMixin {
                                       'home',
                                       pathParameters: {
                                         'category':
-                                            NewsCategory.general.index
+                                            NewsCategory.forYou.index
                                                 .toString(),
                                       },
                                     );
@@ -278,14 +278,14 @@ class _SidePageState extends State<SidePage> with TickerProviderStateMixin {
                                       AppLocalizations.of(context)!.myFeed,
                                       Icons.home,
                                       context,
-                                      NewsCategory.general,
+                                      NewsCategory.forYou,
                                       currentTheme.primaryColor,
                                     ),
                                     _buildMenuButton(
                                       AppLocalizations.of(context)!.topStories,
                                       Icons.trending_up,
                                       context,
-                                      NewsCategory.general,
+                                      NewsCategory.trending,
                                       currentTheme.primaryColor,
                                     ),
                                     _buildMenuButton(
