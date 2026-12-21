@@ -23,6 +23,7 @@ import '../common_widgets/end_of_news.dart';
 import '../common_widgets/tutorial_overlay_widget.dart';
 import '../../controller/services/backend_service.dart';
 import 'package:blyft/controller/services/event_tracker.dart';
+import 'package:blyft/controller/services/preferences_repository.dart';
 
 class HomeScreen extends StatelessWidget {
   final NewsCategory category;
@@ -95,6 +96,8 @@ class _HomeScreenContentState extends State<_HomeScreenContent> {
   Future<void> _checkTutorial() async {
     // Wait for the UI to build
     WidgetsBinding.instance.addPostFrameCallback((_) async {
+      await _maybeOnboard();
+      if (!mounted) return;
       final shouldShow = await TutorialService.shouldShowHomeScreenTutorial();
       if (shouldShow && mounted) {
         await Future.delayed(
@@ -105,6 +108,18 @@ class _HomeScreenContentState extends State<_HomeScreenContent> {
         }
       }
     });
+  }
+
+  /// First visit to For You by a user with no feed preferences: ask for
+  /// languages, state and topics once, then reload the feed.
+  Future<void> _maybeOnboard() async {
+    if (widget.category != NewsCategory.forYou) return;
+    if (!await PreferencesRepository.instance.shouldOnboard()) return;
+    if (!mounted) return;
+    final saved = await context.push<bool>('/preferences?onboarding=1');
+    if (saved == true && mounted) {
+      context.read<NewsBloc>().add(FetchInitialNews(category: widget.category));
+    }
   }
 
   void _showTutorial() {

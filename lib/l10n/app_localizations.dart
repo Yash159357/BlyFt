@@ -1737,6 +1737,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Got it. You\'ll see less like this.'**
   String get feedbackThanks;
+
+  /// No description provided for @yourFeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your feed'**
+  String get yourFeed;
+
+  /// No description provided for @yourFeedSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Languages, state and topics for For You'**
+  String get yourFeedSubtitle;
+
+  /// No description provided for @onboardingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Make BlyFt yours'**
+  String get onboardingTitle;
+
+  /// No description provided for @onboardingIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick what you want to read. You can change this any time in Settings.'**
+  String get onboardingIntro;
+
+  /// No description provided for @feedLanguages.
+  ///
+  /// In en, this message translates to:
+  /// **'Languages'**
+  String get feedLanguages;
+
+  /// No description provided for @feedLanguagesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose up to 6'**
+  String get feedLanguagesHint;
+
+  /// No description provided for @feedState.
+  ///
+  /// In en, this message translates to:
+  /// **'Your state'**
+  String get feedState;
+
+  /// No description provided for @feedStateNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get feedStateNone;
+
+  /// No description provided for @feedTopics.
+  ///
+  /// In en, this message translates to:
+  /// **'Topics you follow'**
+  String get feedTopics;
+
+  /// No description provided for @feedTopicsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick 3 or more for a better feed'**
+  String get feedTopicsHint;
+
+  /// No description provided for @continueLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get continueLabel;
+
+  /// No description provided for @preferencesSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Your feed is updated'**
+  String get preferencesSaved;
+
+  /// No description provided for @preferencesLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load your preferences'**
+  String get preferencesLoadFailed;
+
+  /// No description provided for @topicWorld.
+  ///
+  /// In en, this message translates to:
+  /// **'World'**
+  String get topicWorld;
+
+  /// No description provided for @topicScience.
+  ///
+  /// In en, this message translates to:
+  /// **'Science'**
+  String get topicScience;
+
+  /// No description provided for @topicEducation.
+  ///
+  /// In en, this message translates to:
+  /// **'Education'**
+  String get topicEducation;
+
+  /// No description provided for @topicEnvironment.
+  ///
+  /// In en, this message translates to:
+  /// **'Environment'**
+  String get topicEnvironment;
+
+  /// No description provided for @topicCrime.
+  ///
+  /// In en, this message translates to:
+  /// **'Crime'**
+  String get topicCrime;
+
+  /// No description provided for @topicLifestyle.
+  ///
+  /// In en, this message translates to:
+  /// **'Lifestyle'**
+  String get topicLifestyle;
 }
 
 class _AppLocalizationsDelegate

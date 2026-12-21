@@ -866,4 +866,62 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get feedbackThanks => 'Got it. You\'ll see less like this.';
+
+  @override
+  String get yourFeed => 'Your feed';
+
+  @override
+  String get yourFeedSubtitle => 'Languages, state and topics for For You';
+
+  @override
+  String get onboardingTitle => 'Make BlyFt yours';
+
+  @override
+  String get onboardingIntro =>
+      'Pick what you want to read. You can change this any time in Settings.';
+
+  @override
+  String get feedLanguages => 'Languages';
+
+  @override
+  String get feedLanguagesHint => 'Choose up to 6';
+
+  @override
+  String get feedState => 'Your state';
+
+  @override
+  String get feedStateNone => 'Not set';
+
+  @override
+  String get feedTopics => 'Topics you follow';
+
+  @override
+  String get feedTopicsHint => 'Pick 3 or more for a better feed';
+
+  @override
+  String get continueLabel => 'Continue';
+
+  @override
+  String get preferencesSaved => 'Your feed is updated';
+
+  @override
+  String get preferencesLoadFailed => 'Couldn\'t load your preferences';
+
+  @override
+  String get topicWorld => 'World';
+
+  @override
+  String get topicScience => 'Science';
+
+  @override
+  String get topicEducation => 'Education';
+
+  @override
+  String get topicEnvironment => 'Environment';
+
+  @override
+  String get topicCrime => 'Crime';
+
+  @override
+  String get topicLifestyle => 'Lifestyle';
 }
