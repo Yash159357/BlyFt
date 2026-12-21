@@ -5,6 +5,7 @@ class ApiConfig {
 
   // API endpoints
   static const String newsEndpoint = '/news';
+  static const String feedEndpoint = '/feed';
   static const String geminiEndpoint = '/gemini';
   static const String authEndpoint = '/auth';
   static const String usersEndpoint = '/users';
@@ -12,9 +13,9 @@ class ApiConfig {
 
   // Full URLs
   static String get newsUrl => '$baseUrl$newsEndpoint';
+  static String get feedUrl => '$baseUrl$feedEndpoint';
   static String get geminiUrl => '$baseUrl$geminiEndpoint';
   static String get authUrl => '$baseUrl$authEndpoint';
   static String get usersUrl => '$baseUrl$usersEndpoint';
   static String get bookmarksUrl => '$baseUrl$bookmarksEndpoint';
 }
-
