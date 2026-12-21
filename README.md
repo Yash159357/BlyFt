@@ -169,11 +169,12 @@ blyft/
 ├── .github/             # GitHub workflows, CI/CD pipelines, issue/PR templates
 ├── assets/              # Project-wide static assets (images, logos, icons, etc.)
 ├── flutter/             # Mobile app source code (Dart, BLoC, models, views, controllers)
-├── server/              # Backend (Node.js, Express.js, MongoDB, APIs, authentication)
 ├── website/             # Frontend website (HTML, CSS, JavaScript)
 ├── README.md            # Main project documentation and setup guide
 └── .gitignore           # Git ignore rules for node_modules, build files, etc.
 ```
+
+> The backend (Node.js, Express, MongoDB) lives in its own repository: [saysamarth/BrevityBackend](https://github.com/saysamarth/BrevityBackend).
 ## 🔮 Future Plans
 
 We're constantly evolving and have some exciting ideas in the pipeline to make BlyFt even more engaging and trustworthy:
