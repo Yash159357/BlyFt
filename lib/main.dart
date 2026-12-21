@@ -405,9 +405,12 @@ void main() async {
     Log.d("[Main][main]: Widgets binding initialization completed");
 
     Log.d("[Main][main]: Initializing Firebase");
-    await Firebase.initializeApp(
-      options: DefaultFirebaseOptions.currentPlatform,
-    );
+    // Guard against duplicate init on hot restart (native plugin may init first).
+    if (Firebase.apps.isEmpty) {
+      await Firebase.initializeApp(
+        options: DefaultFirebaseOptions.currentPlatform,
+      );
+    }
     Log.i("[Main][main]: Firebase initialization completed");
 
     Log.d("[Main][main]: Setting system UI mode to immersive sticky");

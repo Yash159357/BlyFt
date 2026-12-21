@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CLIENT_ID</key>
+	<string>174845136526-vbam1db2o468esisk4uck5m6hlmj0o29.apps.googleusercontent.com</string>
+	<key>REVERSED_CLIENT_ID</key>
+	<string>com.googleusercontent.apps.174845136526-vbam1db2o468esisk4uck5m6hlmj0o29</string>
+	<key>API_KEY</key>
+	<string>AIzaSyDRWWA7H2ZL7TLMH2Jxi7Z9hfHqYI5UEFA</string>
+	<key>GCM_SENDER_ID</key>
+	<string>174845136526</string>
+	<key>PLIST_VERSION</key>
+	<string>1</string>
+	<key>BUNDLE_ID</key>
+	<string>com.example.newsai</string>
+	<key>PROJECT_ID</key>
+	<string>blyft-6625b</string>
+	<key>STORAGE_BUCKET</key>
+	<string>blyft-6625b.firebasestorage.app</string>
+	<key>IS_ADS_ENABLED</key>
+	<false></false>
+	<key>IS_ANALYTICS_ENABLED</key>
+	<false></false>
+	<key>IS_APPINVITE_ENABLED</key>
+	<true></true>
+	<key>IS_GCM_ENABLED</key>
+	<true></true>
+	<key>IS_SIGNIN_ENABLED</key>
+	<true></true>
+	<key>GOOGLE_APP_ID</key>
+	<string>1:174845136526:ios:af1612fce28b3b736283df</string>
+</dict>
+</plist>

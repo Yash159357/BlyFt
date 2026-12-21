@@ -54,10 +54,18 @@
 	<array>
 		<dict>
 			<key>CFBundleURLName</key>
-			<string>com.brevity.app</string>
+			<string>com.blyft.app</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>brevity</string>
+				<string>blyft</string>
+			</array>
+		</dict>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>com.googleusercontent.apps.174845136526-vbam1db2o468esisk4uck5m6hlmj0o29</string>
 			</array>
 		</dict>
 	</array>

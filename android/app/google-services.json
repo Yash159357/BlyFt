@@ -1,26 +1,51 @@
 {
   "project_info": {
-    "project_number": "627461571018",
-    "project_id": "news-ai-914981",
-    "storage_bucket": "news-ai-914981.firebasestorage.app"
+    "project_number": "174845136526",
+    "project_id": "blyft-6625b",
+    "storage_bucket": "blyft-6625b.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:627461571018:android:c000c9d300277cdeff8f33",
+        "mobilesdk_app_id": "1:174845136526:android:ffdbf5c0111b1daf6283df",
         "android_client_info": {
           "package_name": "com.unity.blyft"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "174845136526-lb2sm6lokbm8hg18urpb4qtatfmnvsrm.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.unity.blyft",
+            "certificate_hash": "c052cc50837826e7ea992495110558c0f74405f8"
+          }
+        },
+        {
+          "client_id": "174845136526-93l9gls6th7jq4fspsicofjbgudk9q4q.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
-          "current_key": "AIzaSyBCdTg_6cWfqkTiv4VJuhs3VovUQfpLBdw"
+          "current_key": "AIzaSyCZtxPv33ad8Mtsc32f674AyZRVuv85_Bg"
         }
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "174845136526-93l9gls6th7jq4fspsicofjbgudk9q4q.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "174845136526-vbam1db2o468esisk4uck5m6hlmj0o29.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.newsai"
+              }
+            }
+          ]
         }
       }
     }

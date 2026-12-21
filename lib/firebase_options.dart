@@ -38,20 +38,21 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyBCdTg_6cWfqkTiv4VJuhs3VovUQfpLBdw',
-    appId: '1:627461571018:android:c000c9d300277cdeff8f33',
-    messagingSenderId: '627461571018',
-    projectId: 'news-ai-914981',
-    storageBucket: 'news-ai-914981.firebasestorage.app',
+    apiKey: 'AIzaSyCZtxPv33ad8Mtsc32f674AyZRVuv85_Bg',
+    appId: '1:174845136526:android:ffdbf5c0111b1daf6283df',
+    messagingSenderId: '174845136526',
+    projectId: 'blyft-6625b',
+    storageBucket: 'blyft-6625b.firebasestorage.app',
   );
 
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyBXQ6RbwCu1RbaeUFmZMzTRKjS5cy6FaMc',
-    appId: '1:627461571018:ios:c2bad8239dadcb94ff8f33',
-    messagingSenderId: '627461571018',
-    projectId: 'news-ai-914981',
-    storageBucket: 'news-ai-914981.firebasestorage.app',
-    iosBundleId: 'com.unity.blyft',
+    apiKey: 'AIzaSyDRWWA7H2ZL7TLMH2Jxi7Z9hfHqYI5UEFA',
+    appId: '1:174845136526:ios:af1612fce28b3b736283df',
+    messagingSenderId: '174845136526',
+    projectId: 'blyft-6625b',
+    storageBucket: 'blyft-6625b.firebasestorage.app',
+    iosClientId: '174845136526-vbam1db2o468esisk4uck5m6hlmj0o29.apps.googleusercontent.com',
+    iosBundleId: 'com.example.newsai',
   );
 }
 
