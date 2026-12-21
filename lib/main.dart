@@ -22,7 +22,6 @@ import 'package:blyft/views/splash_screen.dart';
 import 'package:blyft/controller/services/bookmark_services.dart';
 import 'package:blyft/controller/services/news_services.dart';
 import 'package:blyft/controller/bloc/bookmark_bloc/bookmark_bloc.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:blyft/controller/cubit/user_profile/user_profile_cubit.dart';
 import 'package:blyft/controller/services/auth_service.dart';
@@ -433,10 +432,6 @@ void main() async {
     final notificationService = NotificationService();
     await notificationService.initialize();
     Log.i("[Main][main]: Notification service initialization completed");
-
-    Log.d("[Main][main]: Loading environment variables");
-    await dotenv.load(fileName: ".env");
-    Log.d("[Main][main]: Environment variables loaded successfully");
 
     Log.d("[Main][main]: Creating service instances");
     final bookmarkRepository = BookmarkServices();
