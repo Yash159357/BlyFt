@@ -15,7 +15,7 @@ class AnimatedHeader extends StatefulWidget {
     super.key,
     required this.title,
     required this.subtitle,
-    this.logoAssetPath = 'assets/logos/blyft_logo.png',
+    this.logoAssetPath = 'assets/logos/BlyFt_white.png',
     required this.screenSize,
     this.isLandscape = false,
   });

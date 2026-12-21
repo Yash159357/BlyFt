@@ -475,7 +475,7 @@ class _SignupScreenState extends State<SignupScreen>
         AnimatedHeader(
           title: AppLocalizations.of(context)!.createAccount,
           subtitle: AppLocalizations.of(context)!.joinBrevityCommunity,
-          logoAssetPath: 'assets/logos/Brevity_white.png',
+          logoAssetPath: 'assets/logos/BlyFt_white.png',
           screenSize: size,
           isLandscape: false,
         ),

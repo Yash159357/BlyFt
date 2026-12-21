@@ -433,7 +433,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
         AnimatedHeader(
           title: AppLocalizations.of(context)!.resetPassword,
           subtitle: AppLocalizations.of(context)!.enterEmailForReset,
-          logoAssetPath: 'assets/logos/Brevity_white.png',
+          logoAssetPath: 'assets/logos/BlyFt_white.png',
           screenSize: size,
           isLandscape: false,
         ),
