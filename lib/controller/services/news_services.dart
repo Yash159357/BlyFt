@@ -142,6 +142,24 @@ class NewsService {
     throw NetworkException('Failed after $_maxRetries attempts');
   }
 
+  /// Our own India-first feed (backend /api/feed/latest), filled by the
+  /// ingest job from RSS sources. Same response shape as the old NewsAPI proxy.
+  String _latestFeedUrl(
+    String category, {
+    required int page,
+    required int pageSize,
+  }) {
+    return Uri.parse('${ApiConfig.feedUrl}/latest')
+        .replace(
+          queryParameters: {
+            'category': category,
+            'page': '$page',
+            'pageSize': '$pageSize',
+          },
+        )
+        .toString();
+  }
+
   // Check cache for cached response
   List<Article>? _getCachedResponse(String cacheKey) {
     final cached = _cache[cacheKey];
@@ -250,7 +268,7 @@ class NewsService {
     }
 
     try {
-      final url = '${ApiConfig.newsUrl}/general?page=$page&pageSize=$pageSize';
+      final url = _latestFeedUrl('general', page: page, pageSize: pageSize);
       final response = await _makeRequest(url);
       final articles = _handleResponse(response);
 
@@ -279,7 +297,7 @@ class NewsService {
     }
 
     try {
-      final url = '${ApiConfig.newsUrl}/politics?page=$page&pageSize=$pageSize';
+      final url = _latestFeedUrl('politics', page: page, pageSize: pageSize);
       final response = await _makeRequest(url);
       final articles = _handleResponse(response);
 
@@ -349,8 +367,7 @@ class NewsService {
     }
 
     try {
-      final url =
-          '${ApiConfig.newsUrl}/category/$category?page=$page&pageSize=$pageSize';
+      final url = _latestFeedUrl(category, page: page, pageSize: pageSize);
       final response = await _makeRequest(url);
       final articles = _handleResponse(response);
 
@@ -557,4 +574,3 @@ class NewsService {
     }
   }
 }
-
