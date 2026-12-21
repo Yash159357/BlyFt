@@ -327,16 +327,14 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
     final appTheme = context.read<ThemeCubit>().currentTheme;
     final theme = Theme.of(context);
 
+    // Read here: inherited widgets can't be looked up inside `create`.
+    final lang = Localizations.localeOf(context).languageCode;
+
     return BlocProvider(
       create: (context) {
-        Log.i('CHAT_SCREEN: Initializing chat with Gemini');
+        Log.i('CHAT_SCREEN: Initializing chat');
         return ChatBloc()
-          ..add(
-            InitializeChat(
-              article: widget.article,
-              lang: Localizations.localeOf(context).languageCode,
-            ),
-          );
+          ..add(InitializeChat(article: widget.article, lang: lang));
       },
       child: Scaffold(
         backgroundColor: theme.colorScheme.surface,
