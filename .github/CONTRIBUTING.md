@@ -277,12 +277,7 @@ BlyFt/
 │   ├── models/               # Data models
 │   ├── utils/                # Utility functions
 │   └── views/                # UI screens and widgets
-├── 🖥️ server/                 # Node.js backend
-│   ├── controllers/          # Route handlers
-│   ├── middleware/           # Custom middleware
-│   ├── models/              # Database models
-│   ├── routes/              # API routes
-│   └── services/            # Business logic
+├── 🖥️ (backend)                # Lives in https://github.com/saysamarth/BrevityBackend
 ├── 🏗️ android/               # Android-specific code
 ├── 🍎 ios/                   # iOS-specific code
 ├── 🌐 web/                   # Web-specific assets
