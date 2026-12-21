@@ -7,6 +7,7 @@ import 'package:blyft/controller/bloc/news_scroll_bloc/news_scroll_bloc.dart';
 import 'package:blyft/controller/cubit/theme/theme_cubit.dart';
 import 'package:blyft/models/article_model.dart';
 import 'package:blyft/models/news_category.dart';
+import 'package:blyft/utils/deep_links.dart';
 import 'package:blyft/utils/logger.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
@@ -216,7 +217,7 @@ class _HomeScreenContentState extends State<_HomeScreenContent> {
     final articles = state.articles;
     _articles = articles;
     if (articles.isEmpty) {
-      return  Center(
+      return Center(
         child: Text(
           AppLocalizations.of(context)!.noArticlesFound,
           style: TextStyle(color: Colors.white),
@@ -571,7 +572,11 @@ class _NewsCardState extends State<_NewsCard> {
 
       if (response.success && response.data != null) {
         final shareId = response.data['newsId'];
-        final shareUrl = 'blyft://share?id=$shareId';
+        final fromServer = response.data['shareUrl'];
+        final shareUrl =
+            fromServer is String && fromServer.startsWith('http')
+                ? fromServer
+                : shareUrlForArticle('$shareId');
         Log.d('Share URL: $shareUrl');
 
         await Share.share(
@@ -970,7 +975,9 @@ class _NewsCardState extends State<_NewsCard> {
                         size: 28,
                       ),
                       onPressed: () {
-                        Log.i('HOME.DART: Opening article URL: ${widget.article.url}');
+                        Log.i(
+                          'HOME.DART: Opening article URL: ${widget.article.url}',
+                        );
                         EventTracker.instance.trackReadFull(widget.article);
                         _launchUrl(widget.article.url);
                       },
@@ -1092,4 +1099,3 @@ Future<void> _launchUrl(String url) async {
     Log.i('HOME.DART: Successfully launched URL: $url');
   }
 }
-
