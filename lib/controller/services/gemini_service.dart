@@ -1,118 +1,74 @@
 import 'dart:async';
 import 'dart:convert';
-import 'package:http/http.dart' as http;
-import 'dart:collection';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
-// https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp:generateContent
-class GeminiFlashService {
-  static const String _modelId = 'gemini-2.0-flash-exp';
-  static const String _baseUrl = 'https://generativelanguage.googleapis.com/v1beta/models/$_modelId:generateContent';
-  static final String _apiKey = dotenv.env['GEMINI_API_KEY']!;
 
-  static final RateLimiter _limiter = RateLimiter(
-    maxRequests: 60,
-    timeWindow: const Duration(minutes: 1),
-  );
+import 'package:blyft/controller/services/auth_service.dart' as auth;
+import 'package:blyft/controller/services/backend_service.dart' as backend;
+import 'package:blyft/utils/api_config.dart';
+import 'package:blyft/utils/logger.dart';
+import 'package:http/http.dart' as http;
+
+/// Sends chat prompts to the BlyFt backend, which calls Gemini server-side.
+///
+/// The app no longer holds any Gemini API key: the backend owns the key,
+/// the model choice and rate limiting. Requests are authenticated with the
+/// logged-in user's access token.
+class GeminiFlashService {
+  static const Duration _timeout = Duration(seconds: 45);
 
   Future<String> getFreeResponse(String input) async {
-    await _limiter.throttle();
-    
+    final token =
+        auth.AuthService().accessToken ?? backend.ApiService().accessToken;
+    if (token == null) {
+      throw Exception('Please log in to use the chat assistant');
+    }
+
     try {
-      final response = await http.post(
-        Uri.parse('$_baseUrl?key=$_apiKey'),
-        headers: {'Content-Type': 'application/json'},
-        body: _buildOptimizedPayload(input),
-      ).timeout(const Duration(seconds: 30));
+      final response = await http
+          .post(
+            Uri.parse('${ApiConfig.baseUrl}/gemini/generate'),
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': 'Bearer $token',
+            },
+            body: jsonEncode({'input': input}),
+          )
+          .timeout(_timeout);
 
       return _processResponse(response);
     } on http.ClientException catch (e) {
       throw Exception('Network error: ${e.message}');
     } on TimeoutException {
       throw Exception('Request timed out');
-    } catch (e) {
-      throw Exception('Unexpected error: ${e.toString()}');
     }
-  }
-
-  String _buildOptimizedPayload(String input) {
-    return jsonEncode({
-      'contents': [{
-        'parts': [{'text': _compressPrompt(input)}]
-      }],
-      'generationConfig': {
-        'maxOutputTokens': 1024,
-        'temperature': 0.7,
-        'topK': 40,
-        'topP': 0.95,
-      },
-      'safetySettings': [
-        {
-          'category': 'HARM_CATEGORY_HARASSMENT',
-          'threshold': 'BLOCK_MEDIUM_AND_ABOVE'
-        },
-        {
-          'category': 'HARM_CATEGORY_HATE_SPEECH',
-          'threshold': 'BLOCK_MEDIUM_AND_ABOVE'
-        },
-        {
-          'category': 'HARM_CATEGORY_SEXUALLY_EXPLICIT',
-          'threshold': 'BLOCK_MEDIUM_AND_ABOVE'
-        },
-        {
-          'category': 'HARM_CATEGORY_DANGEROUS_CONTENT',
-          'threshold': 'BLOCK_MEDIUM_AND_ABOVE'
-        }
-      ]
-    });
-  }
-
-  String _compressPrompt(String input) {
-    return input
-        .replaceAll(RegExp(r'\s+'), ' ')
-        .trim();
   }
 
   String _processResponse(http.Response response) {
+    Map<String, dynamic>? body;
+    try {
+      body = jsonDecode(response.body) as Map<String, dynamic>;
+    } catch (_) {
+      body = null;
+    }
+
+    if (response.statusCode == 200 && body?['success'] == true) {
+      final text = body?['data']?['text'];
+      if (text is String && text.isNotEmpty) return text;
+      throw Exception('Empty response from assistant');
+    }
+
+    Log.w(
+      '<GEMINI_SERVICE> Backend error ${response.statusCode}: '
+      '${body?['error'] ?? body?['message'] ?? 'unknown'}',
+    );
     switch (response.statusCode) {
-      case 200:
-        final data = jsonDecode(response.body);
-        if (data['candidates']?.isNotEmpty == true &&
-            data['candidates'][0]['content']?.isNotEmpty == true) {
-          return data['candidates'][0]['content']['parts'][0]['text'];
-        }
-        throw Exception('Empty response from API');
+      case 401:
+        throw Exception('Session expired, please log in again');
       case 429:
-        throw Exception('Rate limit exceeded');
-      case 403:
-        throw Exception('API key quota exceeded');
-      case 400:
-        throw Exception('Invalid request');
+        throw Exception('Too many requests, please wait a moment');
+      case 408:
+        throw Exception('Request timed out');
       default:
-        throw Exception('API Error: ${response.statusCode}');
+        throw Exception('Assistant is unavailable right now');
     }
   }
 }
-
-class RateLimiter {
-  final int maxRequests;
-  final Duration timeWindow;
-  final Queue<DateTime> _requestTimes = Queue();
-
-  RateLimiter({required this.maxRequests, required this.timeWindow});
-
-  Future<void> throttle() async {
-    final now = DateTime.now();
-    while (_requestTimes.isNotEmpty && 
-           now.difference(_requestTimes.first) > timeWindow) {
-      _requestTimes.removeFirst();
-    }
-    
-    if (_requestTimes.length >= maxRequests) {
-      final waitTime = timeWindow - now.difference(_requestTimes.first);
-      await Future.delayed(waitTime);
-    }
-    
-    _requestTimes.add(now);
-  }
-}
-

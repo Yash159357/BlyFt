@@ -26,7 +26,6 @@ dependencies:
   gap: ^3.0.0  
   flutter_card_swiper: ^7.0.2
   shared_preferences: ^2.5.3
-  flutter_dotenv: ^5.2.1
   share_plus: ^10.1.4
   showcaseview: ^4.0.1
   image_picker: ^1.1.2
@@ -60,4 +59,3 @@ flutter:
     - assets/gifs/
     - assets/icon/icon.png
     - assets/lottie/
-    - .env
