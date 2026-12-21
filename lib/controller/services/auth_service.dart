@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:blyft/models/news_category.dart';
+import 'package:blyft/controller/services/push_service.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_sign_in/google_sign_in.dart';
@@ -383,6 +384,8 @@ class AuthService {
   Future<void> signOut({BuildContext? context}) async {
     try {
       Log.i('<AUTH_SERVICE> signOut started');
+      // Stop pushes to this phone for this account (needs the session, so first).
+      await PushService.instance.unregister();
       // Call logout endpoint if token exists
       if (_accessToken != null) {
         // Sending the refresh token logs out this device only.

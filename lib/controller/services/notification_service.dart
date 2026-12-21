@@ -6,6 +6,7 @@ import 'package:timezone/timezone.dart' as tz;
 import 'package:timezone/data/latest.dart' as tz;
 
 import 'bookmark_services.dart';
+import 'push_service.dart';
 
 class NotificationService {
   static final NotificationService _instance = NotificationService._internal();
@@ -119,6 +120,16 @@ class NotificationService {
           ),
         );
         Log.d('NOTIFICATION_SERVICE: Created test_channel');
+
+        // Server pushes (breaking news, daily briefing, story updates).
+        await androidPlugin.createNotificationChannel(
+          const AndroidNotificationChannel(
+            newsChannelId,
+            'News alerts',
+            description: 'Breaking news, your daily briefing and story updates',
+            importance: Importance.high,
+          ),
+        );
       } else {
         Log.w('NOTIFICATION_SERVICE: Android plugin not available for channel creation');
       }
@@ -128,6 +139,11 @@ class NotificationService {
   }
 
   void _onNotificationTapped(NotificationResponse response) {
+    final payload = response.payload;
+    if (payload != null && payload.startsWith(pushPayloadPrefix)) {
+      PushService.instance.handleLocalTap(payload);
+      return;
+    }
     // Handle notification tap - could navigate to bookmarks screen
     Log.i('NOTIFICATION_SERVICE: Notification tapped - ID: ${response.id}, Payload: ${response.payload}');
 

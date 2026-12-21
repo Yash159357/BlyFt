@@ -45,6 +45,11 @@
             </intent-filter>
         </activity>
 
+        <!-- Pushes without an explicit channel land in the news channel. -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="blyft_news" />
+
         <!-- THEME FOR CROPPER ACTIVITY IS NOW FIXED -->
         <activity
             android:name="com.yalantis.ucrop.UCropActivity"
