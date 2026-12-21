@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import 'package:blyft/controller/network/api_client.dart';
+import 'package:blyft/controller/network/token_store.dart';
 import 'package:blyft/models/user_model.dart';
 import 'package:blyft/utils/api_config.dart';
 import 'package:blyft/utils/logger.dart';
@@ -11,38 +13,30 @@ import 'package:http_parser/http_parser.dart';
 
 class UserRepository {
   String get _baseUrl => ApiConfig.usersUrl;
-  String? _accessToken;
+  // Read the live token so refreshed sessions are picked up automatically.
+  String? get _accessToken => TokenStore.instance.accessToken;
 
   // Singleton pattern
   static final UserRepository _instance = UserRepository._internal();
   factory UserRepository() => _instance;
   UserRepository._internal();
 
-  // Set access token from auth service
-  void setAccessToken(String token) {
-    Log.d('FIRESTORE_SERVICE: Access token updated');
-    _accessToken = token;
-  }
+  /// No-op kept for existing callers: tokens now come from [TokenStore].
+  void setAccessToken(String token) {}
 
   // Get user profile
   Future<UserModel> getUserProfile(String uid) async {
     Log.i('FIRESTORE_SERVICE: Fetching user profile for UID: $uid');
 
     try {
-      final response = await http.get(
-        Uri.parse('${ApiConfig.authUrl}/me'),
-        headers: {
-          'Authorization': 'Bearer $_accessToken',
-          'Content-Type': 'application/json',
-        },
-      );
+      final response = await ApiClient.instance.get('/auth/me');
 
       Log.d(
         'FIRESTORE_SERVICE: Profile fetch response status: ${response.statusCode}',
       );
 
       if (response.statusCode == 200) {
-        final data = json.decode(response.body);
+        final data = response.data;
         final userData = data['data']['user'];
 
         Log.d(
@@ -65,7 +59,7 @@ class UserRepository {
           profileImageUrl: userData['profileImage']?['url'],
         );
       } else {
-        final errorData = json.decode(response.body);
+        final errorData = response.data;
         final errorMessage =
             errorData['message'] ?? 'Failed to load user profile';
         Log.e(
@@ -303,20 +297,14 @@ class UserRepository {
     Log.i('FIRESTORE_SERVICE: Removing profile image for UID: $uid');
 
     try {
-      final response = await http.delete(
-        Uri.parse('$_baseUrl/profile/image'),
-        headers: {
-          'Authorization': 'Bearer $_accessToken',
-          'Content-Type': 'application/json',
-        },
-      );
+      final response = await ApiClient.instance.delete('/users/profile/image');
 
       Log.d(
         'FIRESTORE_SERVICE: Remove image response status: ${response.statusCode}',
       );
 
       if (response.statusCode != 200) {
-        final errorData = json.decode(response.body);
+        final errorData = response.data;
         final errorMessage =
             errorData['message'] ?? 'Failed to remove profile image';
         Log.e(
@@ -346,17 +334,13 @@ class UserRepository {
         body['googleIdToken'] = googleIdToken;
       }
 
-      final response = await http.delete(
-        Uri.parse('$_baseUrl/deleteAccount'),
-        headers: {
-          'Authorization': 'Bearer $_accessToken',
-          'Content-Type': 'application/json',
-        },
-        body: json.encode(body),
+      final response = await ApiClient.instance.delete(
+        '/users/deleteAccount',
+        body: body,
       );
 
       if (response.statusCode != 200) {
-        final errorData = json.decode(response.body);
+        final errorData = response.data;
         throw Exception(errorData['message'] ?? 'Failed to delete account');
       }
     } catch (e) {
@@ -369,20 +353,14 @@ class UserRepository {
     Log.i('FIRESTORE_SERVICE: Fetching user by ID: $userId');
 
     try {
-      final response = await http.get(
-        Uri.parse('$_baseUrl/$userId'),
-        headers: {
-          'Authorization': 'Bearer $_accessToken',
-          'Content-Type': 'application/json',
-        },
-      );
+      final response = await ApiClient.instance.get('/users/$userId');
 
       Log.d(
         'FIRESTORE_SERVICE: Get user by ID response status: ${response.statusCode}',
       );
 
       if (response.statusCode == 200) {
-        final data = json.decode(response.body);
+        final data = response.data;
         final userData = data['data']['user'];
 
         Log.d(
@@ -405,7 +383,7 @@ class UserRepository {
           profileImageUrl: userData['profileImage']?['url'],
         );
       } else {
-        final errorData = json.decode(response.body);
+        final errorData = response.data;
         final errorMessage = errorData['message'] ?? 'Failed to load user';
         Log.e(
           'FIRESTORE_SERVICE: Get user by ID failed - Status: ${response.statusCode}, Message: $errorMessage',
@@ -418,4 +396,3 @@ class UserRepository {
     }
   }
 }
-

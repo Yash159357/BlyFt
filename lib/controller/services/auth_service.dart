@@ -592,7 +592,6 @@ class AuthService {
         throw Exception('No access token available');
       }
 
-      final uri = Uri.parse('${ApiConfig.usersUrl}/deleteAccount');
       final body = <String, dynamic>{};
 
       // Add password for normal users, googleIdToken for OAuth users
@@ -603,28 +602,16 @@ class AuthService {
         body['googleIdToken'] = googleIdToken;
       }
 
-      Log.d(
-        '<AUTH_SERVICE> deleteAccount request -> URL: $uri, headers: {"Authorization": "Bearer $_accessToken", "Content-Type": "application/json"}',
+      final response = await ApiClient.instance.delete(
+        '/users/deleteAccount',
+        body: body,
       );
-
-      final response = await http
-          .delete(
-            uri,
-            headers: {
-              'Authorization': 'Bearer $_accessToken',
-              'Content-Type': 'application/json',
-            },
-            body: json.encode(body),
-          )
-          .timeout(_httpTimeout);
-
       Log.d(
-        '<AUTH_SERVICE> deleteAccount response -> status: ${response.statusCode}, body: ${response.body}',
+        '<AUTH_SERVICE> deleteAccount response -> status: ${response.statusCode}',
       );
 
       if (response.statusCode == 200) {
         // Account deleted successfully
-        final data = json.decode(response.body);
         Log.i('<AUTH_SERVICE> deleteAccount succeeded');
 
         // Clear local state immediately
@@ -633,16 +620,15 @@ class AuthService {
         if (context != null && context.mounted) {
           _showSuccessSnackBar(
             context,
-            data['message'] ?? 'Account deleted successfully',
+            response.message ?? 'Account deleted successfully',
           );
           context.go('/login');
         }
       } else {
-        final errorData = json.decode(response.body);
         Log.e(
-          '<AUTH_SERVICE> deleteAccount failed -> status: ${response.statusCode}, body: ${response.body}',
+          '<AUTH_SERVICE> deleteAccount failed -> status: ${response.statusCode}',
         );
-        throw Exception(errorData['message'] ?? 'Failed to delete account');
+        throw Exception(response.message ?? 'Failed to delete account');
       }
     } catch (e) {
       Log.e('<AUTH_SERVICE> Delete account error: $e');

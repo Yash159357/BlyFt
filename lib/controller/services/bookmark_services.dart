@@ -1,15 +1,13 @@
 import 'package:blyft/models/article_model.dart';
-import 'package:blyft/utils/api_config.dart';
+import 'package:blyft/controller/network/api_client.dart';
 import 'package:blyft/controller/services/auth_service.dart';
 import 'package:blyft/utils/logger.dart';
 import 'dart:convert';
-import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'notification_service.dart';
 
 class BookmarkServices {
-  static const Duration _httpTimeout = Duration(seconds: 30);
   static const String _bookmarksKey = 'user_bookmarks';
   final AuthService _authService = AuthService();
 
@@ -84,22 +82,14 @@ class BookmarkServices {
         throw Exception('User not authenticated');
       }
 
-      final response = await http
-          .get(
-            Uri.parse(ApiConfig.bookmarksUrl),
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': 'Bearer $token',
-            },
-          )
-          .timeout(_httpTimeout);
+      final response = await ApiClient.instance.get('/bookmarks');
 
       Log.d(
         'BOOKMARK_SERVICES: Backend response status: ${response.statusCode}',
       );
 
       if (response.statusCode == 200) {
-        final data = json.decode(response.body) as List;
+        final data = response.data as List;
         final bookmarks = data.map((json) => Article.fromJson(json)).toList();
 
         Log.i(
@@ -220,18 +210,10 @@ class BookmarkServices {
         return [];
       }
 
-      final response = await http
-          .get(
-            Uri.parse(ApiConfig.bookmarksUrl),
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': 'Bearer $token',
-            },
-          )
-          .timeout(_httpTimeout);
+      final response = await ApiClient.instance.get('/bookmarks');
 
       if (response.statusCode == 200) {
-        final data = json.decode(response.body) as List;
+        final data = response.data as List;
         final bookmarks = data.map((json) => Article.fromJson(json)).toList();
         Log.d(
           'BOOKMARK_SERVICES: Silent fetch successful (${bookmarks.length} bookmarks)',
@@ -295,25 +277,19 @@ class BookmarkServices {
         throw Exception('User not authenticated');
       }
 
-      final response = await http
-          .post(
-            Uri.parse(ApiConfig.bookmarksUrl),
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': 'Bearer $token',
-            },
-            body: json.encode({
-              'title': article.title,
-              'description': article.description,
-              'url': article.url,
-              'urlToImage': article.urlToImage,
-              'publishedAt': article.publishedAt.toIso8601String(),
-              'sourceName': article.sourceName,
-              'author': article.author,
-              'content': article.content,
-            }),
-          )
-          .timeout(_httpTimeout);
+      final response = await ApiClient.instance.post(
+        '/bookmarks',
+        body: {
+          'title': article.title,
+          'description': article.description,
+          'url': article.url,
+          'urlToImage': article.urlToImage,
+          'publishedAt': article.publishedAt.toIso8601String(),
+          'sourceName': article.sourceName,
+          'author': article.author,
+          'content': article.content,
+        },
+      );
 
       Log.d(
         'BOOKMARK_SERVICES: Bookmark toggle response status: ${response.statusCode}',
@@ -392,4 +368,3 @@ class BookmarkServices {
     }
   }
 }
-

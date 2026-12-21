@@ -1,11 +1,8 @@
 import 'dart:async';
-import 'dart:convert';
 
+import 'package:blyft/controller/network/api_client.dart';
 import 'package:blyft/models/article_model.dart';
-import 'package:blyft/controller/services/backend_service.dart' as backend;
-import 'package:blyft/controller/services/auth_service.dart' as auth;
 import 'package:blyft/utils/logger.dart';
-import 'package:http/http.dart' as http;
 
 class _ReactionRequest {
   final Article article;
@@ -90,29 +87,21 @@ class ReactionQueue {
     _processNext();
   }
 
-  Map<String, String> _buildHeaders() {
-    final headers = <String, String>{'Content-Type': 'application/json'};
-  // Prefer token from AuthService since app stores it there; fallback to ApiService
-  final token = auth.AuthService().accessToken ?? backend.ApiService().accessToken;
-    if (token != null) headers['Authorization'] = 'Bearer $token';
-    return headers;
-  }
-
   Future<void> _sendLike(Article article) async {
-  final uri = Uri.parse('${backend.ApiService.baseUrl}/reactions/like');
+    final uri = '/reactions/like';
     final body = article.toJson();
 
-  final resp = await http.post(uri, headers: _buildHeaders(), body: jsonEncode(body)).timeout(const Duration(seconds: 30));
+    final resp = await ApiClient.instance.post(uri, body: body);
     if (resp.statusCode == 200) {
       try {
-        final decoded = jsonDecode(resp.body) as Map<String, dynamic>;
+        final decoded = resp.data as Map<String, dynamic>;
         final articleId = decoded['data']?['articleId']?.toString();
         if (articleId != null) {
           _articleIdMap[article.url] = articleId;
         }
-  // Update local sets so UI can reflect persisted state
-  _likedUrls.add(article.url);
-  _dislikedUrls.remove(article.url);
+        // Update local sets so UI can reflect persisted state
+        _likedUrls.add(article.url);
+        _dislikedUrls.remove(article.url);
       } catch (e) {
         // ignore malformed response
       }
@@ -122,19 +111,19 @@ class ReactionQueue {
   }
 
   Future<void> _sendDislike(Article article) async {
-  final uri = Uri.parse('${backend.ApiService.baseUrl}/reactions/dislike');
+    final uri = '/reactions/dislike';
     final body = article.toJson();
 
-    final resp = await http.post(uri, headers: _buildHeaders(), body: jsonEncode(body)).timeout(const Duration(seconds: 30));
+    final resp = await ApiClient.instance.post(uri, body: body);
     if (resp.statusCode == 200) {
       try {
-        final decoded = jsonDecode(resp.body) as Map<String, dynamic>;
+        final decoded = resp.data as Map<String, dynamic>;
         final articleId = decoded['data']?['articleId']?.toString();
         if (articleId != null) {
           _articleIdMap[article.url] = articleId;
         }
-  _dislikedUrls.add(article.url);
-  _likedUrls.remove(article.url);
+        _dislikedUrls.add(article.url);
+        _likedUrls.remove(article.url);
       } catch (e) {
         // ignore malformed response
       }
@@ -149,12 +138,12 @@ class ReactionQueue {
       return;
     }
 
-  final uri = Uri.parse('${backend.ApiService.baseUrl}/reactions/like/$articleId');
-    final resp = await http.delete(uri, headers: _buildHeaders()).timeout(const Duration(seconds: 30));
+    final uri = '/reactions/like/$articleId';
+    final resp = await ApiClient.instance.delete(uri);
     if (resp.statusCode == 200) {
       // Optionally remove mapping
-  _articleIdMap.remove(article.url);
-  _likedUrls.remove(article.url);
+      _articleIdMap.remove(article.url);
+      _likedUrls.remove(article.url);
     } else {
       Log.w('Remove like API returned ${resp.statusCode}');
     }
@@ -164,8 +153,8 @@ class ReactionQueue {
     final articleId = _articleIdMap[article.url];
     if (articleId == null) return;
 
-  final uri = Uri.parse('${backend.ApiService.baseUrl}/reactions/dislike/$articleId');
-    final resp = await http.delete(uri, headers: _buildHeaders()).timeout(const Duration(seconds: 30));
+    final uri = '/reactions/dislike/$articleId';
+    final resp = await ApiClient.instance.delete(uri);
     if (resp.statusCode == 200) {
       _articleIdMap.remove(article.url);
       _dislikedUrls.remove(article.url);
@@ -179,10 +168,10 @@ class ReactionQueue {
     if (_loaded) return;
     _loaded = true;
     try {
-      final uri = Uri.parse('${backend.ApiService.baseUrl}/reactions/reacted-news');
-      final resp = await http.get(uri, headers: _buildHeaders()).timeout(const Duration(seconds: 20));
+      final uri = '/reactions/reacted-news';
+      final resp = await ApiClient.instance.get(uri);
       if (resp.statusCode == 200) {
-        final decoded = jsonDecode(resp.body) as Map<String, dynamic>;
+        final decoded = resp.data as Map<String, dynamic>;
         final data = decoded['data'] as Map<String, dynamic>?;
         final reactions = data?['reactions'] as List<dynamic>?;
         if (reactions != null) {
@@ -190,12 +179,12 @@ class ReactionQueue {
             try {
               final item = r as Map<String, dynamic>;
               final url = item['url']?.toString();
-                  final articleId = item['articleId']?.toString();
+              final articleId = item['articleId']?.toString();
               final type = item['reactionType']?.toString();
               if (url == null || type == null) continue;
-                  if (articleId != null) {
-                    _articleIdMap[url] = articleId;
-                  }
+              if (articleId != null) {
+                _articleIdMap[url] = articleId;
+              }
               if (type == 'like') {
                 _likedUrls.add(url);
                 _dislikedUrls.remove(url);
@@ -219,4 +208,3 @@ class ReactionQueue {
   bool isArticleLiked(String url) => _likedUrls.contains(url);
   bool isArticleDisliked(String url) => _dislikedUrls.contains(url);
 }
-

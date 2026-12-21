@@ -1,10 +1,11 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:blyft/controller/network/api_client.dart';
+import 'package:blyft/controller/network/token_store.dart';
 import 'package:blyft/utils/api_config.dart';
 import 'package:blyft/utils/logger.dart';
 import 'package:http/http.dart' as http;
-import 'package:shared_preferences/shared_preferences.dart';
 //import 'package:image_picker/image_picker.dart';
 
 class ApiService {
@@ -21,97 +22,27 @@ class ApiService {
   factory ApiService() => _instance;
   ApiService._internal();
 
-  // HTTP client with timeout
-  static final http.Client _client = http.Client();
   static const Duration _timeout = Duration(seconds: 30);
 
-  // Token management
-  String? _accessToken;
-  String? _refreshToken;
+  // Tokens live in TokenStore (shared with AuthService and ApiClient).
+  String? get _accessToken => TokenStore.instance.accessToken;
+  String? get _refreshToken => TokenStore.instance.refreshToken;
 
   /// Initialize tokens from storage
   Future<void> initializeTokens() async {
-    try {
-      Log.d('BACKEND_SERVICE: Initializing tokens from storage');
-      final prefs = await SharedPreferences.getInstance();
-      _accessToken = prefs.getString('accessToken');
-      _refreshToken = prefs.getString('refresh_token');
-
-      if (_accessToken != null) {
-        Log.i('BACKEND_SERVICE: Access token loaded from storage');
-      } else {
-        Log.d('BACKEND_SERVICE: No access token found in storage');
-      }
-
-      if (_refreshToken != null) {
-        Log.i('BACKEND_SERVICE: Refresh token loaded from storage');
-      } else {
-        Log.d('BACKEND_SERVICE: No refresh token found in storage');
-      }
-    } catch (e) {
-      Log.e('BACKEND_SERVICE: Error initializing tokens', e);
-      _accessToken = null;
-      _refreshToken = null;
-      rethrow;
-    }
+    await TokenStore.instance.load();
+    Log.d(
+      'BACKEND_SERVICE: tokens loaded (session: ${TokenStore.instance.hasSession})',
+    );
   }
 
-  /// Save tokens to storage
-  Future<void> _saveTokens(String accessToken, String refreshToken) async {
-    try {
-      Log.d('BACKEND_SERVICE: Saving tokens to storage');
-      _accessToken = accessToken;
-      _refreshToken = refreshToken;
+  Future<void> _saveTokens(String accessToken, String refreshToken) =>
+      TokenStore.instance.save(
+        accessToken: accessToken,
+        refreshToken: refreshToken,
+      );
 
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(
-        'accessToken',
-        accessToken,
-      ); // Match AuthService key
-      await prefs.setString('refresh_token', refreshToken);
-      Log.i('BACKEND_SERVICE: Tokens saved successfully');
-    } catch (e) {
-      Log.e('BACKEND_SERVICE: Error saving tokens', e);
-      rethrow;
-    }
-  }
-
-  /// Clear tokens from storage
-  Future<void> _clearTokens() async {
-    try {
-      Log.d('BACKEND_SERVICE: Clearing tokens from storage');
-      _accessToken = null;
-      _refreshToken = null;
-
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.remove('accessToken'); // Match AuthService key
-      await prefs.remove('refresh_token');
-      Log.i('BACKEND_SERVICE: Tokens cleared successfully');
-    } catch (e) {
-      Log.e('BACKEND_SERVICE: Error clearing tokens', e);
-      rethrow;
-    }
-  }
-
-  /// Get auth headers
-  Map<String, String> _getHeaders({bool includeAuth = false}) {
-    try {
-      Log.d('BACKEND_SERVICE: Generating headers (includeAuth: $includeAuth)');
-      final headers = <String, String>{'Content-Type': 'application/json'};
-
-      if (includeAuth && _accessToken != null) {
-        headers['Authorization'] = 'Bearer $_accessToken';
-        Log.d('BACKEND_SERVICE: Authorization header added');
-      } else if (includeAuth && _accessToken == null) {
-        Log.w('BACKEND_SERVICE: Auth requested but no access token available');
-      }
-
-      return headers;
-    } catch (e) {
-      Log.e('BACKEND_SERVICE: Error generating headers', e);
-      rethrow;
-    }
-  }
+  Future<void> _clearTokens() => TokenStore.instance.clear();
 
   /// Handle API response
   ApiResponse _handleResponse(http.Response response) {
@@ -146,7 +77,7 @@ class ApiService {
     }
   }
 
-  /// Make HTTP request with error handling
+  /// Make an HTTP request through ApiClient (auth header + token refresh).
   Future<ApiResponse> _makeRequest(
     String method,
     String endpoint, {
@@ -154,52 +85,22 @@ class ApiService {
     bool requireAuth = false,
   }) async {
     try {
-      Log.d('BACKEND_SERVICE: Making $method request to $endpoint');
-      final uri = Uri.parse('$baseUrl$endpoint');
-      late http.Response response;
-
+      Log.d('BACKEND_SERVICE: $method $endpoint');
+      final client = ApiClient.instance;
+      final ApiResult res;
       switch (method.toUpperCase()) {
         case 'GET':
-          Log.d('BACKEND_SERVICE: Executing GET request');
-          response = await _client
-              .get(uri, headers: _getHeaders(includeAuth: requireAuth))
-              .timeout(_timeout);
-          break;
+          res = await client.get(endpoint, auth: requireAuth);
         case 'POST':
-          Log.d('BACKEND_SERVICE: Executing POST request');
-          response = await _client
-              .post(
-                uri,
-                headers: _getHeaders(includeAuth: requireAuth),
-                body: body != null ? json.encode(body) : null,
-              )
-              .timeout(_timeout);
-          break;
+          res = await client.post(endpoint, body: body, auth: requireAuth);
         case 'PUT':
-          Log.d('BACKEND_SERVICE: Executing PUT request');
-          response = await _client
-              .put(
-                uri,
-                headers: _getHeaders(includeAuth: requireAuth),
-                body: body != null ? json.encode(body) : null,
-              )
-              .timeout(_timeout);
-          break;
+          res = await client.put(endpoint, body: body, auth: requireAuth);
         case 'DELETE':
-          Log.d('BACKEND_SERVICE: Executing DELETE request');
-          response = await _client
-              .delete(uri, headers: _getHeaders(includeAuth: requireAuth))
-              .timeout(_timeout);
-          break;
+          res = await client.delete(endpoint, auth: requireAuth);
         default:
-          Log.e('BACKEND_SERVICE: Unsupported HTTP method: $method');
           throw Exception('Unsupported HTTP method: $method');
       }
-
-      Log.i(
-        'BACKEND_SERVICE: Request completed with status ${response.statusCode}',
-      );
-      return _handleResponse(response);
+      return _fromApiResult(res);
     } catch (e) {
       Log.e('BACKEND_SERVICE: Request failed for $method $endpoint', e);
       return ApiResponse(
@@ -210,12 +111,35 @@ class ApiService {
     }
   }
 
+  ApiResponse _fromApiResult(ApiResult res) {
+    final data = res.data;
+    if (data is! Map<String, dynamic>) {
+      return ApiResponse(
+        success: false,
+        message: 'Failed to parse response',
+        statusCode: res.statusCode,
+      );
+    }
+    return ApiResponse(
+      success: data['success'] ?? false,
+      message: data['message'] ?? 'Unknown error',
+      data: data['data'],
+      statusCode: res.statusCode,
+      errors: data['errors'],
+    );
+  }
+
   /// Get user-friendly error message
   String _getErrorMessage(dynamic error) {
     String errorMessage;
 
     if (error is SocketException) {
       errorMessage = 'No internet connection. Please check your network.';
+    } else if (error is ApiNetworkException) {
+      errorMessage =
+          error.message.contains('timed out')
+              ? 'Request timeout. Please try again.'
+              : 'Network error. Please try again.';
     } else if (error is http.ClientException) {
       errorMessage = 'Network error. Please try again.';
     } else if (error.toString().contains('timeout')) {
@@ -465,21 +389,17 @@ class ApiService {
   Future<ApiResponse> shareArticle(Map<String, dynamic> articleData) async {
     try {
       Log.i('BACKEND_SERVICE: Sharing article');
-      final uri = Uri.parse('$baseUrl/news/share');
-      final response = await _client
-          .post(
-            uri,
-            headers: _getHeaders(includeAuth: true),
-            body: json.encode(articleData),
-          )
-          .timeout(_timeout);
+      final response = await ApiClient.instance.post(
+        '/news/share',
+        body: articleData,
+      );
 
       Log.i(
         'BACKEND_SERVICE: Share request completed with status ${response.statusCode}',
       );
 
       if (response.statusCode == 200) {
-        final Map<String, dynamic> data = json.decode(response.body);
+        final Map<String, dynamic> data = response.data;
         Log.i('BACKEND_SERVICE: Article shared successfully');
         return ApiResponse(
           success: true,
@@ -511,17 +431,11 @@ class ApiService {
   Future<ApiResponse> getNewsById(String newsId) async {
     try {
       Log.i('BACKEND_SERVICE: Getting news by ID: $newsId');
-      final response = await _client
-          .get(
-            Uri.parse('$baseUrl/news/$newsId'),
-            headers: _getHeaders(includeAuth: true),
-          )
-          .timeout(_timeout);
+      final response = await ApiClient.instance.get('/news/$newsId');
 
       if (response.statusCode == 200) {
-        final Map<String, dynamic> data = json.decode(response.body);
+        final Map<String, dynamic> data = response.data;
         Log.i('BACKEND_SERVICE: News retrieved successfully');
-        Log.d('BACKEND_SERVICE: News data: $data');
         return ApiResponse(
           success: true,
           message: 'News retrieved successfully',
@@ -529,7 +443,7 @@ class ApiService {
           statusCode: response.statusCode,
         );
       } else {
-        Log.w('BACKEND_SERVICE: Failed to get news - ${response.body}');
+        Log.w('BACKEND_SERVICE: Failed to get news - ${response.statusCode}');
         return ApiResponse(
           success: false,
           message: 'Failed to get news',
@@ -578,16 +492,8 @@ class ApiService {
     }
   }
 
-  /// Dispose resources
-  void dispose() {
-    try {
-      Log.d('BACKEND_SERVICE: Disposing HTTP client resources');
-      _client.close();
-      Log.i('BACKEND_SERVICE: Resources disposed successfully');
-    } catch (e) {
-      Log.e('BACKEND_SERVICE: Error disposing resources', e);
-    }
-  }
+  /// Dispose resources (HTTP is owned by ApiClient now).
+  void dispose() {}
 }
 
 /// API Response model
@@ -934,4 +840,3 @@ class AuthService {
     }
   }
 }
-
