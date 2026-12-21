@@ -1103,6 +1103,16 @@ class _SettingsScreenState extends State<SettingsScreen>
                                   },
                                 ),
                               ),
+                              _buildAnimatedCard(
+                                child: _buildListTile(
+                                  icon: Icons.tune,
+                                  title: AppLocalizations.of(context)!.yourFeed,
+                                  subtitle: AppLocalizations.of(context)!.yourFeedSubtitle,
+                                  themeColor:
+                                      themeState.currentTheme.primaryColor,
+                                  onTap: () => context.push('/preferences'),
+                                ),
+                              ),
                               _buildSectionHeader(
                                 AppLocalizations.of(context)!.appearance,
                                 themeState.currentTheme.primaryColor,

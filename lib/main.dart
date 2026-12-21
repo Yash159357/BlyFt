@@ -1,3 +1,4 @@
+import 'package:blyft/views/inner_screens/feed_preferences_screen.dart';
 import 'package:blyft/controller/services/event_tracker.dart';
 import 'package:blyft/views/inner_screens/about_screen.dart';
 import 'package:blyft/views/inner_screens/contact_screen.dart';
@@ -72,6 +73,14 @@ final _routes = GoRouter(
           "[Main][RouteBuilder]: Building email verification screen for email: $email",
         );
         return EmailVerificationScreen(email: email, isFromLogin: isFromLogin);
+      },
+    ),
+    GoRoute(
+      path: '/preferences',
+      name: 'preferences',
+      builder: (context, state) {
+        final onboarding = state.uri.queryParameters['onboarding'] == '1';
+        return FeedPreferencesScreen(onboarding: onboarding);
       },
     ),
     GoRoute(

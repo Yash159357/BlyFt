@@ -856,4 +856,62 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get feedbackThanks => 'ठीक है। आपको ऐसी खबरें कम दिखेंगी।';
+
+  @override
+  String get yourFeed => 'आपका फ़ीड';
+
+  @override
+  String get yourFeedSubtitle => 'For You के लिए भाषाएँ, राज्य और विषय';
+
+  @override
+  String get onboardingTitle => 'BlyFt को अपना बनाएँ';
+
+  @override
+  String get onboardingIntro =>
+      'चुनें कि आप क्या पढ़ना चाहते हैं। इसे सेटिंग्स में कभी भी बदल सकते हैं।';
+
+  @override
+  String get feedLanguages => 'भाषाएँ';
+
+  @override
+  String get feedLanguagesHint => 'अधिकतम 6 चुनें';
+
+  @override
+  String get feedState => 'आपका राज्य';
+
+  @override
+  String get feedStateNone => 'चुना नहीं गया';
+
+  @override
+  String get feedTopics => 'आपके विषय';
+
+  @override
+  String get feedTopicsHint => 'बेहतर फ़ीड के लिए 3 या अधिक चुनें';
+
+  @override
+  String get continueLabel => 'जारी रखें';
+
+  @override
+  String get preferencesSaved => 'आपका फ़ीड अपडेट हो गया';
+
+  @override
+  String get preferencesLoadFailed => 'आपकी पसंद लोड नहीं हो सकी';
+
+  @override
+  String get topicWorld => 'दुनिया';
+
+  @override
+  String get topicScience => 'विज्ञान';
+
+  @override
+  String get topicEducation => 'शिक्षा';
+
+  @override
+  String get topicEnvironment => 'पर्यावरण';
+
+  @override
+  String get topicCrime => 'अपराध';
+
+  @override
+  String get topicLifestyle => 'लाइफ़स्टाइल';
 }
