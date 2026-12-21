@@ -269,7 +269,7 @@ class _LoginScreenState extends State<LoginScreen>
         AnimatedHeader(
           title: AppLocalizations.of(context)!.welcomeBack,
           subtitle: AppLocalizations.of(context)!.signInToAccount,
-          logoAssetPath: 'assets/logos/Brevity_white.png',
+          logoAssetPath: 'assets/logos/BlyFt_white.png',
           screenSize: size,
           isLandscape: false,
         ),

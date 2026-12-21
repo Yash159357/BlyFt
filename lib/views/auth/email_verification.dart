@@ -441,7 +441,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
         subtitle: widget.isFromLogin
           ? AppLocalizations.of(context)!.checkYourEmailToContinue
           : AppLocalizations.of(context)!.activateYourBrevityAccount,
-        logoAssetPath: 'assets/logos/Brevity_white.png',
+        logoAssetPath: 'assets/logos/BlyFt_white.png',
                 screenSize: size,
                 isLandscape: false,
               ),
