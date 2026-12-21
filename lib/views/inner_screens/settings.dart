@@ -219,7 +219,6 @@ class SettingsScreen extends StatefulWidget {
 
 class _SettingsScreenState extends State<SettingsScreen>
     with TickerProviderStateMixin {
-  bool _notificationsEnabled = true;
   String _selectedLanguage = 'English';
   late AnimationController _animationController;
   late Animation<double> _animation;
@@ -1164,16 +1163,13 @@ class _SettingsScreenState extends State<SettingsScreen>
                                 themeState.currentTheme.primaryColor,
                               ),
                               _buildAnimatedCard(
-                                child: _buildSwitchTile(
+                                child: _buildListTile(
                                   icon: Icons.notifications_active,
                                   title: AppLocalizations.of(context)!.pushNotifications,
+                                  subtitle: AppLocalizations.of(context)!.notifySettingsSubtitle,
                                   themeColor:
                                       themeState.currentTheme.primaryColor,
-                                  value: _notificationsEnabled,
-                                  onChanged:
-                                      (val) => setState(
-                                        () => _notificationsEnabled = val,
-                                      ),
+                                  onTap: () => context.push('/notification-settings'),
                                 ),
                               ),
                               _buildAnimatedCard(

@@ -1899,6 +1899,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Translate'**
   String get chatActionTranslate;
+
+  /// No description provided for @notifySettingsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Breaking news, morning briefing, quiet hours'**
+  String get notifySettingsSubtitle;
+
+  /// No description provided for @notifyWhatToSend.
+  ///
+  /// In en, this message translates to:
+  /// **'What to send'**
+  String get notifyWhatToSend;
+
+  /// No description provided for @notifyBreaking.
+  ///
+  /// In en, this message translates to:
+  /// **'Breaking news'**
+  String get notifyBreaking;
+
+  /// No description provided for @notifyBreakingDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Big stories many outlets are covering right now'**
+  String get notifyBreakingDesc;
+
+  /// No description provided for @notifyDigest.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning briefing'**
+  String get notifyDigest;
+
+  /// No description provided for @notifyDigestDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Your top 5 stories once a day'**
+  String get notifyDigestDesc;
+
+  /// No description provided for @notifyDigestTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Briefing time'**
+  String get notifyDigestTime;
+
+  /// No description provided for @notifyStoryUpdates.
+  ///
+  /// In en, this message translates to:
+  /// **'Story updates'**
+  String get notifyStoryUpdates;
+
+  /// No description provided for @notifyStoryUpdatesDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'New developments in stories you saved, shared or asked about'**
+  String get notifyStoryUpdatesDesc;
+
+  /// No description provided for @notifyWhen.
+  ///
+  /// In en, this message translates to:
+  /// **'When'**
+  String get notifyWhen;
+
+  /// No description provided for @notifyQuietHours.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiet hours'**
+  String get notifyQuietHours;
+
+  /// No description provided for @notifyQuietHoursDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'No alerts during these hours'**
+  String get notifyQuietHoursDesc;
+
+  /// No description provided for @notifyQuietFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get notifyQuietFrom;
+
+  /// No description provided for @notifyQuietTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Until'**
+  String get notifyQuietTo;
+
+  /// No description provided for @notifyMaxPerDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum per day'**
+  String get notifyMaxPerDay;
+
+  /// No description provided for @notifyMaxPerDayDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'The briefing and test alerts don\'t count'**
+  String get notifyMaxPerDayDesc;
+
+  /// No description provided for @notifySendTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a test notification'**
+  String get notifySendTest;
+
+  /// No description provided for @notifyTestSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Test sent. It should arrive in a few seconds.'**
+  String get notifyTestSent;
+
+  /// No description provided for @notifySaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save. Please try again.'**
+  String get notifySaveFailed;
+
+  /// No description provided for @notifyFootnote.
+  ///
+  /// In en, this message translates to:
+  /// **'Times are in your phone\'s time zone. Turn off notifications completely in your phone\'s settings.'**
+  String get notifyFootnote;
 }
 
 class _AppLocalizationsDelegate
