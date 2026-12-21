@@ -3,21 +3,21 @@
 <plist version="1.0">
 <dict>
 	<key>CLIENT_ID</key>
-	<string>174845136526-vbam1db2o468esisk4uck5m6hlmj0o29.apps.googleusercontent.com</string>
+	<string>1028748063703-ca8qaqrnhusoqi70qgivsl743c4agn6p.apps.googleusercontent.com</string>
 	<key>REVERSED_CLIENT_ID</key>
-	<string>com.googleusercontent.apps.174845136526-vbam1db2o468esisk4uck5m6hlmj0o29</string>
+	<string>com.googleusercontent.apps.1028748063703-ca8qaqrnhusoqi70qgivsl743c4agn6p</string>
 	<key>API_KEY</key>
-	<string>AIzaSyDRWWA7H2ZL7TLMH2Jxi7Z9hfHqYI5UEFA</string>
+	<string>AIzaSyBEVwk-Cynijj3G3jXtzHfqqFvQbI55VIg</string>
 	<key>GCM_SENDER_ID</key>
-	<string>174845136526</string>
+	<string>1028748063703</string>
 	<key>PLIST_VERSION</key>
 	<string>1</string>
 	<key>BUNDLE_ID</key>
 	<string>com.example.newsai</string>
 	<key>PROJECT_ID</key>
-	<string>blyft-6625b</string>
+	<string>blyft-31545</string>
 	<key>STORAGE_BUCKET</key>
-	<string>blyft-6625b.firebasestorage.app</string>
+	<string>blyft-31545.firebasestorage.app</string>
 	<key>IS_ADS_ENABLED</key>
 	<false></false>
 	<key>IS_ANALYTICS_ENABLED</key>
@@ -29,6 +29,6 @@
 	<key>IS_SIGNIN_ENABLED</key>
 	<true></true>
 	<key>GOOGLE_APP_ID</key>
-	<string>1:174845136526:ios:af1612fce28b3b736283df</string>
+	<string>1:1028748063703:ios:9ade1b0134062ee39e9192</string>
 </dict>
 </plist>
