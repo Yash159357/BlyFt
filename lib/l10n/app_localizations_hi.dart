@@ -1009,4 +1009,57 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get switchToDarkMode => 'डार्क मोड पर जाएँ';
+
+  @override
+  String get forgotEmailSubtitle =>
+      'अपना ईमेल दर्ज करें, हम आपको 6 अंकों का कोड भेजेंगे';
+
+  @override
+  String get sendCode => 'कोड भेजें';
+
+  @override
+  String get checkYourEmail => 'अपना ईमेल देखें';
+
+  @override
+  String codeSentTo(String email) {
+    return '$email पर भेजा गया 6 अंकों का कोड दर्ज करें';
+  }
+
+  @override
+  String get verifyingCode => 'जाँच रहे हैं…';
+
+  @override
+  String get codeVerified => 'कोड सत्यापित हुआ';
+
+  @override
+  String get incorrectCode => 'यह कोड गलत है। कृपया फिर से कोशिश करें।';
+
+  @override
+  String resendCodeIn(String time) {
+    return '$time में कोड फिर भेजें';
+  }
+
+  @override
+  String get resendCode => 'कोड फिर भेजें';
+
+  @override
+  String get useDifferentEmail => 'दूसरा ईमेल इस्तेमाल करें';
+
+  @override
+  String get createNewPassword => 'नया पासवर्ड बनाएँ';
+
+  @override
+  String get createNewPasswordSubtitle =>
+      'ऐसा पासवर्ड चुनें जो पहले इस्तेमाल न किया हो';
+
+  @override
+  String get newCodeSent => 'नया कोड भेजा जा रहा है';
+
+  @override
+  String get couldNotSendCode =>
+      'कोड नहीं भेजा जा सका। कृपया फिर से कोशिश करें।';
+
+  @override
+  String get couldNotVerifyCode =>
+      'कोड की जाँच नहीं हो सकी। कृपया फिर से कोशिश करें।';
 }

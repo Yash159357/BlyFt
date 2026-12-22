@@ -1194,5 +1194,34 @@
   "notifySaveFailed": "Couldn't save. Please try again.",
   "notifyFootnote": "Times are in your phone's time zone. Turn off notifications completely in your phone's settings.",
   "switchToLightMode": "Switch to light mode",
-  "switchToDarkMode": "Switch to dark mode"
+  "switchToDarkMode": "Switch to dark mode",
+  "forgotEmailSubtitle": "Enter your email and we'll send you a 6-digit code",
+  "sendCode": "SEND CODE",
+  "checkYourEmail": "Check your email",
+  "codeSentTo": "Enter the 6-digit code we sent to {email}",
+  "@codeSentTo": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "verifyingCode": "Verifying…",
+  "codeVerified": "Code verified",
+  "incorrectCode": "That code is incorrect. Please try again.",
+  "resendCodeIn": "Resend code in {time}",
+  "@resendCodeIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "resendCode": "Resend code",
+  "useDifferentEmail": "Use a different email",
+  "createNewPassword": "Create a new password",
+  "createNewPasswordSubtitle": "Choose a password you haven't used before",
+  "newCodeSent": "A new code is on its way",
+  "couldNotSendCode": "Couldn't send the code. Please try again.",
+  "couldNotVerifyCode": "Couldn't check the code. Please try again."
 }
