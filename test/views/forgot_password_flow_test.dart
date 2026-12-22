@@ -201,6 +201,64 @@ void main() {
     await t.pump(const Duration(seconds: 5)); // let the toast go
   });
 
+  // The outermost fade is the one the lock puts around the part.
+  double opacityOf(WidgetTester t, String key) =>
+      t
+          .widgetList<AnimatedOpacity>(
+            find.descendant(
+              of: find.byKey(ValueKey(key)),
+              matching: find.byType(AnimatedOpacity),
+            ),
+          )
+          .first
+          .opacity;
+
+  flowTest('tight spacing: Send code sits close above the passwords', (
+    t,
+  ) async {
+    await t.enterText(find.byType(TextFormField).first, 'a@b.com');
+    await t.pump();
+    final gap =
+        t.getRect(find.text('New Password')).top -
+        t.getRect(find.text('Send code')).bottom;
+    expect(gap, lessThan(20));
+  });
+
+  flowTest('tight spacing: the code boxes sit close above the passwords', (
+    t,
+  ) async {
+    await sendCodeFor(t);
+    final gap =
+        t.getRect(find.text('New Password')).top -
+        t.getRect(find.byType(OtpInput)).bottom;
+    expect(gap, inInclusiveRange(12, 24));
+  });
+
+  flowTest('after sending, the email and the passwords are faded the same', (
+    t,
+  ) async {
+    await sendCodeFor(t);
+    expect(locked(t, 'lock-email'), isTrue);
+    expect(opacityOf(t, 'lock-email'), opacityOf(t, 'lock-password'));
+    expect(opacityOf(t, 'lock-email'), lessThan(1));
+  });
+
+  flowTest('the Verification code label is the same grey as the faded ones', (
+    t,
+  ) async {
+    await sendCodeFor(t);
+    final faded = t
+        .widget<Text>(find.text('New Password'))
+        .style!
+        .color!
+        .withValues(alpha: opacityOf(t, 'lock-password'));
+    final label = t.widget<Text>(find.text('Verification code')).style!.color!;
+    expect(label.a, closeTo(opacityOf(t, 'lock-password'), 0.01));
+    expect(label.r, faded.r);
+    expect(label.g, faded.g);
+    expect(label.b, faded.b);
+  });
+
   flowTest('step 2 shows the code boxes with a resend countdown', (t) async {
     await sendCodeFor(t);
     expect(find.text('Check your email'), findsOneWidget);

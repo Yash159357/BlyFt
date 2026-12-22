@@ -614,11 +614,11 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
                             _step == _ResetStep.email
                                 ? const SizedBox(width: double.infinity)
                                 : Padding(
-                                  padding: const EdgeInsets.only(top: 20),
+                                  padding: const EdgeInsets.only(top: 12),
                                   child: _buildCodeSection(),
                                 ),
                       ),
-                      const SizedBox(height: 20),
+                      SizedBox(height: _step == _ResetStep.email ? 6 : 18),
                       _Lockable(
                         key: const ValueKey('lock-password'),
                         locked: _step != _ResetStep.password,
@@ -801,7 +801,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
           style: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w600,
-            color: _p.text,
+            // Same grey as the labels of the faded parts around it.
+            color: _p.text.withAlpha((0.55 * 255).round()),
           ),
         ),
         const SizedBox(height: 8),
@@ -812,36 +813,46 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
           autofocus: true,
           onCompleted: _verifyCode,
         ),
-        const SizedBox(height: 10),
-        SizedBox(
-          height: 20,
-          child: Row(
-            children: [
-              if (status == OtpStatus.verifying)
-                Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: SizedBox(
-                    width: 14,
-                    height: 14,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: _p.accent,
+        // The status line only takes space while there is something to say.
+        AnimatedSize(
+          duration: const Duration(milliseconds: 200),
+          curve: Curves.easeOut,
+          alignment: Alignment.topCenter,
+          child:
+              hint == null
+                  ? const SizedBox(width: double.infinity)
+                  : Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: SizedBox(
+                      height: 20,
+                      child: Row(
+                        children: [
+                          if (status == OtpStatus.verifying)
+                            Padding(
+                              padding: const EdgeInsets.only(right: 8),
+                              child: SizedBox(
+                                width: 14,
+                                height: 14,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: _p.accent,
+                                ),
+                              ),
+                            ),
+                          Expanded(
+                            child: Text(
+                              hint,
+                              style: TextStyle(
+                                color: hintColor,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                ),
-              if (hint != null)
-                Expanded(
-                  child: Text(
-                    hint,
-                    style: TextStyle(
-                      color: hintColor,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ),
-            ],
-          ),
         ),
       ],
     );
