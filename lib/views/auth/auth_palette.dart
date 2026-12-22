@@ -109,7 +109,7 @@ class AuthPalette {
   static const Color primaryB = Color(0xFF29C0FF);
   static const Color success = Color(0xFF10B981);
   static const Color warning = Color(0xFFF59E0B);
-  static const Color error = Color(0xFFEF4444);
+  static const Color error = Color(0xFFF87171);
 
   static const AuthPalette dark = AuthPalette._(
     isDark: true,
@@ -132,22 +132,23 @@ class AuthPalette {
     buttonBorderStrong: Color(0x26FFFFFF),
     glow: Color(0xFF29C0FF),
     logoAsset: 'assets/logos/BlyFt_white.png',
-    accent: primaryB,
+    accent: Color(0xFF6C9BFF),
     disabledFill: Color(0xFF1F2937),
     disabledText: Color(0xFF6B7280),
-    buttonGlow: 0.3,
-    ctaStart: Color(0xFF4A5BFF),
-    ctaEnd: Color(0xFF2E3BCC),
+    buttonGlow: 0.0,
+    // One flat blue, no gradient, no coloured glow.
+    ctaStart: Color(0xFF3B6FE0),
+    ctaEnd: Color(0xFF3B6FE0),
     ctaText: Colors.white,
-    ctaShadow: Color(0xFF3D4DFF),
+    ctaShadow: Colors.black,
     tileStart: Color(0xFF121843),
     tileEnd: Color(0xFF11273A),
     // Same as before this change: faint indigo / cyan.
-    bubbleAStart: Color(0x143D4DFF),
-    bubbleAEnd: Color(0x0529C0FF),
-    bubbleBStart: Color(0x0F29C0FF),
-    bubbleBEnd: Color(0x023D4DFF),
-    particle: primaryB,
+    bubbleAStart: Color(0x143B6FE0),
+    bubbleAEnd: Color(0x053B6FE0),
+    bubbleBStart: Color(0x0F6C9BFF),
+    bubbleBEnd: Color(0x026C9BFF),
+    particle: Color(0xFF6C9BFF),
   );
 
   static const AuthPalette light = AuthPalette._(

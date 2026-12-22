@@ -734,8 +734,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
                                   ? Icons.visibility_off_rounded
                                   : Icons.visibility_rounded,
                               key: ValueKey(_obscureNewPassword),
-                              color:
-                                  _newPasswordValid ? AuthPalette.success : AuthPalette.primaryA,
+                              color: _p.iconIdle,
                               size: 20,
                             ),
                           ),
@@ -777,10 +776,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
                                   ? Icons.visibility_off_rounded
                                   : Icons.visibility_rounded,
                               key: ValueKey(_obscureConfirmPassword),
-                              color:
-                                  _confirmPasswordValid
-                                      ? AuthPalette.success
-                                      : AuthPalette.primaryA,
+                              color: _p.iconIdle,
                               size: 20,
                             ),
                           ),
@@ -930,8 +926,7 @@ class _EnhancedTextFieldState extends State<EnhancedTextField>
 
   Color get _getBorderColor {
     if (widget.errorText != null && _hasContent) return AuthPalette.error;
-    if (widget.isValid && _hasContent) return AuthPalette.success;
-    if (_focused) return AuthPalette.primaryA;
+    if (_focused) return _p.accent;
     if (_hasContent) return _p.fieldBorderFilled;
     return _p.fieldBorder;
   }
@@ -966,17 +961,7 @@ class _EnhancedTextFieldState extends State<EnhancedTextField>
                 color: _getBorderColor,
                 width: _focused ? 2 : 1,
               ),
-              boxShadow:
-                  _focused
-                      ? [
-                        BoxShadow(
-                          color: AuthPalette.primaryA.withAlpha((0.1 * 255).toInt()),
-                          blurRadius: 8,
-                          offset: const Offset(0, 2),
-                        ),
-                      ]
-                      : null,
-            ),
+                          ),
             child: TextFormField(
               controller: widget.controller,
               obscureText: widget.obscureText,
@@ -1000,13 +985,7 @@ class _EnhancedTextFieldState extends State<EnhancedTextField>
                   builder: (context, child) {
                     return Icon(
                       widget.icon,
-                      color: Color.lerp(
-                        _focused ? AuthPalette.primaryA : _p.iconIdle,
-                        widget.isValid && _hasContent
-                            ? AuthPalette.success
-                            : (_focused ? AuthPalette.primaryA : _p.iconIdle),
-                        _animation.value,
-                      ),
+                      color: _focused ? _p.accent : _p.iconIdle,
                       size: 20,
                     );
                   },
