@@ -525,7 +525,9 @@ class NewsService {
         articleData['title'].toString().trim().isNotEmpty &&
         articleData['urlToImage'] != null &&
         articleData['urlToImage'].toString().trim().isNotEmpty &&
+        // Skip stories with no real summary instead of showing filler text.
         articleData['description'] != null &&
+        articleData['description'].toString().trim().isNotEmpty &&
         articleData['url'] != null;
   }
 
