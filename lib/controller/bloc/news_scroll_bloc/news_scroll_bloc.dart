@@ -45,7 +45,9 @@ class NewsBloc extends Bloc<NewsEvent, NewsState> {
       emit(
         NewsLoaded(
           articles: articles,
-          hasReachedMax: articles.length < _pageSize,
+          // Pages can come back short because stories without a description or
+          // image are filtered out, so only an empty page means the end.
+          hasReachedMax: articles.isEmpty,
           category: _currentCategory,
           currentIndex: 0,
         ),
@@ -81,7 +83,7 @@ class NewsBloc extends Bloc<NewsEvent, NewsState> {
 
       emit(NewsLoaded(
         articles: List.of(currentState.articles)..addAll(newArticles),
-        hasReachedMax: newArticles.length < _pageSize,
+        hasReachedMax: newArticles.isEmpty,
         isLoadingMore: false,
         category: currentState.category,
         currentIndex: currentState.currentIndex,
