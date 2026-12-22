@@ -5,8 +5,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:blyft/controller/cubit/theme/theme_cubit.dart';
 import 'package:blyft/controller/cubit/user_profile/user_profile_cubit.dart';
 import 'package:blyft/controller/cubit/user_profile/user_profile_state.dart';
-import 'package:blyft/views/common_widgets/common_appbar.dart';
-import 'package:blyft/models/theme_model.dart';
+import 'package:blyft/views/auth/auth_palette.dart';
+import 'package:blyft/views/common_widgets/app_sheet.dart';
+import 'package:blyft/views/common_widgets/onboarding_kit.dart';
+import 'package:blyft/views/common_widgets/particle_backdrop.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:flutter/services.dart';
 import 'package:image_cropper/image_cropper.dart';
@@ -21,8 +23,7 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen>
-    with TickerProviderStateMixin {
-  late AnimationController _particleAnimationController;
+    with SingleTickerProviderStateMixin {
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _emailController = TextEditingController();
   final ImagePicker _imagePicker = ImagePicker();
@@ -33,20 +34,11 @@ class _ProfileScreenState extends State<ProfileScreen>
   @override
   void initState() {
     super.initState();
-    print('PROFILE: Screen initialized');
-    print('PROFILE: Navigated to ProfileScreen');
-
-    _particleAnimationController = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 5),
-    )..repeat();
-
     context.read<UserProfileCubit>().loadUserProfile();
   }
 
   @override
   void dispose() {
-    _particleAnimationController.dispose();
     _nameController.dispose();
     _emailController.dispose();
     super.dispose();
@@ -70,9 +62,9 @@ class _ProfileScreenState extends State<ProfileScreen>
 
     // Only proceed if there are changes
     if (changedFields.isEmpty) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context)!.noChangesToSave)));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context)!.noChangesToSave)),
+      );
       return;
     }
 
@@ -89,13 +81,21 @@ class _ProfileScreenState extends State<ProfileScreen>
           });
 
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(AppLocalizations.of(context)!.profileUpdatedSuccessfully)),
+            SnackBar(
+              content: Text(
+                AppLocalizations.of(context)!.profileUpdatedSuccessfully,
+              ),
+            ),
           );
         })
         .catchError((error) {
           if (!mounted) return;
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('${AppLocalizations.of(context)!.error} updating profile: $error')),
+            SnackBar(
+              content: Text(
+                '${AppLocalizations.of(context)!.error} updating profile: $error',
+              ),
+            ),
           );
         });
   }
@@ -179,9 +179,13 @@ class _ProfileScreenState extends State<ProfileScreen>
       }
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('${AppLocalizations.of(context)!.failedToPickImage}: $e')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            '${AppLocalizations.of(context)!.failedToPickImage}: $e',
+          ),
+        ),
+      );
     }
   }
 
@@ -208,53 +212,51 @@ class _ProfileScreenState extends State<ProfileScreen>
       }
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('${AppLocalizations.of(context)!.failedToTakePhoto}: $e')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            '${AppLocalizations.of(context)!.failedToTakePhoto}: $e',
+          ),
+        ),
+      );
     }
   }
 
   void _showImageOptions() {
-    showModalBottomSheet(
+    final l10n = AppLocalizations.of(context)!;
+    final state = context.read<UserProfileCubit>().state;
+    final removable =
+        _selectedImage != null || _hasProfileImage(state, state.user);
+    showAppSheet<void>(
       context: context,
-      builder: (BuildContext context) {
-        return BlocBuilder<UserProfileCubit, UserProfileState>(
-          builder: (context, state) {
-            final user = state.user;
-            return SafeArea(
-              child: Wrap(
-                children: [
-                  ListTile(
-                    leading: const Icon(Icons.camera_alt),
-                    title: Text(AppLocalizations.of(context)!.takePhoto),
-                    onTap: () {
-                      Navigator.pop(context);
-                      _pickImageFromCamera();
-                    },
-                  ),
-                  ListTile(
-                    leading: const Icon(Icons.photo_library),
-                    title: Text(AppLocalizations.of(context)!.chooseFromGallery),
-                    onTap: () {
-                      Navigator.pop(context);
-                      _pickImageFromGallery();
-                    },
-                  ),
-                  if (_selectedImage != null || _hasProfileImage(state, user))
-                    ListTile(
-                      leading: const Icon(Icons.delete),
-                      title: Text(AppLocalizations.of(context)!.removePhoto),
-                      onTap: () {
-                        Navigator.pop(context);
-                        _removeProfilePhoto(); // Use the new method
-                      },
-                    ),
-                ],
-              ),
-            );
+      title: l10n.editProfile,
+      options: [
+        SheetOption(
+          icon: Icons.photo_camera_outlined,
+          label: l10n.takePhoto,
+          onTap: () {
+            Navigator.pop(context);
+            _pickImageFromCamera();
           },
-        );
-      },
+        ),
+        SheetOption(
+          icon: Icons.photo_library_outlined,
+          label: l10n.chooseFromGallery,
+          onTap: () {
+            Navigator.pop(context);
+            _pickImageFromGallery();
+          },
+        ),
+        if (removable)
+          SheetOption(
+            icon: Icons.delete_outline_rounded,
+            label: l10n.removePhoto,
+            onTap: () {
+              Navigator.pop(context);
+              _removeProfilePhoto();
+            },
+          ),
+      ],
     );
   }
 
@@ -268,24 +270,32 @@ class _ProfileScreenState extends State<ProfileScreen>
       final userProfileCubit = context.read<UserProfileCubit>();
       await userProfileCubit.removeProfileImage();
 
-        if (mounted) {
+      if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppLocalizations.of(context)!.profilePhotoRemovedSuccessfully)),
+          SnackBar(
+            content: Text(
+              AppLocalizations.of(context)!.profilePhotoRemovedSuccessfully,
+            ),
+          ),
         );
       }
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('${AppLocalizations.of(context)!.errorRemovingPhoto}: $error')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              '${AppLocalizations.of(context)!.errorRemovingPhoto}: $error',
+            ),
+          ),
+        );
       }
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final currentTheme = context.watch<ThemeCubit>().currentTheme;
-    final theme = Theme.of(context);
+    final p = AuthPalette.of(context);
+    final l10n = AppLocalizations.of(context)!;
 
     return BlocConsumer<UserProfileCubit, UserProfileState>(
       listener: (context, state) {
@@ -301,215 +311,182 @@ class _ProfileScreenState extends State<ProfileScreen>
         }
       },
       builder: (context, state) {
-        if (state.status == UserProfileStatus.error) {
-          return Scaffold(
-            backgroundColor: theme.colorScheme.surface,
-            body: Center(child: Text('${AppLocalizations.of(context)!.error}: ${state.errorMessage}')),
-          );
-        }
-
         final user = state.user;
         return Scaffold(
-          backgroundColor: theme.colorScheme.surface,
-          body: CustomScrollView(
-            physics: const BouncingScrollPhysics(),
-            slivers: [
-              SliverAppBar(
-                backgroundColor: theme.colorScheme.surface.withAlpha(
-                  (0.85 * 255).toInt(),
-                ),
-                expandedHeight: 90,
-                pinned: true,
-                elevation: 0,
-                flexibleSpace: FlexibleSpaceBar(
-                  background: ParticlesHeader(
-                    title: AppLocalizations.of(context)!.profileSettings,
-                    themeColor: currentTheme.primaryColor,
-                    particleAnimation: _particleAnimationController,
-                  ),
-                ),
-                leading: IconButton(
-                  icon: const Icon(Icons.arrow_back_ios_new, size: 20),
-                  color: theme.colorScheme.onSurface.withAlpha(
-                    (0.7 * 255).toInt(),
-                  ),
-                  onPressed: () => Navigator.pop(context),
-                ),
-              ),
-              SliverList(
-                delegate: SliverChildListDelegate([
-                  Padding(
-                    padding: const EdgeInsets.all(20),
-                    child: Column(
-                      children: [
-                        Stack(
-                          alignment: Alignment.bottomRight,
-                          children: [
-                            GestureDetector(
-                              onTap: _showImageOptions,
-                              child: Stack(
-                                alignment: Alignment.bottomRight,
-                                children: [
-                                  state.status == UserProfileStatus.loading
-                                      ? CircleAvatar(
-                                        radius: 50,
-                                        backgroundColor: currentTheme
-                                            .primaryColor
-                                            .withAlpha((0.2 * 255).toInt()),
-                                        child: SizedBox(
-                                          width: 24,
-                                          height: 24,
-                                          child: CircularProgressIndicator(
-                                            strokeWidth: 2,
-                                            valueColor:
-                                                AlwaysStoppedAnimation<Color>(
-                                                  theme.brightness ==
-                                                          Brightness.light
-                                                      ? Colors.black54
-                                                      : Colors.white70,
-                                                ),
-                                          ),
-                                        ),
-                                      )
-                                      : CircleAvatar(
-                                        radius: 50,
-                                        backgroundColor:
-                                            _hasProfileImage(state, user)
-                                                ? Colors.transparent
-                                                : currentTheme.primaryColor
-                                                    .withAlpha(
-                                                      (0.2 * 255).toInt(),
-                                                    ),
-                                        backgroundImage: _getProfileImage(
-                                          state,
-                                          user,
-                                        ),
-                                        child:
-                                            !_hasProfileImage(state, user)
-                                                ? Text(
-                                                  userInitials(
-                                                    user?.displayName,
-                                                  ),
-                                                  style: TextStyle(
-                                                    fontSize: 40,
-                                                    fontWeight: FontWeight.bold,
-                                                    color:
-                                                        currentTheme
-                                                            .primaryColor,
-                                                  ),
-                                                )
-                                                : null,
-                                      ),
-                                  Container(
-                                    padding: const EdgeInsets.all(6),
-                                    decoration: BoxDecoration(
-                                      color: currentTheme.primaryColor,
-                                      borderRadius: BorderRadius.circular(20),
-                                      border: Border.all(
-                                        color: theme.colorScheme.surface,
-                                        width: 2,
-                                      ),
-                                    ),
-                                    child: Icon(
-                                      Icons.edit,
-                                      size: 20,
-                                      color: theme.colorScheme.onPrimary,
+          backgroundColor: p.bgStart,
+          body: OnboardingBackground(
+            child: Stack(
+              children: [
+                const ParticleBackdrop(height: 300),
+                SafeArea(
+                  child: Column(
+                    children: [
+                      _topBar(p, l10n),
+                      Expanded(
+                        child:
+                            state.status == UserProfileStatus.error
+                                ? Center(
+                                  child: Padding(
+                                    padding: const EdgeInsets.all(24),
+                                    child: Text(
+                                      '${l10n.error}: ${state.errorMessage}',
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(color: p.text),
                                     ),
                                   ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 30),
-                        _buildProfileFieldCard(
-                          icon: Icons.person,
-                          title: AppLocalizations.of(context)!.fullName,
-                          controller: _nameController,
-                          currentTheme: currentTheme,
-                          enabled: _isNameEditing,
-                          onEditTap: () {
-                            setState(() {
-                              _isNameEditing = !_isNameEditing;
-                            });
-                          },
-                        ),
-                        _buildProfileFieldCard(
-                          icon: Icons.email,
-                          title: AppLocalizations.of(context)!.emailAddress,
-                          controller: _emailController,
-                          keyboardType: TextInputType.emailAddress,
-                          enabled: false,
-                          currentTheme: currentTheme,
-                        ),
-                        _buildProfileOption(
-                          icon: Icons.verified_user,
-                          title: AppLocalizations.of(context)!.emailVerified,
-                          subtitle: user?.emailVerified == true ? AppLocalizations.of(context)!.yes : AppLocalizations.of(context)!.no,
-                          onTap: () {},
-                          currentTheme: currentTheme,
-                        ),
-                        _buildProfileOption(
-                          icon: Icons.calendar_today,
-                          title: AppLocalizations.of(context)!.accountCreated,
-                          subtitle:
-                              user?.createdAt != null
-                                  ? '${user!.createdAt!.day}/${user.createdAt!.month}/${user.createdAt!.year}'
-                                  : AppLocalizations.of(context)!.unknown,
-                          onTap: () {},
-                          currentTheme: currentTheme,
-                        ),
-                        _buildProfileOption(
-                          icon: Icons.update,
-                          title: AppLocalizations.of(context)!.lastUpdated,
-                          subtitle:
-                              user?.updatedAt != null
-                                  ? '${user!.updatedAt!.day}/${user.updatedAt!.month}/${user.updatedAt!.year}'
-                                  : AppLocalizations.of(context)!.never,
-                          onTap: () {},
-                          currentTheme: currentTheme,
-                        ),
-                        const SizedBox(height: 20),
-                        ElevatedButton(
-                          onPressed: _hasChanges() ? _saveProfile : null,
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor:
-                                _hasChanges()
-                                    ? currentTheme.primaryColor
-                                    : theme.colorScheme.onSurface.withAlpha(
-                                      (0.12 * 255).toInt(),
+                                )
+                                : ListView(
+                                  physics: const BouncingScrollPhysics(),
+                                  padding: const EdgeInsets.fromLTRB(
+                                    20,
+                                    8,
+                                    20,
+                                    32,
+                                  ),
+                                  children: [
+                                    Center(child: _avatar(p, state, user)),
+                                    const SizedBox(height: 28),
+                                    _group(p, [
+                                      _nameRow(p, l10n),
+                                      _infoRow(
+                                        p,
+                                        icon: Icons.mail_outline_rounded,
+                                        title: l10n.emailAddress,
+                                        value:
+                                            _emailController.text.isEmpty
+                                                ? l10n.loading
+                                                : _emailController.text,
+                                      ),
+                                    ]),
+                                    const SizedBox(height: 16),
+                                    _group(p, [
+                                      _infoRow(
+                                        p,
+                                        icon: Icons.verified_user_outlined,
+                                        title: l10n.emailVerified,
+                                        value:
+                                            user?.emailVerified == true
+                                                ? l10n.yes
+                                                : l10n.no,
+                                      ),
+                                      _infoRow(
+                                        p,
+                                        icon: Icons.calendar_today_outlined,
+                                        title: l10n.accountCreated,
+                                        value:
+                                            _date(user?.createdAt) ??
+                                            l10n.unknown,
+                                      ),
+                                      _infoRow(
+                                        p,
+                                        icon: Icons.update_rounded,
+                                        title: l10n.lastUpdated,
+                                        value:
+                                            _date(user?.updatedAt) ??
+                                            l10n.never,
+                                      ),
+                                    ]),
+                                    const SizedBox(height: 28),
+                                    CtaButton(
+                                      label: l10n.saveChanges,
+                                      onPressed:
+                                          _hasChanges() ? _saveProfile : null,
                                     ),
-                            foregroundColor:
-                                _hasChanges()
-                                    ? theme.colorScheme.onPrimary
-                                    : theme.colorScheme.onSurface.withAlpha(
-                                      (0.38 * 255).toInt(),
-                                    ),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 40,
-                              vertical: 15,
-                            ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                          ),
-                          child: Text(
-                            AppLocalizations.of(context)!.saveChanges,
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
+                                  ],
+                                ),
+                      ),
+                    ],
                   ),
-                ]),
-              ),
-            ],
+                ),
+              ],
+            ),
           ),
         );
       },
+    );
+  }
+
+  String? _date(DateTime? d) =>
+      d == null ? null : '${d.day}/${d.month}/${d.year}';
+
+  Widget _topBar(AuthPalette p, AppLocalizations l10n) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+      child: Row(
+        children: [
+          ScreenBackButton(onTap: () => Navigator.pop(context)),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Text(
+              l10n.profileSettings,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.w800,
+                letterSpacing: -0.3,
+                color: p.text,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _avatar(AuthPalette p, UserProfileState state, user) {
+    final brand = brandOf(context);
+    final hasImage = _hasProfileImage(state, user);
+    final loading = state.status == UserProfileStatus.loading;
+    return GestureDetector(
+      onTap: _showImageOptions,
+      child: Stack(
+        alignment: Alignment.bottomRight,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(3),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(color: brand.withAlpha(140), width: 2),
+            ),
+            child: CircleAvatar(
+              radius: 52,
+              backgroundColor: hasImage ? Colors.transparent : p.tileStart,
+              backgroundImage: loading ? null : _getProfileImage(state, user),
+              child:
+                  loading
+                      ? SizedBox(
+                        width: 22,
+                        height: 22,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: p.mutedText,
+                        ),
+                      )
+                      : !hasImage
+                      ? Text(
+                        userInitials(user?.displayName),
+                        style: TextStyle(
+                          fontSize: 36,
+                          fontWeight: FontWeight.w800,
+                          color: p.text,
+                        ),
+                      )
+                      : null,
+            ),
+          ),
+          Container(
+            width: 32,
+            height: 32,
+            decoration: BoxDecoration(
+              color: brand,
+              shape: BoxShape.circle,
+              border: Border.all(color: p.bgStart, width: 3),
+            ),
+            child: const Icon(Icons.edit_rounded, size: 15, color: onBrand),
+          ),
+        ],
+      ),
     );
   }
 
@@ -543,177 +520,164 @@ class _ProfileScreenState extends State<ProfileScreen>
     return null;
   }
 
-  Widget _buildProfileFieldCard({
+  Widget _group(AuthPalette p, List<Widget> rows) {
+    final children = <Widget>[];
+    for (var i = 0; i < rows.length; i++) {
+      if (i > 0) {
+        children.add(
+          Padding(
+            padding: const EdgeInsets.only(left: 70),
+            child: Divider(height: 1, thickness: 1, color: p.divider),
+          ),
+        );
+      }
+      children.add(rows[i]);
+    }
+    return Container(
+      decoration: BoxDecoration(
+        color: p.fieldFill,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: p.fieldBorder),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(children: children),
+    );
+  }
+
+  Widget _iconTile(IconData icon) {
+    final brand = brandOf(context);
+    return Container(
+      width: 40,
+      height: 40,
+      decoration: BoxDecoration(
+        color: brand.withAlpha(31),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Icon(icon, size: 21, color: brand),
+    );
+  }
+
+  Widget _infoRow(
+    AuthPalette p, {
     required IconData icon,
     required String title,
-    required TextEditingController controller,
-    required AppTheme currentTheme,
-    TextInputType keyboardType = TextInputType.text,
-    bool enabled = true,
-    VoidCallback? onEditTap,
+    required String value,
   }) {
-    final theme = Theme.of(context);
-    return Container(
-      margin: const EdgeInsets.only(bottom: 15),
-      decoration: BoxDecoration(
-        color: theme.cardColor,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: theme.colorScheme.shadow.withAlpha((0.08 * 255).toInt()),
-            offset: const Offset(0, 2),
-            blurRadius: 8,
-            spreadRadius: 0,
-          ),
-        ],
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        child: Row(
-          children: [
-            Icon(icon, color: currentTheme.primaryColor),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(title, style: theme.textTheme.titleMedium),
-                  const SizedBox(height: 6),
-                  enabled
-                      ? TextFormField(
-                        controller: controller,
-                        keyboardType: keyboardType,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: theme.colorScheme.onSurface,
-                        ),
-                        decoration: InputDecoration(
-                          border:
-                              enabled
-                                  ? UnderlineInputBorder(
-                                    borderSide: BorderSide(
-                                      color: currentTheme.primaryColor
-                                          .withAlpha((0.3 * 255).toInt()),
-                                    ),
-                                  )
-                                  : InputBorder.none,
-                          focusedBorder: UnderlineInputBorder(
-                            borderSide: BorderSide(
-                              color: currentTheme.primaryColor,
-                              width: 2,
-                            ),
-                          ),
-                          contentPadding: const EdgeInsets.symmetric(
-                            vertical: 4,
-                          ),
-                          isDense: true,
-                        ),
-                      )
-                      : Text(
-                        controller.text.isEmpty
-                            ? AppLocalizations.of(context)!.loading
-                            : controller.text,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: theme.colorScheme.onSurface.withAlpha(
-                            (0.7 * 255).toInt(),
-                          ),
-                        ),
-                      ),
-                ],
-              ),
-            ),
-            if (onEditTap != null)
-              GestureDetector(
-                onTap: () {
-                  if (enabled) {
-                    if (controller.text.trim().isEmpty) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text(AppLocalizations.of(context)!.nameCannotBeBlank)),
-                      );
-                      return;
-                    }
-                  }
-                  onEditTap.call();
-                },
-                child: Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color:
-                        enabled
-                            ? currentTheme.primaryColor.withAlpha(
-                              (0.1 * 255).toInt(),
-                            )
-                            : Colors.transparent,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Icon(
-                    enabled ? Icons.check : Icons.edit_outlined,
-                    size: 18,
-                    color:
-                        enabled
-                            ? currentTheme.primaryColor
-                            : currentTheme.primaryColor.withAlpha(
-                              (0.7 * 255).toInt(),
-                            ),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      child: Row(
+        children: [
+          _iconTile(icon),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: TextStyle(fontSize: 12.5, color: p.mutedText),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  value,
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    color: p.text,
                   ),
                 ),
-              ),
-          ],
-        ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
 
-  Widget _buildProfileOption({
-    required IconData icon,
-    required String title,
-    required String subtitle,
-    required VoidCallback onTap,
-    required AppTheme currentTheme,
-  }) {
-    final theme = Theme.of(context);
-    return Container(
-      margin: const EdgeInsets.only(bottom: 15),
-      decoration: BoxDecoration(
-        color: theme.cardColor,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: theme.colorScheme.shadow.withAlpha((0.08 * 255).toInt()),
-            offset: const Offset(0, 2),
-            blurRadius: 8,
-            spreadRadius: 0,
-          ),
-        ],
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-        child: Row(
-          children: [
-            Icon(icon, color: currentTheme.primaryColor),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(title, style: theme.textTheme.titleMedium),
-                  const SizedBox(height: 4),
-                  Text(
-                    subtitle,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: theme.colorScheme.onSurface.withAlpha(
-                        (0.7 * 255).toInt(),
+  Widget _nameRow(AuthPalette p, AppLocalizations l10n) {
+    final brand = brandOf(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      child: Row(
+        children: [
+          _iconTile(Icons.person_outline_rounded),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.fullName,
+                  style: TextStyle(fontSize: 12.5, color: p.mutedText),
+                ),
+                const SizedBox(height: 2),
+                _isNameEditing
+                    ? TextField(
+                      controller: _nameController,
+                      autofocus: true,
+                      onChanged: (_) => setState(() {}),
+                      cursorColor: brand,
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        color: p.text,
+                      ),
+                      decoration: InputDecoration(
+                        isDense: true,
+                        contentPadding: const EdgeInsets.symmetric(vertical: 4),
+                        border: UnderlineInputBorder(
+                          borderSide: BorderSide(color: p.fieldBorderFilled),
+                        ),
+                        enabledBorder: UnderlineInputBorder(
+                          borderSide: BorderSide(color: p.fieldBorderFilled),
+                        ),
+                        focusedBorder: UnderlineInputBorder(
+                          borderSide: BorderSide(color: brand, width: 2),
+                        ),
+                      ),
+                    )
+                    : Text(
+                      _nameController.text.isEmpty
+                          ? l10n.loading
+                          : _nameController.text,
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        color: p.text,
                       ),
                     ),
-                  ),
-                ],
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          InkWell(
+            borderRadius: BorderRadius.circular(10),
+            onTap: () {
+              if (_isNameEditing && _nameController.text.trim().isEmpty) {
+                ScaffoldMessenger.of(
+                  context,
+                ).showSnackBar(SnackBar(content: Text(l10n.nameCannotBeBlank)));
+                return;
+              }
+              setState(() => _isNameEditing = !_isNameEditing);
+            },
+            child: Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                color:
+                    _isNameEditing ? brand.withAlpha(31) : Colors.transparent,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(
+                _isNameEditing ? Icons.check_rounded : Icons.edit_outlined,
+                size: 19,
+                color: _isNameEditing ? brand : p.iconIdle,
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
 }
-
