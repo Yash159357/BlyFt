@@ -36,57 +36,63 @@ class AppTheme {
           ? _darkModeBrand
           : basePrimary;
 
+  /// A small, curated set: refined mid-tones that read well on both the light
+  /// and the dark background, and carry white text. (The old Material
+  /// primaries were too saturated; Pink, Red, Purple and Green are retired.)
   static const availableThemes = [
     defaultTheme,
     AppTheme(
       name: 'Blue',
-      primaryColor: Colors.blue,
-      secondaryColor: Colors.blueAccent,
-      colorValue: 0xFF2196F3,
-    ),
-    AppTheme(
-      name: 'Purple',
-      primaryColor: Colors.purple,
-      secondaryColor: Colors.purpleAccent,
-      colorValue: 0xFF9C27B0,
-    ),
-    AppTheme(
-      name: 'Green',
-      primaryColor: Colors.green,
-      secondaryColor: Colors.greenAccent,
-      colorValue: 0xFF4CAF50,
-    ),
-    AppTheme(
-      name: 'Orange',
-      primaryColor: Colors.orange,
-      secondaryColor: Colors.orangeAccent,
-      colorValue: 0xFFFF9800,
-    ),
-    AppTheme(
-      name: 'Red',
-      primaryColor: Colors.red,
-      secondaryColor: Colors.redAccent,
-      colorValue: 0xFFF44336,
-    ),
-    AppTheme(
-      name: 'Teal',
-      primaryColor: Colors.teal,
-      secondaryColor: Colors.tealAccent,
-      colorValue: 0xFF009688,
-    ),
-    AppTheme(
-      name: 'Pink',
-      primaryColor: Colors.pink,
-      secondaryColor: Colors.pinkAccent,
-      colorValue: 0xFFE91E63,
+      primaryColor: Color(0xFF2563EB),
+      secondaryColor: Color(0xFF60A5FA),
+      colorValue: 0xFF2563EB,
     ),
     AppTheme(
       name: 'Indigo',
-      primaryColor: Colors.indigo,
-      secondaryColor: Colors.indigoAccent,
-      colorValue: 0xFF3F51B5,
+      primaryColor: Color(0xFF4F46E5),
+      secondaryColor: Color(0xFF818CF8),
+      colorValue: 0xFF4F46E5,
+    ),
+    AppTheme(
+      name: 'Violet',
+      primaryColor: Color(0xFF7C3AED),
+      secondaryColor: Color(0xFFA78BFA),
+      colorValue: 0xFF7C3AED,
+    ),
+    AppTheme(
+      name: 'Teal',
+      primaryColor: Color(0xFF0D9488),
+      secondaryColor: Color(0xFF2DD4BF),
+      colorValue: 0xFF0D9488,
+    ),
+    AppTheme(
+      name: 'Emerald',
+      primaryColor: Color(0xFF059669),
+      secondaryColor: Color(0xFF34D399),
+      colorValue: 0xFF059669,
+    ),
+    AppTheme(
+      name: 'Orange',
+      primaryColor: Color(0xFFEA580C),
+      secondaryColor: Color(0xFFFB923C),
+      colorValue: 0xFFEA580C,
+    ),
+    AppTheme(
+      name: 'Rose',
+      primaryColor: Color(0xFFE11D48),
+      secondaryColor: Color(0xFFFB7185),
+      colorValue: 0xFFE11D48,
     ),
   ];
+
+  /// Colours that were removed, and the one each moves to when a user had
+  /// saved it.
+  static const _retired = {
+    'Pink': 'Rose',
+    'Red': 'Rose',
+    'Purple': 'Violet',
+    'Green': 'Emerald',
+  };
 
   Map<String, dynamic> toJson() => {
     'name': name,
@@ -95,6 +101,13 @@ class AppTheme {
   };
 
   factory AppTheme.fromJson(Map<String, dynamic> json) {
+    final mode = json['isDarkMode'] ?? true;
+    // A saved colour that is still offered (or was retired) takes the current
+    // palette's version, so old saves don't keep the old, harsher shade.
+    final name = _retired[json['name']] ?? json['name'];
+    for (final t in availableThemes) {
+      if (t.name == name) return t.copyWith(isDarkMode: mode);
+    }
     return AppTheme(
       name: json['name'],
       primaryColor: Color(json['colorValue']),
