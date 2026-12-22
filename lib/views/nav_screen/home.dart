@@ -25,6 +25,7 @@ import 'package:blyft/l10n/app_localizations.dart';
 import '../common_widgets/end_of_news.dart';
 import '../common_widgets/app_sheet.dart';
 import '../common_widgets/credibility.dart';
+import 'package:blyft/controller/services/report_repository.dart';
 import '../common_widgets/tutorial_overlay_widget.dart';
 import '../../controller/services/backend_service.dart';
 import 'package:blyft/controller/services/event_tracker.dart';
@@ -644,6 +645,62 @@ class _NewsCardState extends State<_NewsCard> {
             label: l10n.notInterestedIn(article.category!),
             onTap: () => done(EventTracker.instance.notInterested),
           ),
+        if (article.id != null)
+          SheetOption(
+            icon: Icons.flag_outlined,
+            label: l10n.reportStory,
+            onTap: () {
+              Navigator.of(context).pop();
+              _showReport();
+            },
+          ),
+      ],
+    );
+  }
+
+  /// Report as fake / misleading / old (`POST /verify/reports`). Reports put
+  /// the story in front of the BlyFt review team.
+  void _showReport() {
+    final l10n = AppLocalizations.of(context)!;
+    final id = widget.article.id;
+    if (id == null) return;
+    final messenger = ScaffoldMessenger.of(context);
+    Future<void> send(ReportReason reason) async {
+      Navigator.of(context).pop();
+      final result = await ReportRepository().report(id, reason);
+      final text = switch (result) {
+        ReportResult.sent => l10n.reportThanks,
+        ReportResult.alreadyReported => l10n.reportAlready,
+        ReportResult.tooMany => l10n.reportTooMany,
+        ReportResult.failed => l10n.reportFailed,
+      };
+      messenger.showSnackBar(SnackBar(content: Text(text)));
+    }
+
+    showAppSheet<void>(
+      context: context,
+      title: l10n.reportWhatsWrong,
+      options: [
+        SheetOption(
+          icon: Icons.report_outlined,
+          label: l10n.reportFake,
+          onTap: () => send(ReportReason.fake),
+        ),
+        SheetOption(
+          icon: Icons.rule_rounded,
+          label: l10n.reportMisleading,
+          onTap: () => send(ReportReason.misleading),
+        ),
+        SheetOption(
+          icon: Icons.history_rounded,
+          label: l10n.reportOld,
+          onTap: () => send(ReportReason.old),
+        ),
+        SheetOption(
+          icon: Icons.more_horiz_rounded,
+          label: l10n.reportOther,
+          onTap: () => send(ReportReason.other),
+        ),
       ],
     );
   }

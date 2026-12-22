@@ -471,5 +471,15 @@
   "reasonReviewUnproven": "BlyFt टीम के अनुसार अप्रमाणित",
   "reasonReviewTrue": "BlyFt टीम ने पुष्टि की",
   "reasonWebSupported": "वेब पर दूसरे स्रोत भी यही बताते हैं",
-  "reasonWebContradicted": "वेब पर दूसरे स्रोत इसे अलग तरह से बताते हैं"
+  "reasonWebContradicted": "वेब पर दूसरे स्रोत इसे अलग तरह से बताते हैं",
+  "reportStory": "इस खबर की शिकायत करें",
+  "reportWhatsWrong": "इसमें क्या गलत है?",
+  "reportFake": "यह फ़र्ज़ी या गलत है",
+  "reportMisleading": "यह भ्रामक है",
+  "reportOld": "पुरानी खबर नई बताकर दिखाई गई",
+  "reportOther": "कुछ और",
+  "reportThanks": "धन्यवाद। हमारी टीम इसे देखेगी।",
+  "reportAlready": "आप इस खबर की शिकायत पहले ही कर चुके हैं।",
+  "reportTooMany": "आज आपने कई शिकायतें भेजी हैं। कृपया कल फिर कोशिश करें।",
+  "reportFailed": "शिकायत नहीं भेजी जा सकी। कृपया फिर कोशिश करें।"
 }
