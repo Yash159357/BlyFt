@@ -104,30 +104,7 @@ class _AnimatedHeaderState extends State<AnimatedHeader> with TickerProviderStat
                         onTap: () {
                           _logger.i('Logo tapped - ANIMATED_HEADER');
                         },
-                        child: Container(
-                          width: 100,
-                          height: 100,
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(25),
-                            gradient: LinearGradient(
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                              colors: [p.tileStart, p.tileEnd],
-                            ),
-                            border: Border.all(color: p.isDark ? const Color(0xFF3D4DFF).withAlpha((0.3 * 255).toInt()) : Colors.white.withAlpha(20), width: 1),
-                            boxShadow: p.isDark
-                                ? null
-                                : [BoxShadow(color: p.tileStart.withAlpha(46), blurRadius: 20, offset: const Offset(0, 8))],
-                          ),
-                          child: Image.asset(
-                            widget.logoAssetPath ?? p.logoAsset,
-                            fit: BoxFit.contain,
-                            errorBuilder: (_, __, ___) {
-                              _logger.w('Logo failed to load, showing fallback icon - ANIMATED_HEADER');
-                              return Center(child: Icon(Icons.flash_on_rounded, color: p.text, size: 36));
-                            },
-                          ),
-                        ),
+                        child: BlyftLogoTile(logoAssetPath: widget.logoAssetPath),
                       ),
                     );
                   },
@@ -166,3 +143,50 @@ class _AnimatedHeaderState extends State<AnimatedHeader> with TickerProviderStat
   }
 }
 
+
+/// The app logo: white mark on the navy (dark) / graphite (light) tile.
+/// Shared by the sign-in header and the splash screen so they always match.
+class BlyftLogoTile extends StatelessWidget {
+  const BlyftLogoTile({super.key, this.size = 100, this.logoAssetPath});
+
+  final double size;
+  final String? logoAssetPath;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = AuthPalette.of(context);
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(size * 0.25),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [p.tileStart, p.tileEnd],
+        ),
+        border: Border.all(
+          color: p.isDark
+              ? const Color(0xFF3D4DFF).withAlpha((0.3 * 255).toInt())
+              : Colors.white.withAlpha(20),
+          width: 1,
+        ),
+        boxShadow: p.isDark
+            ? null
+            : [
+                BoxShadow(
+                  color: p.tileStart.withAlpha(46),
+                  blurRadius: 20,
+                  offset: const Offset(0, 8),
+                ),
+              ],
+      ),
+      child: Image.asset(
+        logoAssetPath ?? p.logoAsset,
+        fit: BoxFit.contain,
+        errorBuilder: (_, __, ___) =>
+            Center(child: Icon(Icons.flash_on_rounded, color: p.text, size: size * 0.36)),
+      ),
+    );
+  }
+}

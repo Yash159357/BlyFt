@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter/services.dart';
 import 'package:blyft/controller/cubit/theme/theme_cubit.dart';
+import 'package:blyft/controller/services/theme_service.dart';
 import 'package:blyft/models/article_model.dart';
 import 'package:blyft/models/news_category.dart';
 import 'package:blyft/views/auth/auth.dart';
@@ -505,6 +506,11 @@ void main() async {
       Log.e("[Main][DeepLink]: Error getting initial link", e);
     }
 
+    // Read the saved theme (light/dark) before the first frame, so the splash
+    // and everything after it opens the way the user left it.
+    await ThemeService.instance.init();
+    final savedTheme = await ThemeService.instance.loadTheme();
+
     Log.d("[Main][main]: Setting up widget tree with providers and blocs");
 
     runApp(
@@ -538,7 +544,7 @@ void main() async {
                 Log.d(
                   "[Main][BlocProvider]: Creating ThemeCubit and initializing theme",
                 );
-                return ThemeCubit()..initializeTheme();
+                return ThemeCubit(initialTheme: savedTheme);
               },
             ),
             // Locale cubit for language selection (keep localization)

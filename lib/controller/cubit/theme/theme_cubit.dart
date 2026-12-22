@@ -7,9 +7,18 @@ import 'theme_state.dart';
 class ThemeCubit extends Cubit<ThemeState> {
   final ThemeService _themeService;
 
-  ThemeCubit({ThemeService? themeService})
+  /// [initialTheme] is the theme already read from storage before the app
+  /// started, so the very first frame (splash) uses the saved light/dark mode.
+  ThemeCubit({ThemeService? themeService, AppTheme? initialTheme})
       : _themeService = themeService ?? ThemeService.instance,
-        super(ThemeState.initial());
+        super(
+          initialTheme == null
+              ? ThemeState.initial()
+              : ThemeState(
+                  currentTheme: initialTheme,
+                  status: ThemeStatus.loaded,
+                ),
+        );
 
   // Initialize theme from storage or use default
   Future<void> initializeTheme() async {
