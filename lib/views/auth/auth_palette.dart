@@ -224,7 +224,11 @@ class AuthThemeToggle extends StatelessWidget {
         shape: const CircleBorder(),
         child: InkWell(
           customBorder: const CircleBorder(),
-          onTap: () => context.read<ThemeCubit>().toggleDarkMode(!p.isDark),
+          enableFeedback: false,
+          onTap: () {
+            HapticFeedback.lightImpact();
+            context.read<ThemeCubit>().toggleDarkMode(!p.isDark);
+          },
           child: Padding(
             padding: const EdgeInsets.all(10),
             child: AnimatedSwitcher(
@@ -244,6 +248,39 @@ class AuthThemeToggle extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Text link used on every sign-in screen ("Forgot password?", "Create
+/// account", "Login", "Back to login"). Every tap target on these screens
+/// behaves the same way: a visible press highlight over the whole target, a
+/// light haptic tap and no system click sound.
+class AuthLink extends StatelessWidget {
+  const AuthLink({
+    super.key,
+    required this.onTap,
+    required this.child,
+    this.padding = const EdgeInsets.symmetric(vertical: 10, horizontal: 14),
+  });
+
+  final VoidCallback onTap;
+  final Widget child;
+  final EdgeInsetsGeometry padding;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(10),
+        enableFeedback: false,
+        onTap: () {
+          HapticFeedback.lightImpact();
+          onTap();
+        },
+        child: Padding(padding: padding, child: child),
       ),
     );
   }

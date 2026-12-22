@@ -671,6 +671,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
                                             child: Material(
                                               color: Colors.transparent,
                                               child: InkWell(
+                                                enableFeedback: false,
                                                 borderRadius:
                                                     BorderRadius.circular(12),
                                                 onTap:
@@ -808,11 +809,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
                       const SizedBox(height: 20), // Reduced from 24
                       // Back to login
                       Center(
-                        child: GestureDetector(
-                          onTap: () {
-                            HapticFeedback.lightImpact();
-                            widget.goToLoginPage();
-                          },
+                        child: AuthLink(
+                          onTap: widget.goToLoginPage,
                           child: Text(
                             AppLocalizations.of(context)!.backToLogin,
                             style: TextStyle(
@@ -1121,6 +1119,7 @@ class _EnhancedButtonState extends State<EnhancedButton>
                         ? widget.onPressed
                         : null,
                 style: ElevatedButton.styleFrom(
+                  enableFeedback: false,
                   backgroundColor: Colors.transparent,
                   disabledBackgroundColor: Colors.transparent,
                   elevation: 0,
@@ -1266,6 +1265,7 @@ class _EnhancedSecondaryButtonState extends State<EnhancedSecondaryButton>
                         ? widget.onPressed
                         : null,
                 style: ElevatedButton.styleFrom(
+                  enableFeedback: false,
                   backgroundColor: Colors.transparent,
                   disabledBackgroundColor: Colors.transparent,
                   elevation: 0,

@@ -494,9 +494,12 @@ class _LoginScreenState extends State<LoginScreen>
                       Row(
                         children: [
                           const Spacer(),
-                          GestureDetector(
+                          AuthLink(
+                            padding: const EdgeInsets.symmetric(
+                              vertical: 8,
+                              horizontal: 6,
+                            ),
                             onTap: () {
-                              HapticFeedback.selectionClick();
                               FocusScope.of(context).unfocus();
                               Future.delayed(Duration.zero, () {
                                 widget.goToForgotPasswordPage();
@@ -658,11 +661,8 @@ class _LoginScreenState extends State<LoginScreen>
 
                       // Create account section - inline
                       Center(
-                        child: GestureDetector(
-                          onTap: () {
-                            HapticFeedback.lightImpact();
-                            widget.goToSignupPage();
-                          },
+                        child: AuthLink(
+                          onTap: widget.goToSignupPage,
                           child: Text.rich(
                             TextSpan(
                               text: "Don't have an account? ",
@@ -986,6 +986,7 @@ class _EnhancedSocialButtonState extends State<EnhancedSocialButton>
               child: ElevatedButton(
                 onPressed: widget.isLoading ? null : widget.onPressed,
                 style: ElevatedButton.styleFrom(
+                  enableFeedback: false,
                   backgroundColor: Colors.transparent,
                   disabledBackgroundColor: Colors.transparent,
                   elevation: 0,

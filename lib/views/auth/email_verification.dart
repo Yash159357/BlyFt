@@ -896,6 +896,7 @@ class _EnhancedButtonState extends State<EnhancedButton>
               child: ElevatedButton(
                 onPressed: widget.enabled && !widget.isLoading ? widget.onPressed : null,
                 style: ElevatedButton.styleFrom(
+                  enableFeedback: false,
                   backgroundColor: Colors.transparent,
                   disabledBackgroundColor: Colors.transparent,
                   elevation: 0,
