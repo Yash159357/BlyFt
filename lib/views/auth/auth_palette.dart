@@ -30,6 +30,11 @@ class AuthPalette {
     required this.buttonBorderStrong,
     required this.glow,
     required this.logoAsset,
+    required this.accent,
+    required this.disabledFill,
+    required this.disabledText,
+    required this.buttonGlow,
+    this.panelShadow,
   });
 
   final bool isDark;
@@ -54,8 +59,25 @@ class AuthPalette {
   /// Soft background blobs / particles.
   final Color glow;
 
-  /// White mark on dark backgrounds, coloured mark on light ones.
+  /// The logo is the same in both modes: white mark on the navy tile.
   final String logoAsset;
+
+  /// Links and small accents (cyan is too light to read on white).
+  final Color accent;
+
+  /// Primary button while it can't be pressed yet.
+  final Color disabledFill;
+  final Color disabledText;
+
+  /// Strength (0–1) of the coloured shadow under the primary button.
+  final double buttonGlow;
+
+  /// Lifts the form panel off the background in light mode.
+  final List<BoxShadow>? panelShadow;
+
+  /// Navy logo tile, identical in both modes.
+  static const Color tileStart = Color(0xFF121843);
+  static const Color tileEnd = Color(0xFF11273A);
 
   // Brand colours (same in both modes).
   static const Color primaryA = Color(0xFF3D4DFF);
@@ -85,29 +107,44 @@ class AuthPalette {
     buttonBorderStrong: Color(0x26FFFFFF),
     glow: Color(0xFF29C0FF),
     logoAsset: 'assets/logos/BlyFt_white.png',
+    accent: primaryB,
+    disabledFill: Color(0xFF1F2937),
+    disabledText: Color(0xFF6B7280),
+    buttonGlow: 0.3,
   );
 
   static const AuthPalette light = AuthPalette._(
     isDark: false,
-    bgStart: Color(0xFFF4F7FC),
-    bgEnd: Color(0xFFE6EDF9),
+    bgStart: Color(0xFFF8FAFC),
+    bgEnd: Color(0xFFF1F5F9),
     panelTop: Colors.white,
-    panelBottom: Color(0xFFF8FAFC),
+    panelBottom: Colors.white,
     text: Color(0xFF0F172A),
     mutedText: Color(0xFF64748B),
     hint: Color(0xFF94A3B8),
-    iconIdle: Color(0xFF64748B),
-    fieldFill: Color(0xFFF1F5F9),
+    iconIdle: Color(0xFF94A3B8),
+    fieldFill: Colors.white,
     fieldBorder: Color(0xFFE2E8F0),
-    fieldBorderFilled: Color(0xFF94A3B8),
-    divider: Color(0x1A0F172A),
-    track: Color(0x140F172A),
+    fieldBorderFilled: Color(0xFFCBD5E1),
+    divider: Color(0xFFE2E8F0),
+    track: Color(0xFFE2E8F0),
     buttonTop: Colors.white,
-    buttonBottom: Color(0xFFF8FAFC),
-    buttonBorder: Color(0x1A0F172A),
-    buttonBorderStrong: Color(0x290F172A),
+    buttonBottom: Colors.white,
+    buttonBorder: Color(0xFFE2E8F0),
+    buttonBorderStrong: Color(0xFFCBD5E1),
     glow: Color(0xFF3D4DFF),
-    logoAsset: 'assets/logos/blyft_colored.png',
+    logoAsset: 'assets/logos/BlyFt_white.png',
+    accent: primaryA,
+    disabledFill: Color(0xFFE2E8F0),
+    disabledText: Color(0xFF94A3B8),
+    buttonGlow: 0.16,
+    panelShadow: [
+      BoxShadow(
+        color: Color(0x0F0F172A),
+        blurRadius: 24,
+        offset: Offset(0, -6),
+      ),
+    ],
   );
 
   /// Status-bar icons that stay readable on this background.

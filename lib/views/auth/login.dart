@@ -408,6 +408,7 @@ class _LoginScreenState extends State<LoginScreen>
                   end: Alignment.bottomCenter,
                   colors: [_p.panelTop, _p.panelBottom],
                 ),
+                boxShadow: _p.panelShadow,
                 borderRadius: BorderRadius.only(
                   topLeft: Radius.circular(24),
                   topRight: Radius.circular(24),
@@ -524,7 +525,7 @@ class _LoginScreenState extends State<LoginScreen>
                             child: Text(
                               'Forgot Password?',
                               style: TextStyle(
-                                color: AuthPalette.primaryB,
+                                color: _p.accent,
                                 fontWeight: FontWeight.w600,
                                 fontSize: 13,
                               ),
@@ -559,9 +560,9 @@ class _LoginScreenState extends State<LoginScreen>
                               decoration: BoxDecoration(
                                 gradient: LinearGradient(
                                   colors: [
-                                    Colors.transparent,
+                                    _p.divider.withAlpha(0),
                                     _p.divider,
-                                    Colors.transparent,
+                                    _p.divider.withAlpha(0),
                                   ],
                                 ),
                               ),
@@ -584,9 +585,9 @@ class _LoginScreenState extends State<LoginScreen>
                               decoration: BoxDecoration(
                                 gradient: LinearGradient(
                                   colors: [
-                                    Colors.transparent,
+                                    _p.divider.withAlpha(0),
                                     _p.divider,
-                                    Colors.transparent,
+                                    _p.divider.withAlpha(0),
                                   ],
                                 ),
                               ),
@@ -697,7 +698,7 @@ class _LoginScreenState extends State<LoginScreen>
                                         context,
                                       )!.createAccount2,
                                   style: TextStyle(
-                                    color: AuthPalette.primaryB,
+                                    color: _p.accent,
                                     fontWeight: FontWeight.w700,
                                     fontSize: 14,
                                   ),
@@ -1023,6 +1024,8 @@ class _EnhancedSocialButtonState extends State<EnhancedSocialButton>
                 onPressed: widget.isLoading ? null : widget.onPressed,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.transparent,
+                  disabledBackgroundColor: Colors.transparent,
+                  elevation: 0,
                   shadowColor: Colors.transparent,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),

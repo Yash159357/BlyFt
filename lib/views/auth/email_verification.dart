@@ -585,6 +585,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
                     end: Alignment.bottomCenter,
                     colors: [_p.panelTop, _p.panelBottom],
                   ),
+                  boxShadow: _p.panelShadow,
                   borderRadius: BorderRadius.only(
                     topLeft: Radius.circular(24),
                     topRight: Radius.circular(24),
@@ -721,7 +722,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
                             children: [
                               Icon(
                                 Icons.email_outlined,
-                                color: AuthPalette.primaryB,
+                                color: _p.accent,
                                 size: isTinyScreen ? 16 : 20,
                               ),
                               SizedBox(width: isTinyScreen ? 8 : 12),
@@ -892,18 +893,13 @@ class _EnhancedButtonState extends State<EnhancedButton>
                   end: Alignment.bottomRight,
                   colors: [AuthPalette.primaryA, AuthPalette.primaryB],
                 )
-                    : LinearGradient(
-                  colors: [
-                    Colors.grey.withAlpha((0.3 * 255).toInt()),
-                    Colors.grey.withAlpha((0.2 * 255).toInt()),
-                  ],
-                ),
+                    : LinearGradient(colors: [_p.disabledFill, _p.disabledFill]),
                 borderRadius: BorderRadius.circular(16),
                 boxShadow: widget.enabled && !widget.isLoading
                     ? [
                   BoxShadow(
                     color: AuthPalette.primaryA.withAlpha(
-                      ((0.3 + (_glowAnim.value * 0.2)) * 255).toInt(),
+                      ((_p.buttonGlow + (_glowAnim.value * 0.2)) * 255).toInt(),
                     ),
                     blurRadius: 12 + (_glowAnim.value * 8),
                     offset: const Offset(0, 6),
@@ -915,6 +911,8 @@ class _EnhancedButtonState extends State<EnhancedButton>
                 onPressed: widget.enabled && !widget.isLoading ? widget.onPressed : null,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.transparent,
+                  disabledBackgroundColor: Colors.transparent,
+                  elevation: 0,
                   shadowColor: Colors.transparent,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
@@ -951,7 +949,7 @@ class _EnhancedButtonState extends State<EnhancedButton>
                     : Text(
                   widget.text,
                   style: TextStyle(
-                    color: widget.enabled ? Colors.white : _p.iconIdle,
+                    color: widget.enabled ? Colors.white : _p.disabledText,
                     fontWeight: FontWeight.w700,
                     fontSize: isTinyScreen ? 14 : 16,
                     letterSpacing: -0.2,
@@ -990,6 +988,8 @@ class EnhancedOutlinedButton extends StatefulWidget {
 
 class _EnhancedOutlinedButtonState extends State<EnhancedOutlinedButton>
     with SingleTickerProviderStateMixin {
+  AuthPalette get _p => AuthPalette.of(context);
+
   late AnimationController _hoverController;
   late Animation<double> _hoverAnim;
   bool isHovered = false;
@@ -1076,7 +1076,7 @@ class _EnhancedOutlinedButtonState extends State<EnhancedOutlinedButton>
                       width: isTinyScreen ? 16 : 20,
                       height: isTinyScreen ? 16 : 20,
                       child: CircularProgressIndicator(
-                        color: AuthPalette.primaryB,
+                        color: _p.accent,
                         strokeWidth: 2,
                       ),
                     ),
@@ -1085,7 +1085,7 @@ class _EnhancedOutlinedButtonState extends State<EnhancedOutlinedButton>
                       child: Text(
                         widget.loadingText,
                         style: TextStyle(
-                          color: AuthPalette.primaryB,
+                          color: _p.accent,
                           fontWeight: FontWeight.w700,
                           fontSize: isTinyScreen ? 14 : 16,
                           letterSpacing: -0.2,

@@ -612,6 +612,7 @@ class _SignupScreenState extends State<SignupScreen>
                   end: Alignment.bottomCenter,
                   colors: [_p.panelTop, _p.panelBottom],
                 ),
+                boxShadow: _p.panelShadow,
                 borderRadius: BorderRadius.only(
                   topLeft: Radius.circular(24),
                   topRight: Radius.circular(24),
@@ -727,7 +728,7 @@ class _SignupScreenState extends State<SignupScreen>
                                       )
                                       : Icon(
                                         Icons.add_a_photo_rounded,
-                                        color: AuthPalette.primaryB,
+                                        color: _p.accent,
                                         size: 20,
                                       ),
                             ),
@@ -827,9 +828,9 @@ class _SignupScreenState extends State<SignupScreen>
                               decoration: BoxDecoration(
                                 gradient: LinearGradient(
                                   colors: [
-                                    Colors.transparent,
+                                    _p.divider.withAlpha(0),
                                     _p.divider,
-                                    Colors.transparent,
+                                    _p.divider.withAlpha(0),
                                   ],
                                 ),
                               ),
@@ -854,9 +855,9 @@ class _SignupScreenState extends State<SignupScreen>
                               decoration: BoxDecoration(
                                 gradient: LinearGradient(
                                   colors: [
-                                    Colors.transparent,
+                                    _p.divider.withAlpha(0),
                                     _p.divider,
-                                    Colors.transparent,
+                                    _p.divider.withAlpha(0),
                                   ],
                                 ),
                               ),
@@ -922,7 +923,7 @@ class _SignupScreenState extends State<SignupScreen>
                                 TextSpan(
                                   text: AppLocalizations.of(context)!.login,
                                   style: TextStyle(
-                                    color: AuthPalette.primaryB,
+                                    color: _p.accent,
                                     fontWeight: FontWeight.w700,
                                     fontSize: 14,
                                   ),
@@ -1310,19 +1311,14 @@ class _EnhancedButtonState extends State<EnhancedButton>
                           end: Alignment.bottomRight,
                           colors: [AuthPalette.primaryA, AuthPalette.primaryB],
                         )
-                        : LinearGradient(
-                          colors: [
-                            Colors.grey.withAlpha((0.3 * 255).toInt()),
-                            Colors.grey.withAlpha((0.2 * 255).toInt()),
-                          ],
-                        ),
+                        : LinearGradient(colors: [_p.disabledFill, _p.disabledFill]),
                 borderRadius: BorderRadius.circular(16),
                 boxShadow:
                     widget.enabled && !widget.isLoading
                         ? [
                           BoxShadow(
                             color: AuthPalette.primaryA.withAlpha(
-                              ((0.3 + (_glowAnim.value * 0.2)) * 255).toInt(),
+                              ((_p.buttonGlow + (_glowAnim.value * 0.2)) * 255).toInt(),
                             ),
                             blurRadius: 12 + (_glowAnim.value * 8),
                             offset: const Offset(0, 6),
@@ -1337,6 +1333,8 @@ class _EnhancedButtonState extends State<EnhancedButton>
                         : null,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.transparent,
+                  disabledBackgroundColor: Colors.transparent,
+                  elevation: 0,
                   shadowColor: Colors.transparent,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
@@ -1371,7 +1369,7 @@ class _EnhancedButtonState extends State<EnhancedButton>
                           widget.text,
                           style: TextStyle(
                             color:
-                                widget.enabled ? Colors.white : _p.iconIdle,
+                                widget.enabled ? Colors.white : _p.disabledText,
                             fontWeight: FontWeight.w700,
                             fontSize: 16,
                             letterSpacing: -0.2,
@@ -1489,6 +1487,8 @@ class _EnhancedSocialButtonState extends State<EnhancedSocialButton>
                 onPressed: widget.onPressed,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.transparent,
+                  disabledBackgroundColor: Colors.transparent,
+                  elevation: 0,
                   shadowColor: Colors.transparent,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),

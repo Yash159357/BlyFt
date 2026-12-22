@@ -29,7 +29,7 @@ void main() {
 
     final light = await paletteFor(tester, Brightness.light);
     expect(light, same(AuthPalette.light));
-    expect(light.logoAsset, contains('colored'));
+    expect(light.logoAsset, dark.logoAsset); // same logo in both modes
     expect(light.overlayStyle.statusBarIconBrightness, Brightness.dark);
   });
 
@@ -44,6 +44,7 @@ void main() {
       expect(contrast(p.text, p.panelTop), greaterThan(7)); // WCAG AAA
       expect(contrast(p.mutedText, p.panelTop), greaterThan(4.5)); // AA
       expect(contrast(p.text, p.fieldFill), greaterThan(7));
+      expect(contrast(p.accent, p.panelTop), greaterThan(4.5)); // links
     }
   });
 

@@ -573,6 +573,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
                   end: Alignment.bottomCenter,
                   colors: [_p.panelTop, _p.panelBottom],
                 ),
+                boxShadow: _p.panelShadow,
                 borderRadius: BorderRadius.only(
                   topLeft: Radius.circular(24),
                   topRight: Radius.circular(24),
@@ -1138,19 +1139,14 @@ class _EnhancedButtonState extends State<EnhancedButton>
                           end: Alignment.bottomRight,
                           colors: [AuthPalette.primaryA, AuthPalette.primaryB],
                         )
-                        : LinearGradient(
-                          colors: [
-                            Colors.grey.withAlpha((0.3 * 255).toInt()),
-                            Colors.grey.withAlpha((0.2 * 255).toInt()),
-                          ],
-                        ),
+                        : LinearGradient(colors: [_p.disabledFill, _p.disabledFill]),
                 borderRadius: BorderRadius.circular(16),
                 boxShadow:
                     widget.enabled && !widget.isLoading
                         ? [
                           BoxShadow(
                             color: AuthPalette.primaryA.withAlpha(
-                              ((0.3 + (_glowAnim.value * 0.2)) * 255).toInt(),
+                              ((_p.buttonGlow + (_glowAnim.value * 0.2)) * 255).toInt(),
                             ),
                             blurRadius: 12 + (_glowAnim.value * 8),
                             offset: const Offset(0, 6),
@@ -1165,6 +1161,8 @@ class _EnhancedButtonState extends State<EnhancedButton>
                         : null,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.transparent,
+                  disabledBackgroundColor: Colors.transparent,
+                  elevation: 0,
                   shadowColor: Colors.transparent,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
@@ -1184,7 +1182,7 @@ class _EnhancedButtonState extends State<EnhancedButton>
                           widget.text,
                           style: TextStyle(
                             color:
-                                widget.enabled ? Colors.white : _p.iconIdle,
+                                widget.enabled ? Colors.white : _p.disabledText,
                             fontWeight: FontWeight.w700,
                             fontSize: 16,
                             letterSpacing: -0.2,
@@ -1308,6 +1306,8 @@ class _EnhancedSecondaryButtonState extends State<EnhancedSecondaryButton>
                         : null,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.transparent,
+                  disabledBackgroundColor: Colors.transparent,
+                  elevation: 0,
                   shadowColor: Colors.transparent,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
@@ -1328,8 +1328,7 @@ class _EnhancedSecondaryButtonState extends State<EnhancedSecondaryButton>
                           style: TextStyle(
                             color:
                                 widget.onPressed != null
-                                    ? Colors.white
-                                    : _p.iconIdle,
+                                    ? Colors.white : _p.disabledText,
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
                           ),
