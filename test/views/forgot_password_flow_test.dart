@@ -234,29 +234,23 @@ void main() {
     expect(gap, inInclusiveRange(12, 24));
   });
 
-  flowTest('after sending, the email and the passwords are faded the same', (
-    t,
-  ) async {
-    await sendCodeFor(t);
-    expect(locked(t, 'lock-email'), isTrue);
-    expect(opacityOf(t, 'lock-email'), opacityOf(t, 'lock-password'));
-    expect(opacityOf(t, 'lock-email'), lessThan(1));
-  });
+  flowTest('active parts are dark, locked parts are grey', (t) async {
+    // Email step: the email is the active part.
+    expect(opacityOf(t, 'lock-email'), 1);
+    expect(opacityOf(t, 'lock-password'), lessThan(1));
 
-  flowTest('the Verification code label is the same grey as the faded ones', (
-    t,
-  ) async {
+    // Code sent: the code is active, the email and passwords are locked.
     await sendCodeFor(t);
-    final faded = t
-        .widget<Text>(find.text('New Password'))
-        .style!
-        .color!
-        .withValues(alpha: opacityOf(t, 'lock-password'));
-    final label = t.widget<Text>(find.text('Verification code')).style!.color!;
-    expect(label.a, closeTo(opacityOf(t, 'lock-password'), 0.01));
-    expect(label.r, faded.r);
-    expect(label.g, faded.g);
-    expect(label.b, faded.b);
+    expect(opacityOf(t, 'lock-email'), lessThan(1));
+    expect(opacityOf(t, 'lock-code'), 1);
+    expect(opacityOf(t, 'lock-password'), lessThan(1));
+
+    // Code verified: now the passwords are active and the code is locked.
+    await typeCode(t, goodCode);
+    await t.pump(const Duration(milliseconds: 700));
+    expect(opacityOf(t, 'lock-email'), lessThan(1));
+    expect(opacityOf(t, 'lock-code'), lessThan(1));
+    expect(opacityOf(t, 'lock-password'), 1);
   });
 
   flowTest('step 2 shows the code boxes with a resend countdown', (t) async {

@@ -615,7 +615,14 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
                                 ? const SizedBox(width: double.infinity)
                                 : Padding(
                                   padding: const EdgeInsets.only(top: 12),
-                                  child: _buildCodeSection(),
+                                  // Active while the code is typed, greyed
+                                  // out like the other locked parts once
+                                  // it was verified.
+                                  child: _Lockable(
+                                    key: const ValueKey('lock-code'),
+                                    locked: _step == _ResetStep.password,
+                                    child: _buildCodeSection(),
+                                  ),
                                 ),
                       ),
                       SizedBox(height: _step == _ResetStep.email ? 6 : 18),
@@ -801,8 +808,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
           style: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w600,
-            // Same grey as the labels of the faded parts around it.
-            color: _p.text.withAlpha((0.55 * 255).round()),
+            color: _p.text,
           ),
         ),
         const SizedBox(height: 8),
