@@ -23,6 +23,7 @@ import 'package:blyft/controller/services/tutorial_service.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:blyft/l10n/app_localizations.dart';
 import '../common_widgets/end_of_news.dart';
+import '../common_widgets/app_sheet.dart';
 import '../common_widgets/tutorial_overlay_widget.dart';
 import '../../controller/services/backend_service.dart';
 import 'package:blyft/controller/services/event_tracker.dart';
@@ -627,34 +628,22 @@ class _NewsCardState extends State<_NewsCard> {
       messenger.showSnackBar(SnackBar(content: Text(l10n.feedbackThanks)));
     }
 
-    showModalBottomSheet<void>(
+    showAppSheet<void>(
       context: context,
-      showDragHandle: true,
-      builder:
-          (sheetContext) => SafeArea(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                ListTile(
-                  title: Text(
-                    l10n.lessLikeThis,
-                    style: Theme.of(sheetContext).textTheme.titleMedium,
-                  ),
-                ),
-                ListTile(
-                  leading: const Icon(Icons.block),
-                  title: Text(l10n.hideStoriesFrom(article.sourceName)),
-                  onTap: () => done(EventTracker.instance.hideSource),
-                ),
-                if (article.category != null)
-                  ListTile(
-                    leading: const Icon(Icons.thumb_down_alt_outlined),
-                    title: Text(l10n.notInterestedIn(article.category!)),
-                    onTap: () => done(EventTracker.instance.notInterested),
-                  ),
-              ],
-            ),
+      title: l10n.lessLikeThis,
+      options: [
+        SheetOption(
+          icon: Icons.block_rounded,
+          label: l10n.hideStoriesFrom(article.sourceName),
+          onTap: () => done(EventTracker.instance.hideSource),
+        ),
+        if (article.category != null)
+          SheetOption(
+            icon: Icons.thumb_down_alt_outlined,
+            label: l10n.notInterestedIn(article.category!),
+            onTap: () => done(EventTracker.instance.notInterested),
           ),
+      ],
     );
   }
 
