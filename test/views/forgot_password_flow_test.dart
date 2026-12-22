@@ -1,0 +1,180 @@
+import 'dart:convert';
+
+import 'package:blyft/l10n/app_localizations.dart';
+import 'package:blyft/views/auth/forgot_password.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+void main() {
+  const goodCode = '123456';
+  late List<String> calls;
+  late Map<String, dynamic> lastResetBody;
+  var wentToLogin = 0;
+
+  http.Response json(int status, Map<String, dynamic> body) => http.Response(
+    jsonEncode(body),
+    status,
+    headers: {'content-type': 'application/json'},
+  );
+
+  MockClient backend() => MockClient((request) async {
+    final path = request.url.path.split('/').last;
+    calls.add(path);
+    final body = jsonDecode(request.body) as Map<String, dynamic>;
+    switch (path) {
+      case 'forgot-password':
+        return json(200, {'success': true});
+      case 'verify-reset-otp':
+        return body['token'] == goodCode
+            ? json(200, {'success': true})
+            : json(400, {
+              'success': false,
+              'message': 'Invalid or expired password reset token',
+            });
+      case 'reset-password':
+        lastResetBody = body;
+        return json(200, {'success': true});
+    }
+    return json(404, {'success': false});
+  });
+
+  // Runs the test body with every http call going to the fake backend.
+  void flowTest(String name, Future<void> Function(WidgetTester t) body) {
+    testWidgets(name, (tester) async {
+      calls = [];
+      wentToLogin = 0;
+      SharedPreferences.setMockInitialValues({});
+      await tester.binding.setSurfaceSize(const Size(430, 932));
+      // The test font is wider than the real one, so the header overflows.
+      final onError = FlutterError.onError;
+      FlutterError.onError = (d) {
+        if (!d.exceptionAsString().contains('overflowed')) onError?.call(d);
+      };
+      addTearDown(() => FlutterError.onError = onError);
+
+      await http.runWithClient(() async {
+        await tester.pumpWidget(
+          MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: ForgotPasswordScreen(goToLoginPage: () => wentToLogin++),
+          ),
+        );
+        await tester.pump(const Duration(seconds: 1));
+        await body(tester);
+        // Unmount so the resend timer is cancelled.
+        await tester.pumpWidget(const SizedBox());
+      }, backend.call);
+    });
+  }
+
+  Future<void> sendCodeFor(WidgetTester t) async {
+    await t.enterText(find.byType(TextFormField).first, 'a@b.com');
+    await t.pump();
+    await t.tap(find.text('SEND CODE'));
+    await t.pump(const Duration(milliseconds: 100));
+    await t.pump(const Duration(milliseconds: 400));
+  }
+
+  Future<void> typeCode(WidgetTester t, String code) async {
+    await t.enterText(find.byType(TextField).first, code);
+    await t.pump(const Duration(milliseconds: 100));
+  }
+
+  flowTest('step 1 only asks for the email, and Send code needs a valid one', (
+    t,
+  ) async {
+    expect(find.text('Reset Password'), findsOneWidget);
+    expect(find.byType(TextFormField), findsOneWidget);
+    expect(find.text('OTP'), findsNothing);
+
+    await t.tap(find.text('SEND CODE'));
+    await t.pump();
+    expect(calls, isEmpty, reason: 'disabled until the email is valid');
+
+    await sendCodeFor(t);
+    expect(calls, ['forgot-password']);
+  });
+
+  flowTest('step 2 shows the code boxes with a resend countdown', (t) async {
+    await sendCodeFor(t);
+    expect(find.text('Check your email'), findsOneWidget);
+    expect(
+      find.text('Enter the 6-digit code we sent to a@b.com'),
+      findsOneWidget,
+    );
+    expect(find.text('Resend code in 0:30'), findsOneWidget);
+    expect(find.text('Resend code'), findsNothing);
+
+    await t.pump(const Duration(seconds: 31));
+    expect(find.text('Resend code'), findsOneWidget);
+  });
+
+  flowTest('the code is checked by itself on the 6th digit, once', (t) async {
+    await sendCodeFor(t);
+    await typeCode(t, '12345');
+    expect(calls, ['forgot-password'], reason: 'five digits are not enough');
+
+    await typeCode(t, '123456');
+    expect(calls.where((c) => c == 'verify-reset-otp'), hasLength(1));
+    await t.pump(const Duration(seconds: 1)); // let the step change finish
+  });
+
+  flowTest('a wrong code shows an error, then clears for another try', (
+    t,
+  ) async {
+    await sendCodeFor(t);
+    await typeCode(t, '000000');
+    await t.pump(const Duration(milliseconds: 100));
+    expect(
+      find.text('That code is incorrect. Please try again.'),
+      findsOneWidget,
+    );
+    expect(find.text('Create a new password'), findsNothing);
+
+    await t.pump(const Duration(seconds: 1));
+    expect(
+      find.text('That code is incorrect. Please try again.'),
+      findsNothing,
+    );
+    final field = t.widget<TextField>(find.byType(TextField).first);
+    expect(field.controller!.text, isEmpty);
+  });
+
+  flowTest('a right code moves on to the new password, which then resets', (
+    t,
+  ) async {
+    await sendCodeFor(t);
+    await typeCode(t, goodCode);
+    await t.pump(const Duration(milliseconds: 100));
+    expect(find.text('Code verified'), findsOneWidget);
+    await t.pump(const Duration(milliseconds: 600));
+
+    expect(find.text('Create a new password'), findsOneWidget);
+    final fields = find.byType(TextFormField);
+    expect(fields, findsNWidgets(2));
+
+    await t.enterText(fields.first, 'newsecret1');
+    await t.enterText(fields.last, 'newsecret1');
+    await t.pump();
+    await t.tap(find.text('RESET PASSWORD'));
+    await t.pump(const Duration(milliseconds: 100));
+    await t.pump(const Duration(milliseconds: 400));
+
+    expect(calls.last, 'reset-password');
+    expect(lastResetBody['token'], goodCode);
+    expect(lastResetBody['newPassword'], 'newsecret1');
+    expect(wentToLogin, 1);
+  });
+
+  flowTest('"Use a different email" goes back to step 1', (t) async {
+    await sendCodeFor(t);
+    await t.tap(find.text('Use a different email'));
+    await t.pump(const Duration(milliseconds: 400));
+    expect(find.text('Reset Password'), findsOneWidget);
+    expect(find.text('SEND CODE'), findsOneWidget);
+  });
+}

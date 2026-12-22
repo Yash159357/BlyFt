@@ -398,5 +398,34 @@
   "notifySaveFailed": "सेव नहीं हो सका। फिर से कोशिश करें।",
   "notifyFootnote": "समय आपके फ़ोन के टाइम ज़ोन में है। नोटिफ़िकेशन पूरी तरह बंद करने के लिए फ़ोन की सेटिंग्स देखें।",
   "switchToLightMode": "लाइट मोड पर जाएँ",
-  "switchToDarkMode": "डार्क मोड पर जाएँ"
+  "switchToDarkMode": "डार्क मोड पर जाएँ",
+  "forgotEmailSubtitle": "अपना ईमेल दर्ज करें, हम आपको 6 अंकों का कोड भेजेंगे",
+  "sendCode": "कोड भेजें",
+  "checkYourEmail": "अपना ईमेल देखें",
+  "codeSentTo": "{email} पर भेजा गया 6 अंकों का कोड दर्ज करें",
+  "@codeSentTo": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "verifyingCode": "जाँच रहे हैं…",
+  "codeVerified": "कोड सत्यापित हुआ",
+  "incorrectCode": "यह कोड गलत है। कृपया फिर से कोशिश करें।",
+  "resendCodeIn": "{time} में कोड फिर भेजें",
+  "@resendCodeIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "resendCode": "कोड फिर भेजें",
+  "useDifferentEmail": "दूसरा ईमेल इस्तेमाल करें",
+  "createNewPassword": "नया पासवर्ड बनाएँ",
+  "createNewPasswordSubtitle": "ऐसा पासवर्ड चुनें जो पहले इस्तेमाल न किया हो",
+  "newCodeSent": "नया कोड भेजा जा रहा है",
+  "couldNotSendCode": "कोड नहीं भेजा जा सका। कृपया फिर से कोशिश करें।",
+  "couldNotVerifyCode": "कोड की जाँच नहीं हो सकी। कृपया फिर से कोशिश करें।"
 }

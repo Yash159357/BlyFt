@@ -2031,6 +2031,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Switch to dark mode'**
   String get switchToDarkMode;
+
+  /// No description provided for @forgotEmailSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your email and we\'ll send you a 6-digit code'**
+  String get forgotEmailSubtitle;
+
+  /// No description provided for @sendCode.
+  ///
+  /// In en, this message translates to:
+  /// **'SEND CODE'**
+  String get sendCode;
+
+  /// No description provided for @checkYourEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your email'**
+  String get checkYourEmail;
+
+  /// No description provided for @codeSentTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the 6-digit code we sent to {email}'**
+  String codeSentTo(String email);
+
+  /// No description provided for @verifyingCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Verifying…'**
+  String get verifyingCode;
+
+  /// No description provided for @codeVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Code verified'**
+  String get codeVerified;
+
+  /// No description provided for @incorrectCode.
+  ///
+  /// In en, this message translates to:
+  /// **'That code is incorrect. Please try again.'**
+  String get incorrectCode;
+
+  /// No description provided for @resendCodeIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend code in {time}'**
+  String resendCodeIn(String time);
+
+  /// No description provided for @resendCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend code'**
+  String get resendCode;
+
+  /// No description provided for @useDifferentEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a different email'**
+  String get useDifferentEmail;
+
+  /// No description provided for @createNewPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a new password'**
+  String get createNewPassword;
+
+  /// No description provided for @createNewPasswordSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a password you haven\'t used before'**
+  String get createNewPasswordSubtitle;
+
+  /// No description provided for @newCodeSent.
+  ///
+  /// In en, this message translates to:
+  /// **'A new code is on its way'**
+  String get newCodeSent;
+
+  /// No description provided for @couldNotSendCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t send the code. Please try again.'**
+  String get couldNotSendCode;
+
+  /// No description provided for @couldNotVerifyCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t check the code. Please try again.'**
+  String get couldNotVerifyCode;
 }
 
 class _AppLocalizationsDelegate

@@ -1022,4 +1022,56 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get switchToDarkMode => 'Switch to dark mode';
+
+  @override
+  String get forgotEmailSubtitle =>
+      'Enter your email and we\'ll send you a 6-digit code';
+
+  @override
+  String get sendCode => 'SEND CODE';
+
+  @override
+  String get checkYourEmail => 'Check your email';
+
+  @override
+  String codeSentTo(String email) {
+    return 'Enter the 6-digit code we sent to $email';
+  }
+
+  @override
+  String get verifyingCode => 'Verifying…';
+
+  @override
+  String get codeVerified => 'Code verified';
+
+  @override
+  String get incorrectCode => 'That code is incorrect. Please try again.';
+
+  @override
+  String resendCodeIn(String time) {
+    return 'Resend code in $time';
+  }
+
+  @override
+  String get resendCode => 'Resend code';
+
+  @override
+  String get useDifferentEmail => 'Use a different email';
+
+  @override
+  String get createNewPassword => 'Create a new password';
+
+  @override
+  String get createNewPasswordSubtitle =>
+      'Choose a password you haven\'t used before';
+
+  @override
+  String get newCodeSent => 'A new code is on its way';
+
+  @override
+  String get couldNotSendCode => 'Couldn\'t send the code. Please try again.';
+
+  @override
+  String get couldNotVerifyCode =>
+      'Couldn\'t check the code. Please try again.';
 }

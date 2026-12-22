@@ -8,6 +8,7 @@ import '../../l10n/app_localizations.dart';
 
 import '../common_widgets/auth_header.dart';
 import 'auth_palette.dart';
+import 'otp_input.dart';
 
 class ForgotPasswordScreen extends StatefulWidget {
   final void Function() goToLoginPage;
@@ -16,6 +17,9 @@ class ForgotPasswordScreen extends StatefulWidget {
   @override
   State<ForgotPasswordScreen> createState() => _ForgotPasswordScreenState();
 }
+
+/// The three steps of resetting a password.
+enum _ResetStep { email, code, password }
 
 class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
     with TickerProviderStateMixin {
@@ -29,16 +33,16 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
 
   bool _obscureNewPassword = true;
   bool _obscureConfirmPassword = true;
-  bool _sentOtp = false;
+  _ResetStep _step = _ResetStep.email;
   bool _isLoading = false;
+  OtpStatus _otpStatus = OtpStatus.idle;
+  String? _otpError;
 
   // Validation states
   bool _emailValid = false;
-  bool _otpValid = false;
   bool _newPasswordValid = false;
   bool _confirmPasswordValid = false;
   String? _emailError;
-  String? _otpError;
   String? _newPasswordError;
   String? _confirmPasswordError;
 
@@ -53,7 +57,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
   late final Animation<double> _pulseAnim;
   late final Animation<double> _shakeAnim;
 
-  late Timer _timer;
+  Timer? _timer;
   int _timerDuration = 30;
   int _remainingSeconds = 0;
 
@@ -107,7 +111,6 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
 
     // Add listeners for real-time validation
     _emailController.addListener(_validateEmail);
-    _otpController.addListener(_validateOtp);
     _newPasswordController.addListener(_validateNewPassword);
     _confirmPasswordController.addListener(_validateConfirmPassword);
   }
@@ -123,7 +126,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
     _otpController.dispose();
     _newPasswordController.dispose();
     _confirmPasswordController.dispose();
-    if (_remainingSeconds > 0) _timer.cancel();
+    _timer?.cancel();
     super.dispose();
   }
 
@@ -137,18 +140,6 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
       setState(() {
         _emailValid = isValid;
         _emailError = error;
-      });
-    }
-  }
-
-  void _validateOtp() {
-    final otp = _otpController.text;
-    final isValid = otp.length == 6;
-    final error = otp.isEmpty ? null : (isValid ? null : 'OTP must be 6 digits');
-    if (_otpValid != isValid || _otpError != error) {
-      setState(() {
-        _otpValid = isValid;
-        _otpError = error;
       });
     }
   }
@@ -182,107 +173,51 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
   }
 
   bool get _canReset =>
-      _emailValid &&
-      _otpValid &&
-      _newPasswordValid &&
-      _confirmPasswordValid &&
-      !_isLoading;
+      _newPasswordValid && _confirmPasswordValid && !_isLoading;
 
-  _setTimer(int seconds) {
-    _remainingSeconds = seconds;
+  // ---- timer for "resend code" ------------------------------------------
+
+  void _startResendTimer() {
+    _timer?.cancel();
+    _remainingSeconds = _timerDuration;
+    // Each resend waits a little longer than the last (30s, 60s, 90s...).
+    _timerDuration += 30;
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted) return timer.cancel();
       if (_remainingSeconds > 0) {
         setState(() => _remainingSeconds--);
-      } else {
-        timer.cancel();
       }
-    });
-    setState(() {
-      _isLoading = false;
+      if (_remainingSeconds <= 0) timer.cancel();
     });
   }
 
-  void _sendOtp() {
-    if (_emailController.text.isEmpty &&
-        !RegExp(
-          r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$',
-        ).hasMatch(_emailController.text)) {
-      HapticFeedback.heavyImpact();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Row(
-            children: [
-              Icon(Icons.error_rounded, color: AuthPalette.error, size: 20),
-              const SizedBox(width: 8),
-              const Text(
-                'Please enter a valid email',
-                style: TextStyle(color: Colors.white),
-              ),
-            ],
-          ),
-          backgroundColor: const Color(0xFF1F2937),
-          behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-        ),
-      );
-      return;
-    }
-
-    HapticFeedback.lightImpact();
-    setState(() {
-      _isLoading = true;
-      _sentOtp = true;
-    });
-
-    AuthService()
-        .forgotPassword(email: _emailController.text, context: context)
-        .then((_) {
-          _setTimer(_timerDuration);
-          _timerDuration += 30;
-          if (!mounted) return;
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Row(
-                children: [
-                  Icon(
-                    Icons.check_circle_rounded,
-                    color: AuthPalette.success,
-                    size: 20,
-                  ),
-                  const SizedBox(width: 8),
-                  const Text(
-                    'OTP sent to your email',
-                    style: TextStyle(color: Colors.white),
-                  ),
-                ],
-              ),
-              backgroundColor: const Color(0xFF1F2937),
-              behavior: SnackBarBehavior.floating,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-            ),
-          );
-        });
+  String get _remainingLabel {
+    final m = _remainingSeconds ~/ 60;
+    final s = (_remainingSeconds % 60).toString().padLeft(2, '0');
+    return '$m:$s';
   }
 
-  void _resendOtp() {
-    if (_emailController.text.isEmpty &&
-        !RegExp(
-          r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$',
-        ).hasMatch(_emailController.text)) {
-      HapticFeedback.heavyImpact();
-      ScaffoldMessenger.of(context).showSnackBar(
+  String _messageOf(Object error, String fallback) {
+    final text = error.toString().replaceFirst('Exception: ', '').trim();
+    return text.isEmpty ? fallback : text;
+  }
+
+  void _toast(String message, {IconData? icon, Color? color}) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
         SnackBar(
           content: Row(
             children: [
-              Icon(Icons.error_rounded, color: AuthPalette.error, size: 20),
-              const SizedBox(width: 8),
-              const Text(
-                'Please enter a valid email',
-                style: TextStyle(color: Colors.white),
+              if (icon != null) ...[
+                Icon(icon, color: color, size: 20),
+                const SizedBox(width: 8),
+              ],
+              Expanded(
+                child: Text(
+                  message,
+                  style: const TextStyle(color: Colors.white),
+                ),
               ),
             ],
           ),
@@ -293,45 +228,115 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
           ),
         ),
       );
-      return;
-    }
+  }
 
-    if (_remainingSeconds > 0) {
+  // ---- step 1: email -> send the code -----------------------------------
+
+  Future<void> _sendCode({bool resend = false}) async {
+    if (_isLoading || !_emailValid) return;
+    if (resend && _remainingSeconds > 0) {
       HapticFeedback.heavyImpact();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Row(
-            children: [
-              Icon(Icons.timer_rounded, color: AuthPalette.warning, size: 20),
-              const SizedBox(width: 8),
-              Text(
-                'Please wait $_remainingSeconds seconds before resending OTP',
-                style: TextStyle(color: Colors.white),
-              ),
-            ],
-          ),
-          backgroundColor: const Color(0xFF1F2937),
-          behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-        ),
-      );
       return;
     }
-
-    HapticFeedback.lightImpact();
+    FocusScope.of(context).unfocus();
     setState(() => _isLoading = true);
-
-    AuthService()
-        .forgotPassword(email: _emailController.text, context: context)
-        .then((_) {
-          _setTimer(_timerDuration);
-          _timerDuration += 30;
-        });
+    try {
+      await AuthService().forgotPassword(email: _emailController.text);
+      if (!mounted) return;
+      _otpController.clear();
+      setState(() {
+        _isLoading = false;
+        _step = _ResetStep.code;
+        _otpStatus = OtpStatus.idle;
+        _otpError = null;
+      });
+      _startResendTimer();
+      if (resend) {
+        _toast(
+          AppLocalizations.of(context)!.newCodeSent,
+          icon: Icons.check_circle_rounded,
+          color: AuthPalette.success,
+        );
+      }
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _isLoading = false);
+      HapticFeedback.heavyImpact();
+      _toast(
+        _messageOf(e, AppLocalizations.of(context)!.couldNotSendCode),
+        icon: Icons.error_rounded,
+        color: AuthPalette.error,
+      );
+    }
   }
 
-  void _submitReset() {
+  void _useDifferentEmail() {
+    _timer?.cancel();
+    _otpController.clear();
+    setState(() {
+      _step = _ResetStep.email;
+      _otpStatus = OtpStatus.idle;
+      _otpError = null;
+      _remainingSeconds = 0;
+    });
+  }
+
+  // ---- step 2: the code is checked as soon as the 6th digit is typed ----
+
+  Future<void> _verifyCode(String code) async {
+    if (_otpStatus == OtpStatus.verifying) return;
+    FocusScope.of(context).unfocus();
+    setState(() {
+      _otpStatus = OtpStatus.verifying;
+      _otpError = null;
+    });
+    try {
+      await AuthService().verifyResetOtp(
+        email: _emailController.text,
+        otp: code,
+      );
+      if (!mounted) return;
+      HapticFeedback.mediumImpact();
+      setState(() => _otpStatus = OtpStatus.success);
+      // Let the green boxes register before moving on.
+      await Future.delayed(const Duration(milliseconds: 450));
+      if (!mounted) return;
+      setState(() {
+        _step = _ResetStep.password;
+        _otpStatus = OtpStatus.idle;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      HapticFeedback.heavyImpact();
+      _shakeController.forward().then((_) => _shakeController.reset());
+      final l10n = AppLocalizations.of(context)!;
+      final raw = _messageOf(e, l10n.couldNotVerifyCode);
+      // A wrong code gets our own wording; limits and expiry keep the server's.
+      final wrong = raw.toLowerCase().startsWith('invalid');
+      final network = RegExp(
+        r'SocketException|TimeoutException|ClientException',
+      ).hasMatch(e.toString());
+      setState(() {
+        _otpStatus = OtpStatus.error;
+        _otpError =
+            wrong
+                ? l10n.incorrectCode
+                : (network ? l10n.couldNotVerifyCode : raw);
+      });
+      // Show the error for a moment, then let the user try again.
+      await Future.delayed(const Duration(milliseconds: 900));
+      if (!mounted || _step != _ResetStep.code) return;
+      _otpController.clear();
+      setState(() {
+        _otpStatus = OtpStatus.idle;
+        _otpError = null;
+      });
+    }
+  }
+
+  // ---- step 3: new password ----------------------------------------------
+
+  Future<void> _submitReset() async {
     HapticFeedback.lightImpact();
 
     if (!_formKey.currentState!.validate()) {
@@ -343,60 +348,42 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
     setState(() => _isLoading = true);
     FocusScope.of(context).unfocus();
 
-    AuthService()
-        .resetPassword(
-          email: _emailController.text,
-          otp: _otpController.text,
-          newPassword: _newPasswordController.text,
-          context: context,
-        )
-        .then((success) {
-          setState(() => _isLoading = false);
-          if (success) {
-            HapticFeedback.mediumImpact();
-            if (mounted) {
-              _formKey.currentState!.reset();
-              _emailController.clear();
-              _otpController.clear();
-              _newPasswordController.clear();
-              _confirmPasswordController.clear();
-              _sentOtp = false;
-              _remainingSeconds = 0;
-              if (_remainingSeconds > 0) _timer.cancel();
-
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Row(
-                    children: [
-                      Icon(
-                        Icons.check_circle_rounded,
-                        color: AuthPalette.success,
-                        size: 20,
-                      ),
-                      const SizedBox(width: 8),
-                      const Text(
-                        'Password reset successfully!',
-                        style: TextStyle(color: Colors.white),
-                      ),
-                    ],
-                  ),
-                  backgroundColor: const Color(0xFF1F2937),
-                  behavior: SnackBarBehavior.floating,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-              );
-
-              widget.goToLoginPage();
-            }
-          }
-        })
-        .catchError((error) {
-          setState(() => _isLoading = false);
-          HapticFeedback.heavyImpact();
-          _shakeController.forward().then((_) => _shakeController.reset());
-        });
+    try {
+      final success = await AuthService().resetPassword(
+        email: _emailController.text,
+        otp: _otpController.text,
+        newPassword: _newPasswordController.text,
+        context: context,
+      );
+      if (!mounted) return;
+      setState(() => _isLoading = false);
+      if (!success) return;
+      HapticFeedback.mediumImpact();
+      _timer?.cancel();
+      _formKey.currentState?.reset();
+      _emailController.clear();
+      _otpController.clear();
+      _newPasswordController.clear();
+      _confirmPasswordController.clear();
+      setState(() {
+        _step = _ResetStep.email;
+        _remainingSeconds = 0;
+      });
+      widget.goToLoginPage();
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _isLoading = false);
+      HapticFeedback.heavyImpact();
+      _shakeController.forward().then((_) => _shakeController.reset());
+      final message = _messageOf(e, 'Failed to reset password');
+      _toast(message, icon: Icons.error_rounded, color: AuthPalette.error);
+      // The code stopped working (expired, or too many tries): start over.
+      if (message.toLowerCase().contains('token') ||
+          message.toLowerCase().contains('code')) {
+        _otpController.clear();
+        setState(() => _step = _ResetStep.email);
+      }
+    }
   }
 
   @override
@@ -427,12 +414,36 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
     );
   }
 
+  String get _title {
+    final l10n = AppLocalizations.of(context)!;
+    switch (_step) {
+      case _ResetStep.email:
+        return l10n.resetPassword;
+      case _ResetStep.code:
+        return l10n.checkYourEmail;
+      case _ResetStep.password:
+        return l10n.createNewPassword;
+    }
+  }
+
+  String get _subtitle {
+    final l10n = AppLocalizations.of(context)!;
+    switch (_step) {
+      case _ResetStep.email:
+        return l10n.forgotEmailSubtitle;
+      case _ResetStep.code:
+        return l10n.codeSentTo(_emailController.text.trim());
+      case _ResetStep.password:
+        return l10n.createNewPasswordSubtitle;
+    }
+  }
+
   Widget _buildPortraitLayout(Size size) {
     return Column(
       children: [
         AnimatedHeader(
-          title: AppLocalizations.of(context)!.resetPassword,
-          subtitle: AppLocalizations.of(context)!.enterEmailForReset,
+          title: _title,
+          subtitle: _subtitle,
           screenSize: size,
           isLandscape: false,
         ),
@@ -571,238 +582,31 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Progress indicator
-                      LinearProgressIndicator(
-                        value: _getProgressValue(),
-                        backgroundColor: _p.divider,
-                        valueColor: AlwaysStoppedAnimation(_p.accent),
-                        minHeight: 2,
-                      ),
-
-                      const SizedBox(height: 20), // Reduced from 24
-
-                      EnhancedTextField(
-                        controller: _emailController,
-                        label: AppLocalizations.of(context)!.emailAddress,
-                        hintText: AppLocalizations.of(context)!.enterYourEmail,
-                        icon: Icons.mail_outline_rounded,
-                        keyboardType: TextInputType.emailAddress,
-                        isValid: _emailValid,
-                        errorText: _emailError,
-                        validator: (v) {
-                          if (v == null || v.isEmpty) {
-                            return AppLocalizations.of(context)!.emailIsRequired;
-                          }
-                          if (!RegExp(
-                            r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$',
-                          ).hasMatch(v)) {
-                            return AppLocalizations.of(context)!.pleaseEnterValidEmail;
-                          }
-                          return null;
-                        },
-                      ),
-
-                      const SizedBox(height: 12), // Reduced from 16
-                      // OTP field and button in same row
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(
-                            flex: 2,
-                            child: EnhancedTextField(
-                              controller: _otpController,
-                        label: AppLocalizations.of(context)!.otp,
-                              hintText: 'Enter 6-digit OTP',
-                              icon: Icons.numbers_rounded,
-                              keyboardType: TextInputType.number,
-                              isValid: _otpValid,
-                              errorText: _otpError,
-                              validator: (v) {
-                                if (v == null || v.isEmpty) {
-                                  return AppLocalizations.of(context)!.otpIsRequired;
-                                }
-                                if (v.length != 6) {
-                                  return 'OTP must be 6 digits';
-                                }
-                                return null;
-                              },
+                      // Progress indicator (one third per step)
+                      TweenAnimationBuilder<double>(
+                        tween: Tween(end: _getProgressValue()),
+                        duration: const Duration(milliseconds: 300),
+                        curve: Curves.easeOut,
+                        builder:
+                            (context, value, _) => LinearProgressIndicator(
+                              value: value,
+                              backgroundColor: _p.divider,
+                              valueColor: AlwaysStoppedAnimation(_p.accent),
+                              minHeight: 2,
                             ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            flex: 1,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                const SizedBox(height: 30),
-                                SizedBox(
-                                  height: 48,
-                                  child:
-                                      !_sentOtp
-                                          ? EnhancedSecondaryButton(
-                                            onPressed:
-                                                _emailValid && !_isLoading
-                                                    ? _sendOtp
-                                                    : null,
-                                            text: AppLocalizations.of(context)!.send,
-                                            isLoading: _isLoading && !_sentOtp,
-                                          )
-                                          : Container(
-                                            height: 48,
-                                            decoration: BoxDecoration(
-                                              color: _p.buttonTop,
-                                              borderRadius:
-                                                  BorderRadius.circular(12),
-                                              border: Border.all(
-                                                color:
-                                                    _remainingSeconds > 0 ||
-                                                            _isLoading
-                                                        ? _p.text
-                                                            .withAlpha(
-                                                              (0.08 * 255)
-                                                                  .toInt(),
-                                                            )
-                                                        : AuthPalette.primaryB.withAlpha(
-                                                          (0.3 * 255).toInt(),
-                                                        ),
-                                                width: 1,
-                                              ),
-                                            ),
-                                            child: Material(
-                                              color: Colors.transparent,
-                                              child: InkWell(
-                                                enableFeedback: false,
-                                                borderRadius:
-                                                    BorderRadius.circular(12),
-                                                onTap:
-                                                    _remainingSeconds == 0 &&
-                                                            !_isLoading
-                                                        ? _resendOtp
-                                                        : null,
-                                                child: Center(
-                                                  child: Text(
-                                                    _remainingSeconds > 0
-                                                        ? '${_remainingSeconds}s'
-                                                        : AppLocalizations.of(context)!.resend,
-                                                    style: TextStyle(
-                                                      color:
-                                                          _remainingSeconds >
-                                                                      0 ||
-                                                                  _isLoading
-                                                              ? _p.mutedText
-                                                              : AuthPalette.primaryB,
-                                                      fontWeight:
-                                                          FontWeight.w600,
-                                                      fontSize: 12,
-                                                    ),
-                                                  ),
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
                       ),
 
-                      const SizedBox(height: 12), // Reduced from 16
+                      const SizedBox(height: 24),
 
-                      EnhancedTextField(
-                        controller: _newPasswordController,
-                        label: AppLocalizations.of(context)!.newPassword,
-                        hintText: AppLocalizations.of(context)!.enterNewPassword,
-                        icon: Icons.lock_outline_rounded,
-                        obscureText: _obscureNewPassword,
-                        isValid: _newPasswordValid,
-                        errorText: _newPasswordError,
-                        suffixIcon: GestureDetector(
-                          onTap: () {
-                            HapticFeedback.selectionClick();
-                            setState(
-                              () => _obscureNewPassword = !_obscureNewPassword,
-                            );
+                      AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 250),
+                        child: KeyedSubtree(
+                          key: ValueKey(_step),
+                          child: switch (_step) {
+                            _ResetStep.email => _buildEmailStep(),
+                            _ResetStep.code => _buildCodeStep(),
+                            _ResetStep.password => _buildPasswordStep(),
                           },
-                          child: AnimatedSwitcher(
-                            duration: const Duration(milliseconds: 200),
-                            child: Icon(
-                              _obscureNewPassword
-                                  ? Icons.visibility_off_rounded
-                                  : Icons.visibility_rounded,
-                              key: ValueKey(_obscureNewPassword),
-                              color: _p.iconIdle,
-                              size: 20,
-                            ),
-                          ),
-                        ),
-                        validator: (v) {
-                          if (v == null || v.isEmpty) {
-                            return AppLocalizations.of(context)!.newPasswordIsRequired;
-                          }
-                          if (v.length < 8) {
-                            return 'Password must be at least 8 characters';
-                          }
-                          return null;
-                        },
-                      ),
-
-                      const SizedBox(height: 12), // Reduced from 16
-
-                      EnhancedTextField(
-                        controller: _confirmPasswordController,
-                        label: AppLocalizations.of(context)!.confirmPassword,
-                        hintText: AppLocalizations.of(context)!.confirmNewPassword,
-                        icon: Icons.lock_rounded,
-                        obscureText: _obscureConfirmPassword,
-                        isValid: _confirmPasswordValid,
-                        errorText: _confirmPasswordError,
-                        suffixIcon: GestureDetector(
-                          onTap: () {
-                            HapticFeedback.selectionClick();
-                            setState(
-                              () =>
-                                  _obscureConfirmPassword =
-                                      !_obscureConfirmPassword,
-                            );
-                          },
-                          child: AnimatedSwitcher(
-                            duration: const Duration(milliseconds: 200),
-                            child: Icon(
-                              _obscureConfirmPassword
-                                  ? Icons.visibility_off_rounded
-                                  : Icons.visibility_rounded,
-                              key: ValueKey(_obscureConfirmPassword),
-                              color: _p.iconIdle,
-                              size: 20,
-                            ),
-                          ),
-                        ),
-                        validator: (v) {
-                          if (v == null || v.isEmpty) {
-                            return AppLocalizations.of(context)!.pleaseConfirmPassword;
-                          }
-                          if (v != _newPasswordController.text) {
-                            return AppLocalizations.of(context)!.passwordsDoNotMatch;
-                          }
-                          return null;
-                        },
-                      ),
-
-                      const SizedBox(height: 24), // Reduced from 32
-                      // Enhanced reset button - made slightly smaller
-                      Center(
-                        child: SizedBox(
-                          width: double.infinity,
-                          child: SizedBox(
-                            height: 48, // Reduced from 52
-                            child: EnhancedButton(
-                              onPressed: _canReset ? _submitReset : null,
-                              isLoading: _isLoading && _sentOtp,
-                              text: AppLocalizations.of(context)!.resetPasswordButton,
-                              enabled: _canReset,
-                            ),
-                          ),
                         ),
                       ),
 
@@ -834,13 +638,226 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
     );
   }
 
-  double _getProgressValue() {
-    int validFields = 0;
-    if (_emailValid) validFields++;
-    if (_otpValid) validFields++;
-    if (_newPasswordValid) validFields++;
-    if (_confirmPasswordValid) validFields++;
-    return validFields / 4.0;
+  double _getProgressValue() => (_step.index + 1) / 3;
+
+  Widget _buildEmailStep() {
+    final l10n = AppLocalizations.of(context)!;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        EnhancedTextField(
+          controller: _emailController,
+          label: l10n.emailAddress,
+          hintText: l10n.enterYourEmail,
+          icon: Icons.mail_outline_rounded,
+          keyboardType: TextInputType.emailAddress,
+          isValid: _emailValid,
+          errorText: _emailError,
+          validator: (v) {
+            if (v == null || v.isEmpty) return l10n.emailIsRequired;
+            if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(v)) {
+              return l10n.pleaseEnterValidEmail;
+            }
+            return null;
+          },
+        ),
+        const SizedBox(height: 24),
+        SizedBox(
+          width: double.infinity,
+          height: 48,
+          child: EnhancedButton(
+            onPressed: _emailValid && !_isLoading ? _sendCode : null,
+            isLoading: _isLoading,
+            text: l10n.sendCode,
+            enabled: _emailValid,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildCodeStep() {
+    final l10n = AppLocalizations.of(context)!;
+    final canResend = _remainingSeconds == 0 && !_isLoading;
+    final status = _otpStatus;
+    final hint =
+        status == OtpStatus.verifying
+            ? l10n.verifyingCode
+            : status == OtpStatus.success
+            ? l10n.codeVerified
+            : _otpError;
+    final hintColor =
+        status == OtpStatus.error
+            ? AuthPalette.error
+            : status == OtpStatus.success
+            ? AuthPalette.success
+            : _p.mutedText;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        OtpInput(
+          controller: _otpController,
+          status: status,
+          onCompleted: _verifyCode,
+        ),
+        const SizedBox(height: 14),
+        SizedBox(
+          height: 20,
+          child: Row(
+            children: [
+              if (status == OtpStatus.verifying)
+                Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: SizedBox(
+                    width: 14,
+                    height: 14,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: _p.accent,
+                    ),
+                  ),
+                ),
+              if (hint != null)
+                Expanded(
+                  child: Text(
+                    hint,
+                    style: TextStyle(
+                      color: hintColor,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        Center(
+          child:
+              canResend
+                  ? AuthLink(
+                    onTap: () => _sendCode(resend: true),
+                    child: Text(
+                      l10n.resendCode,
+                      style: TextStyle(
+                        color: _p.accent,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 14,
+                      ),
+                    ),
+                  )
+                  : Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    child: Text(
+                      _isLoading
+                          ? l10n.verifyingCode
+                          : l10n.resendCodeIn(_remainingLabel),
+                      style: TextStyle(color: _p.mutedText, fontSize: 14),
+                    ),
+                  ),
+        ),
+        Center(
+          child: AuthLink(
+            onTap: _useDifferentEmail,
+            child: Text(
+              l10n.useDifferentEmail,
+              style: TextStyle(
+                color: _p.mutedText,
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildPasswordStep() {
+    final l10n = AppLocalizations.of(context)!;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        EnhancedTextField(
+          controller: _newPasswordController,
+          label: l10n.newPassword,
+          hintText: l10n.enterNewPassword,
+          icon: Icons.lock_outline_rounded,
+          obscureText: _obscureNewPassword,
+          isValid: _newPasswordValid,
+          errorText: _newPasswordError,
+          suffixIcon: GestureDetector(
+            onTap: () {
+              HapticFeedback.selectionClick();
+              setState(() => _obscureNewPassword = !_obscureNewPassword);
+            },
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 200),
+              child: Icon(
+                _obscureNewPassword
+                    ? Icons.visibility_off_rounded
+                    : Icons.visibility_rounded,
+                key: ValueKey(_obscureNewPassword),
+                color: _p.iconIdle,
+                size: 20,
+              ),
+            ),
+          ),
+          validator: (v) {
+            if (v == null || v.isEmpty) return l10n.newPasswordIsRequired;
+            if (v.length < 8) return 'Password must be at least 8 characters';
+            return null;
+          },
+        ),
+        const SizedBox(height: 12),
+        EnhancedTextField(
+          controller: _confirmPasswordController,
+          label: l10n.confirmPassword,
+          hintText: l10n.confirmNewPassword,
+          icon: Icons.lock_rounded,
+          obscureText: _obscureConfirmPassword,
+          isValid: _confirmPasswordValid,
+          errorText: _confirmPasswordError,
+          suffixIcon: GestureDetector(
+            onTap: () {
+              HapticFeedback.selectionClick();
+              setState(
+                () => _obscureConfirmPassword = !_obscureConfirmPassword,
+              );
+            },
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 200),
+              child: Icon(
+                _obscureConfirmPassword
+                    ? Icons.visibility_off_rounded
+                    : Icons.visibility_rounded,
+                key: ValueKey(_obscureConfirmPassword),
+                color: _p.iconIdle,
+                size: 20,
+              ),
+            ),
+          ),
+          validator: (v) {
+            if (v == null || v.isEmpty) return l10n.pleaseConfirmPassword;
+            if (v != _newPasswordController.text) {
+              return l10n.passwordsDoNotMatch;
+            }
+            return null;
+          },
+        ),
+        const SizedBox(height: 24),
+        SizedBox(
+          width: double.infinity,
+          height: 48,
+          child: EnhancedButton(
+            onPressed: _canReset ? _submitReset : null,
+            isLoading: _isLoading,
+            text: l10n.resetPasswordButton,
+            enabled: _canReset,
+          ),
+        ),
+      ],
+    );
   }
 }
 
@@ -1156,150 +1173,3 @@ class _EnhancedButtonState extends State<EnhancedButton>
     );
   }
 }
-
-class EnhancedSecondaryButton extends StatefulWidget {
-  final VoidCallback? onPressed;
-  final String text;
-  final bool isLoading;
-
-  const EnhancedSecondaryButton({
-    super.key,
-    required this.onPressed,
-    required this.text,
-    this.isLoading = false,
-  });
-
-  @override
-  State<EnhancedSecondaryButton> createState() =>
-      _EnhancedSecondaryButtonState();
-}
-
-class _EnhancedSecondaryButtonState extends State<EnhancedSecondaryButton>
-    with SingleTickerProviderStateMixin {
-  AuthPalette get _p => AuthPalette.of(context);
-
-  late AnimationController _hoverController;
-  late Animation<double> _hoverAnim;
-  bool _isHovered = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _hoverController = AnimationController(
-      duration: const Duration(milliseconds: 200),
-      vsync: this,
-    );
-    _hoverAnim = CurvedAnimation(
-      parent: _hoverController,
-      curve: Curves.easeOut,
-    );
-  }
-
-  @override
-  void dispose() {
-    _hoverController.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTapDown:
-          widget.onPressed != null && !widget.isLoading
-              ? (_) {
-                setState(() => _isHovered = true);
-                _hoverController.forward();
-              }
-              : null,
-      onTapUp:
-          widget.onPressed != null && !widget.isLoading
-              ? (_) {
-                setState(() => _isHovered = false);
-                _hoverController.reverse();
-              }
-              : null,
-      onTapCancel:
-          widget.onPressed != null && !widget.isLoading
-              ? () {
-                setState(() => _isHovered = false);
-                _hoverController.reverse();
-              }
-              : null,
-      child: AnimatedBuilder(
-        animation: _hoverAnim,
-        builder: (context, child) {
-          return Transform.scale(
-            scale: 1.0 - (_hoverAnim.value * 0.02),
-            child: Container(
-              height: 42,
-              decoration: BoxDecoration(
-                color: Color.lerp(
-                  _p.buttonTop,
-                  _p.buttonBottom,
-                  _hoverAnim.value,
-                ),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color:
-                      Color.lerp(
-                        _p.buttonBorder,
-                        AuthPalette.primaryB.withAlpha((0.3 * 255).toInt()),
-                        _hoverAnim.value,
-                      )!,
-                  width: 1,
-                ),
-                boxShadow:
-                    _isHovered
-                        ? [
-                          BoxShadow(
-                            color: AuthPalette.primaryB.withAlpha((0.1 * 255).toInt()),
-                            blurRadius: 8,
-                            offset: const Offset(0, 2),
-                          ),
-                        ]
-                        : null,
-              ),
-              child: ElevatedButton(
-                onPressed:
-                    widget.onPressed != null && !widget.isLoading
-                        ? widget.onPressed
-                        : null,
-                style: ElevatedButton.styleFrom(
-                  enableFeedback: false,
-                  backgroundColor: Colors.transparent,
-                  disabledBackgroundColor: Colors.transparent,
-                  elevation: 0,
-                  shadowColor: Colors.transparent,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-                child:
-                    widget.isLoading
-                        ? const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(
-                            color: Colors.white,
-                            strokeWidth: 2,
-                          ),
-                        )
-                        : Text(
-                          widget.text,
-                          style: TextStyle(
-                            color:
-                                widget.onPressed != null
-                                    ? Colors.white : _p.disabledText,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-              ),
-            ),
-          );
-        },
-      ),
-    );
-  }
-}
-

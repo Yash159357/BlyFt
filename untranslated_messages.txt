@@ -52,7 +52,22 @@
     "notifySaveFailed",
     "notifyFootnote",
     "switchToLightMode",
-    "switchToDarkMode"
+    "switchToDarkMode",
+    "forgotEmailSubtitle",
+    "sendCode",
+    "checkYourEmail",
+    "codeSentTo",
+    "verifyingCode",
+    "codeVerified",
+    "incorrectCode",
+    "resendCodeIn",
+    "resendCode",
+    "useDifferentEmail",
+    "createNewPassword",
+    "createNewPasswordSubtitle",
+    "newCodeSent",
+    "couldNotSendCode",
+    "couldNotVerifyCode"
   ],
 
   "es": [
@@ -108,7 +123,22 @@
     "notifySaveFailed",
     "notifyFootnote",
     "switchToLightMode",
-    "switchToDarkMode"
+    "switchToDarkMode",
+    "forgotEmailSubtitle",
+    "sendCode",
+    "checkYourEmail",
+    "codeSentTo",
+    "verifyingCode",
+    "codeVerified",
+    "incorrectCode",
+    "resendCodeIn",
+    "resendCode",
+    "useDifferentEmail",
+    "createNewPassword",
+    "createNewPasswordSubtitle",
+    "newCodeSent",
+    "couldNotSendCode",
+    "couldNotVerifyCode"
   ],
 
   "fr": [
@@ -164,7 +194,22 @@
     "notifySaveFailed",
     "notifyFootnote",
     "switchToLightMode",
-    "switchToDarkMode"
+    "switchToDarkMode",
+    "forgotEmailSubtitle",
+    "sendCode",
+    "checkYourEmail",
+    "codeSentTo",
+    "verifyingCode",
+    "codeVerified",
+    "incorrectCode",
+    "resendCodeIn",
+    "resendCode",
+    "useDifferentEmail",
+    "createNewPassword",
+    "createNewPasswordSubtitle",
+    "newCodeSent",
+    "couldNotSendCode",
+    "couldNotVerifyCode"
   ],
 
   "it": [
@@ -220,7 +265,22 @@
     "notifySaveFailed",
     "notifyFootnote",
     "switchToLightMode",
-    "switchToDarkMode"
+    "switchToDarkMode",
+    "forgotEmailSubtitle",
+    "sendCode",
+    "checkYourEmail",
+    "codeSentTo",
+    "verifyingCode",
+    "codeVerified",
+    "incorrectCode",
+    "resendCodeIn",
+    "resendCode",
+    "useDifferentEmail",
+    "createNewPassword",
+    "createNewPasswordSubtitle",
+    "newCodeSent",
+    "couldNotSendCode",
+    "couldNotVerifyCode"
   ],
 
   "ja": [
@@ -276,7 +336,22 @@
     "notifySaveFailed",
     "notifyFootnote",
     "switchToLightMode",
-    "switchToDarkMode"
+    "switchToDarkMode",
+    "forgotEmailSubtitle",
+    "sendCode",
+    "checkYourEmail",
+    "codeSentTo",
+    "verifyingCode",
+    "codeVerified",
+    "incorrectCode",
+    "resendCodeIn",
+    "resendCode",
+    "useDifferentEmail",
+    "createNewPassword",
+    "createNewPasswordSubtitle",
+    "newCodeSent",
+    "couldNotSendCode",
+    "couldNotVerifyCode"
   ],
 
   "ru": [
@@ -332,7 +407,22 @@
     "notifySaveFailed",
     "notifyFootnote",
     "switchToLightMode",
-    "switchToDarkMode"
+    "switchToDarkMode",
+    "forgotEmailSubtitle",
+    "sendCode",
+    "checkYourEmail",
+    "codeSentTo",
+    "verifyingCode",
+    "codeVerified",
+    "incorrectCode",
+    "resendCodeIn",
+    "resendCode",
+    "useDifferentEmail",
+    "createNewPassword",
+    "createNewPasswordSubtitle",
+    "newCodeSent",
+    "couldNotSendCode",
+    "couldNotVerifyCode"
   ],
 
   "zh": [
@@ -388,6 +478,21 @@
     "notifySaveFailed",
     "notifyFootnote",
     "switchToLightMode",
-    "switchToDarkMode"
+    "switchToDarkMode",
+    "forgotEmailSubtitle",
+    "sendCode",
+    "checkYourEmail",
+    "codeSentTo",
+    "verifyingCode",
+    "codeVerified",
+    "incorrectCode",
+    "resendCodeIn",
+    "resendCode",
+    "useDifferentEmail",
+    "createNewPassword",
+    "createNewPasswordSubtitle",
+    "newCodeSent",
+    "couldNotSendCode",
+    "couldNotVerifyCode"
   ]
 }

@@ -234,6 +234,30 @@ class AuthService {
     }
   }
 
+  /// Checks the emailed reset code without using it up. Returns true when the
+  /// code is right; throws with the server's message when it is not (wrong,
+  /// expired, or too many wrong tries).
+  Future<bool> verifyResetOtp({
+    required String email,
+    required String otp,
+  }) async {
+    final uri = Uri.parse('$_baseUrl/verify-reset-otp');
+    final response = await http
+        .post(
+          uri,
+          headers: {'Content-Type': 'application/json'},
+          body: json.encode({'email': email.trim(), 'token': otp.trim()}),
+        )
+        .timeout(_httpTimeout);
+    Log.d('<AUTH_SERVICE> verifyResetOtp -> status: ${response.statusCode}');
+    if (response.statusCode == 200) return true;
+    String? message;
+    try {
+      message = json.decode(response.body)['message'] as String?;
+    } catch (_) {}
+    throw Exception(message ?? 'Failed to verify the code');
+  }
+
   Future<bool> resetPassword({
     required String email,
     required String otp,
