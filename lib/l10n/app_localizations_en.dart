@@ -9,7 +9,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'Blyft';
+  String get appTitle => 'BlyFt';
 
   @override
   String get cancel => 'Cancel';
@@ -311,7 +311,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get language => 'Language';
 
   @override
-  String get welcomeToBrevity => 'Welcome to\nBrevity';
+  String get welcomeToBrevity => 'Welcome to\nBlyFt';
 
   @override
   String get yourSmartNewsCompanion => 'Your Smart News Companion';
@@ -442,7 +442,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get joinBrevityCommunity => 'Join the Blyft community';
+  String get joinBrevityCommunity => 'Join the BlyFt community';
 
   @override
   String get enterYourFullName => 'Enter your full name';
@@ -496,7 +496,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get welcomeBack => 'Welcome Back';
 
   @override
-  String get signInToAccount => 'Sign in to your Blyft account';
+  String get signInToAccount => 'Sign in to your BlyFt account';
 
   @override
   String get enterYourPassword => 'Enter your password';
@@ -660,7 +660,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get checkYourEmailToContinue => 'Check your email to continue';
 
   @override
-  String get activateYourBrevityAccount => 'Activate your Blyft account';
+  String get activateYourBrevityAccount => 'Activate your BlyFt account';
 
   @override
   String get verificationPending => 'Verification Pending';

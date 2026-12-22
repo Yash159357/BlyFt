@@ -115,7 +115,7 @@ abstract class AppLocalizations {
   /// The title of the application
   ///
   /// In en, this message translates to:
-  /// **'Blyft'**
+  /// **'BlyFt'**
   String get appTitle;
 
   /// Cancel button
@@ -715,7 +715,7 @@ abstract class AppLocalizations {
   /// Intro screen welcome title
   ///
   /// In en, this message translates to:
-  /// **'Welcome to\nBrevity'**
+  /// **'Welcome to\nBlyFt'**
   String get welcomeToBrevity;
 
   /// Intro screen welcome subtitle
@@ -961,7 +961,7 @@ abstract class AppLocalizations {
   /// Create account subtitle
   ///
   /// In en, this message translates to:
-  /// **'Join the Blyft community'**
+  /// **'Join the BlyFt community'**
   String get joinBrevityCommunity;
 
   /// Full name field hint
@@ -1069,7 +1069,7 @@ abstract class AppLocalizations {
   /// Login screen subtitle
   ///
   /// In en, this message translates to:
-  /// **'Sign in to your Blyft account'**
+  /// **'Sign in to your BlyFt account'**
   String get signInToAccount;
 
   /// Password field hint
@@ -1387,7 +1387,7 @@ abstract class AppLocalizations {
   /// Alternative email verification subtitle
   ///
   /// In en, this message translates to:
-  /// **'Activate your Blyft account'**
+  /// **'Activate your BlyFt account'**
   String get activateYourBrevityAccount;
 
   /// Verification pending status

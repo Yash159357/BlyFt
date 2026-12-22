@@ -9,7 +9,7 @@ class AppLocalizationsIt extends AppLocalizations {
   AppLocalizationsIt([String locale = 'it']) : super(locale);
 
   @override
-  String get appTitle => 'Blyft';
+  String get appTitle => 'BlyFt';
 
   @override
   String get cancel => 'Annulla';
@@ -314,7 +314,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get language => 'Lingua';
 
   @override
-  String get welcomeToBrevity => 'Benvenuto in\nBrevity';
+  String get welcomeToBrevity => 'Benvenuto in\nBlyFt';
 
   @override
   String get yourSmartNewsCompanion =>
@@ -448,7 +448,7 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get joinBrevityCommunity => 'Unisciti alla comunità Blyft';
+  String get joinBrevityCommunity => 'Unisciti alla comunità BlyFt';
 
   @override
   String get enterYourFullName => 'Inserisci il tuo nome completo';
@@ -646,7 +646,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get shareAppMessage =>
-      'Dai un\'occhiata a questa fantastica app di notizie: Blyft! Scaricala su: https://play.google.com/store/apps/details?id=com.newsapp.blyft';
+      'Dai un\'occhiata a questa fantastica app di notizie: BlyFt! Scaricala su: https://play.google.com/store/apps/details?id=com.newsapp.blyft';
 
   @override
   String dailyRemindersEnabled(String time) {
@@ -667,7 +667,7 @@ class AppLocalizationsIt extends AppLocalizations {
       'Controlla la tua email per continuare';
 
   @override
-  String get activateYourBrevityAccount => 'Attiva il tuo account Blyft';
+  String get activateYourBrevityAccount => 'Attiva il tuo account BlyFt';
 
   @override
   String get verificationPending => 'Verifica in Attesa';

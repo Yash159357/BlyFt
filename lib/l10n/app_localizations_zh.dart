@@ -9,7 +9,7 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
-  String get appTitle => 'Blyft';
+  String get appTitle => 'BlyFt';
 
   @override
   String get cancel => '取消';
@@ -309,7 +309,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get language => '语言';
 
   @override
-  String get welcomeToBrevity => '欢迎来到\nBrevity';
+  String get welcomeToBrevity => '欢迎来到\nBlyFt';
 
   @override
   String get yourSmartNewsCompanion => '您的智能新闻伙伴';
@@ -436,7 +436,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get joinBrevityCommunity => '加入Brevity社区';
+  String get joinBrevityCommunity => '加入BlyFt社区';
 
   @override
   String get enterYourFullName => '输入您的全名';
@@ -632,7 +632,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get shareAppMessage =>
-      '看看这个很棒的新闻应用：Blyft！在这里下载：https://play.google.com/store/apps/details?id=com.newsapp.blyft';
+      '看看这个很棒的新闻应用：BlyFt！在这里下载：https://play.google.com/store/apps/details?id=com.newsapp.blyft';
 
   @override
   String dailyRemindersEnabled(String time) {
@@ -652,7 +652,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get checkYourEmailToContinue => '查看您的邮箱以继续';
 
   @override
-  String get activateYourBrevityAccount => '激活您的Brevity账户';
+  String get activateYourBrevityAccount => '激活您的BlyFt账户';
 
   @override
   String get verificationPending => '验证待处理';
