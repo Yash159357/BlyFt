@@ -225,6 +225,9 @@ class _HomeScreenContentState extends State<_HomeScreenContent> {
       );
     }
 
+    final visibleIndex = state.currentIndex.clamp(0, articles.length - 1);
+    final reason = articles[visibleIndex].reason;
+
     return Stack(
       children: [
         GestureDetector(
@@ -275,38 +278,50 @@ class _HomeScreenContentState extends State<_HomeScreenContent> {
               SafeArea(
                 child: Padding(
                   padding: const EdgeInsets.all(20.0),
-                  child: Row(
-                    children: [
-                      Text(
-                        _getCategoryName(widget.category),
-                        style: const TextStyle(
-                          fontSize: 23,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                          fontFamily: 'Poppins',
-                          shadows: [
-                            Shadow(
-                              blurRadius: 15.0,
-                              color: Color.fromRGBO(0, 0, 0, 0.5),
-                              offset: Offset(2.0, 2.0),
+                  child: SizedBox(
+                    height: 48,
+                    child: Row(
+                      children: [
+                        Text(
+                          _getCategoryName(widget.category),
+                          style: const TextStyle(
+                            fontSize: 23,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
+                            fontFamily: 'Poppins',
+                            shadows: [
+                              Shadow(
+                                blurRadius: 15.0,
+                                color: Color.fromRGBO(0, 0, 0, 0.5),
+                                offset: Offset(2.0, 2.0),
+                              ),
+                            ],
+                          ),
+                        ),
+                        // Why-am-I-seeing-this label for the card on screen.
+                        Expanded(
+                          child: Align(
+                            alignment: Alignment.centerRight,
+                            child: Padding(
+                              padding: const EdgeInsets.only(
+                                left: 12,
+                                right: 4,
+                              ),
+                              child: AnimatedSwitcher(
+                                duration: const Duration(milliseconds: 200),
+                                child:
+                                    reason == null
+                                        ? const SizedBox.shrink()
+                                        : _ReasonChip(
+                                          key: ValueKey(reason.text),
+                                          reason: reason,
+                                        ),
+                              ),
                             ),
-                          ],
+                          ),
                         ),
-                      ),
-                      const Spacer(),
-                      // Contact Issue
-                      IconButton(
-                        icon: const Icon(
-                          Icons.info_outline,
-                          color: Colors.white,
-                          size: 22,
-                        ),
-                        onPressed: () {
-                          Log.i('HOME.DART: Navigating to Contact Us page');
-                          context.pushNamed("contactUs");
-                        },
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -343,7 +358,7 @@ class _HomeScreenContentState extends State<_HomeScreenContent> {
 
 /// "Why am I seeing this?" label from the For You / Trending feeds.
 class _ReasonChip extends StatelessWidget {
-  const _ReasonChip({required this.reason});
+  const _ReasonChip({super.key, required this.reason});
 
   final ArticleReason reason;
 
@@ -718,10 +733,6 @@ class _NewsCardState extends State<_NewsCard> {
                     ),
                   ],
                 ),
-                if (widget.article.reason != null) ...[
-                  const Gap(10),
-                  _ReasonChip(reason: widget.article.reason!),
-                ],
                 const Gap(20),
                 // Bookmark Issue
                 _TappableHeadline(
@@ -901,106 +912,175 @@ class _NewsCardState extends State<_NewsCard> {
                 const Gap(24),
                 Row(
                   children: [
-                    // Like/Dislike Buttons
-                    Row(
-                      children: [
-                        GestureDetector(
-                          key: widget.likeKey,
-                          onTap: _handleLike,
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 200),
-                            padding: const EdgeInsets.all(8),
-                            decoration: BoxDecoration(
-                              color:
-                                  isLiked
-                                      ? currentTheme.primaryColor.withAlpha(51)
-                                      : Colors.transparent,
-                              borderRadius: BorderRadius.circular(20),
-                              border: Border.all(
-                                color:
-                                    isLiked
-                                        ? currentTheme.primaryColor
-                                        : Colors.white.withAlpha(51),
-                                width: 1,
+                    Expanded(
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              // Like/Dislike Buttons
+                              Row(
+                                children: [
+                                  GestureDetector(
+                                    key: widget.likeKey,
+                                    onTap: _handleLike,
+                                    child: AnimatedContainer(
+                                      duration: const Duration(
+                                        milliseconds: 200,
+                                      ),
+                                      padding: const EdgeInsets.all(8),
+                                      decoration: BoxDecoration(
+                                        color:
+                                            isLiked
+                                                ? currentTheme.primaryColor
+                                                    .withAlpha(51)
+                                                : Colors.transparent,
+                                        borderRadius: BorderRadius.circular(20),
+                                        border: Border.all(
+                                          color:
+                                              isLiked
+                                                  ? currentTheme.primaryColor
+                                                  : Colors.white.withAlpha(51),
+                                          width: 1,
+                                        ),
+                                      ),
+                                      child: Icon(
+                                        Icons.thumb_up_outlined,
+                                        color:
+                                            isLiked
+                                                ? currentTheme.primaryColor
+                                                : Colors.white.withAlpha(204),
+                                        size: 18,
+                                      ),
+                                    ),
+                                  ),
+                                  const Gap(12),
+                                  GestureDetector(
+                                    key: widget.dislikeKey,
+                                    onTap: _handleDislike,
+                                    child: AnimatedContainer(
+                                      duration: const Duration(
+                                        milliseconds: 200,
+                                      ),
+                                      padding: const EdgeInsets.all(8),
+                                      decoration: BoxDecoration(
+                                        color:
+                                            isDisliked
+                                                ? currentTheme.primaryColor
+                                                    .withAlpha(51)
+                                                : Colors.transparent,
+                                        borderRadius: BorderRadius.circular(20),
+                                        border: Border.all(
+                                          color:
+                                              isDisliked
+                                                  ? currentTheme.primaryColor
+                                                  : Colors.white.withAlpha(51),
+                                          width: 1,
+                                        ),
+                                      ),
+                                      child: Icon(
+                                        Icons.thumb_down_outlined,
+                                        color:
+                                            isDisliked
+                                                ? currentTheme.primaryColor
+                                                : Colors.white.withAlpha(204),
+                                        size: 18,
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
-                            ),
-                            child: Icon(
-                              Icons.thumb_up_outlined,
-                              color:
-                                  isLiked
-                                      ? currentTheme.primaryColor
-                                      : Colors.white.withAlpha(204),
-                              size: 18,
-                            ),
+                              const Gap(10),
+                              IconButton(
+                                icon: const Icon(
+                                  Icons.open_in_new_rounded,
+                                  color: Colors.white,
+                                  size: 23,
+                                ),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 7,
+                                  vertical: 8,
+                                ),
+                                constraints: const BoxConstraints(),
+                                style: const ButtonStyle(
+                                  tapTargetSize:
+                                      MaterialTapTargetSize.shrinkWrap,
+                                ),
+                                onPressed: () {
+                                  Log.i(
+                                    'HOME.DART: Opening article URL: ${widget.article.url}',
+                                  );
+                                  EventTracker.instance.trackReadFull(
+                                    widget.article,
+                                  );
+                                  _launchUrl(widget.article.url);
+                                },
+                              ),
+                              IconButton(
+                                icon: const Icon(
+                                  Icons.share_rounded,
+                                  color: Colors.white,
+                                  size: 23,
+                                ),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 7,
+                                  vertical: 8,
+                                ),
+                                constraints: const BoxConstraints(),
+                                style: const ButtonStyle(
+                                  tapTargetSize:
+                                      MaterialTapTargetSize.shrinkWrap,
+                                ),
+                                onPressed: _handleShare,
+                              ),
+                              IconButton(
+                                icon: const Icon(
+                                  Icons.info_outline,
+                                  color: Colors.white,
+                                  size: 23,
+                                ),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 7,
+                                  vertical: 8,
+                                ),
+                                constraints: const BoxConstraints(),
+                                style: const ButtonStyle(
+                                  tapTargetSize:
+                                      MaterialTapTargetSize.shrinkWrap,
+                                ),
+                                onPressed: () {
+                                  Log.i(
+                                    'HOME.DART: Navigating to Contact Us page',
+                                  );
+                                  context.pushNamed("contactUs");
+                                },
+                              ),
+                              IconButton(
+                                tooltip:
+                                    AppLocalizations.of(context)!.lessLikeThis,
+                                icon: const Icon(
+                                  Icons.more_horiz_rounded,
+                                  color: Colors.white,
+                                  size: 23,
+                                ),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 7,
+                                  vertical: 8,
+                                ),
+                                constraints: const BoxConstraints(),
+                                style: const ButtonStyle(
+                                  tapTargetSize:
+                                      MaterialTapTargetSize.shrinkWrap,
+                                ),
+                                onPressed: _showLessLikeThis,
+                              ),
+                            ],
                           ),
                         ),
-                        const Gap(12),
-                        GestureDetector(
-                          key: widget.dislikeKey,
-                          onTap: _handleDislike,
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 200),
-                            padding: const EdgeInsets.all(8),
-                            decoration: BoxDecoration(
-                              color:
-                                  isDisliked
-                                      ? currentTheme.primaryColor.withAlpha(51)
-                                      : Colors.transparent,
-                              borderRadius: BorderRadius.circular(20),
-                              border: Border.all(
-                                color:
-                                    isDisliked
-                                        ? currentTheme.primaryColor
-                                        : Colors.white.withAlpha(51),
-                                width: 1,
-                              ),
-                            ),
-                            child: Icon(
-                              Icons.thumb_down_outlined,
-                              color:
-                                  isDisliked
-                                      ? currentTheme.primaryColor
-                                      : Colors.white.withAlpha(204),
-                              size: 18,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const Gap(10),
-                    IconButton(
-                      icon: const Icon(
-                        Icons.open_in_new_rounded,
-                        color: Colors.white,
-                        size: 28,
                       ),
-                      onPressed: () {
-                        Log.i(
-                          'HOME.DART: Opening article URL: ${widget.article.url}',
-                        );
-                        EventTracker.instance.trackReadFull(widget.article);
-                        _launchUrl(widget.article.url);
-                      },
                     ),
-                    IconButton(
-                      icon: const Icon(
-                        Icons.share_rounded,
-                        color: Colors.white,
-                        size: 28,
-                      ),
-                      onPressed: _handleShare,
-                    ),
-                    IconButton(
-                      tooltip: AppLocalizations.of(context)!.lessLikeThis,
-                      icon: const Icon(
-                        Icons.more_horiz_rounded,
-                        color: Colors.white,
-                        size: 28,
-                      ),
-                      onPressed: _showLessLikeThis,
-                    ),
-
-                    Spacer(),
 
                     IconButton(
                       key: widget.chatbotKey,
