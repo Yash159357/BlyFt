@@ -1,3 +1,4 @@
+import 'package:blyft/controller/network/token_store.dart';
 import 'package:blyft/views/auth/signup.dart';
 import 'package:flutter/material.dart';
 
@@ -27,7 +28,12 @@ class AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
-    _pageController = PageController(initialPage: _loginIndex);
+    // New to this device → Create account; been here before (e.g. after a
+    // logout or an expired session) → Login.
+    _pageController = PageController(
+      initialPage:
+          TokenStore.instance.hasSignedInBefore ? _loginIndex : _signupIndex,
+    );
 
     // Background animation controller
     _backgroundController = AnimationController(

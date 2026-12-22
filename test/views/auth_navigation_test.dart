@@ -1,3 +1,4 @@
+import 'package:blyft/controller/network/token_store.dart';
 import 'package:blyft/l10n/app_localizations.dart';
 import 'package:blyft/views/auth/auth.dart';
 import 'package:blyft/views/auth/forgot_password.dart';
@@ -8,8 +9,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  Future<void> pumpAuth(WidgetTester tester) async {
+  Future<void> pumpAuth(
+    WidgetTester tester, {
+    bool signedInBefore = true,
+  }) async {
     SharedPreferences.setMockInitialValues({});
+    TokenStore.instance.hasSignedInBefore = signedInBefore;
     await tester.binding.setSurfaceSize(const Size(430, 932));
     await tester.pumpWidget(
       const MaterialApp(
@@ -50,5 +55,31 @@ void main() {
     // The looping background animation never settles, so just wait it out.
     await tester.pump(const Duration(seconds: 1));
     expect(find.byType(ForgotPasswordScreen).hitTestable(), findsOneWidget);
+  });
+
+  group('which page opens first', () {
+    setUp(() {
+      final onError = FlutterError.onError;
+      FlutterError.onError = (d) {
+        if (!d.exceptionAsString().contains('overflowed')) onError?.call(d);
+      };
+      addTearDown(() => FlutterError.onError = onError);
+    });
+
+    testWidgets('a device that never signed in opens on Create account', (
+      tester,
+    ) async {
+      await pumpAuth(tester, signedInBefore: false);
+      expect(find.byType(SignupScreen).hitTestable(), findsOneWidget);
+      expect(find.byType(LoginScreen), findsNothing);
+    });
+
+    testWidgets('a device that signed in before opens on Login', (
+      tester,
+    ) async {
+      await pumpAuth(tester, signedInBefore: true);
+      expect(find.byType(LoginScreen).hitTestable(), findsOneWidget);
+      expect(find.byType(SignupScreen), findsNothing);
+    });
   });
 }

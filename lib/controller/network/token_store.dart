@@ -17,10 +17,21 @@ class TokenStore {
   static const refreshKey = 'refreshToken';
   // Older builds stored the refresh token under this key (backend_service).
   static const _legacyRefreshKey = 'refresh_token';
+  // Set once anyone signs up or logs in on this device; never cleared (not on
+  // logout either), so the sign-in screen knows whether to open on Login.
+  static const signedInBeforeKey = 'has_signed_in_before';
 
   String? _accessToken;
   String? _refreshToken;
   bool _loaded = false;
+  bool _signedInBefore = false;
+
+  /// True if this device has signed up or logged in before. Read after
+  /// [load] (the app calls it at start-up), so it can be used synchronously.
+  bool get hasSignedInBefore => _signedInBefore;
+
+  @visibleForTesting
+  set hasSignedInBefore(bool value) => _signedInBefore = value;
 
   String? get accessToken => _accessToken;
   String? get refreshToken => _refreshToken;
@@ -37,6 +48,11 @@ class TokenStore {
       await prefs.setString(refreshKey, _refreshToken!);
       await prefs.remove(_legacyRefreshKey);
     }
+    // Someone who is already signed in (from before this flag existed) counts.
+    _signedInBefore = prefs.getBool(signedInBeforeKey) ?? hasSession;
+    if (_signedInBefore && !prefs.containsKey(signedInBeforeKey)) {
+      await prefs.setBool(signedInBeforeKey, true);
+    }
     _loaded = true;
   }
 
@@ -45,7 +61,9 @@ class TokenStore {
     _accessToken = accessToken;
     if (refreshToken != null) _refreshToken = refreshToken;
     _loaded = true;
+    _signedInBefore = true;
     final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(signedInBeforeKey, true);
     await prefs.setString(accessKey, accessToken);
     if (refreshToken != null) await prefs.setString(refreshKey, refreshToken);
   }
