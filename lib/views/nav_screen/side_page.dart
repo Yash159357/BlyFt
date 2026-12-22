@@ -13,6 +13,7 @@ import 'package:blyft/l10n/app_localizations.dart';
 
 import '../../controller/cubit/user_profile/user_profile_cubit.dart';
 import '../../controller/cubit/user_profile/user_profile_state.dart';
+import 'package:blyft/views/common_widgets/user_initials.dart';
 
 class SidePage extends StatefulWidget {
   const SidePage({super.key});
@@ -160,13 +161,21 @@ class _SidePageState extends State<SidePage> with TickerProviderStateMixin {
                                         },
                                         child:
                                             !_hasProfileImage(state, state.user)
-                                                ? Icon(
-                                                  Icons.person,
-                                                  size: 28,
-                                                  color:
-                                                      theme
-                                                          .colorScheme
-                                                          .onSecondaryContainer,
+                                                ? Center(
+                                                  child: Text(
+                                                    userInitials(
+                                                      state.user?.displayName,
+                                                    ),
+                                                    style: TextStyle(
+                                                      fontSize: 18,
+                                                      fontWeight:
+                                                          FontWeight.bold,
+                                                      color:
+                                                          theme
+                                                              .colorScheme
+                                                              .onPrimary,
+                                                    ),
+                                                  ),
                                                 )
                                                 : null,
                                       ),

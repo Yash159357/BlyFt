@@ -19,6 +19,7 @@ import '../../controller/cubit/locale/locale_cubit.dart';
 import '../../controller/cubit/locale/locale_state.dart';
 import '../../controller/services/notification_service.dart';
 import '../../models/theme_model.dart';
+import 'package:blyft/views/common_widgets/user_initials.dart';
 
 class CircularTimePicker extends StatefulWidget {
   final String initialTime;
@@ -1007,10 +1008,18 @@ class _SettingsScreenState extends State<SettingsScreen>
                                         ),
                                         child:
                                             !_hasProfileImage(state, state.user)
-                                                ? Icon(
-                                                  Icons.person,
-                                                  size: 48,
-                                                  color: Colors.white,
+                                                ? Text(
+                                                  userInitials(
+                                                    state.user?.displayName,
+                                                  ),
+                                                  style: TextStyle(
+                                                    fontSize: 32,
+                                                    fontWeight: FontWeight.bold,
+                                                    color:
+                                                        themeState
+                                                            .currentTheme
+                                                            .primaryColor,
+                                                  ),
                                                 )
                                                 : null,
                                       ),

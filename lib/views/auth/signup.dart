@@ -1,11 +1,8 @@
-import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:blyft/controller/services/auth_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:image_cropper/image_cropper.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:blyft/l10n/app_localizations.dart';
 
 import '../common_widgets/auth_header.dart';
@@ -31,8 +28,6 @@ class _SignupScreenState extends State<SignupScreen>
   final _passwordController = TextEditingController();
   bool _obscurePassword = true;
   bool _isLoading = false;
-  File? _selectedImage;
-  final ImagePicker _imagePicker = ImagePicker();
 
   // Validation states
   bool _nameValid = false;
@@ -168,193 +163,6 @@ class _SignupScreenState extends State<SignupScreen>
     }
   }
 
-  // --- IMAGE HANDLING METHODS (UPDATED) ---
-
-  // NEW HELPER METHOD FOR CROPPING
-  Future<File?> _cropImage(File imageFile) async {
-    final originalSystemUiOverlayStyle = SystemChrome.latestStyle;
-    try {
-      SystemChrome.setSystemUIOverlayStyle(
-        const SystemUiOverlayStyle(
-          statusBarColor: AuthPalette.primaryA,
-          statusBarIconBrightness: Brightness.light,
-          statusBarBrightness: Brightness.dark,
-        ),
-      );
-      CroppedFile? croppedFile = await ImageCropper().cropImage(
-        sourcePath: imageFile.path,
-        compressQuality: 85,
-        uiSettings: [
-          AndroidUiSettings(
-            toolbarTitle: AppLocalizations.of(context)!.cropProfilePicture,
-            toolbarColor: AuthPalette.primaryA,
-            toolbarWidgetColor: Colors.white,
-            initAspectRatio: CropAspectRatioPreset.square,
-            lockAspectRatio: true,
-            hideBottomControls: false,
-            cropStyle: CropStyle.circle,
-          ),
-          IOSUiSettings(
-            title: AppLocalizations.of(context)!.cropProfilePicture,
-            aspectRatioLockEnabled: true,
-            aspectRatioPickerButtonHidden: true,
-            resetAspectRatioEnabled: false,
-            cropStyle: CropStyle.circle,
-          ),
-        ],
-      );
-      if (originalSystemUiOverlayStyle != null) {
-        SystemChrome.setSystemUIOverlayStyle(originalSystemUiOverlayStyle);
-      }
-      if (croppedFile != null) {
-        return File(croppedFile.path);
-      }
-      return null;
-    } on PlatformException catch (e) {
-      debugPrint('Failed to crop image: $e');
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(AppLocalizations.of(context)!.failedToOpenImageCropper),
-            backgroundColor: AuthPalette.error,
-          ),
-        );
-      }
-      return null;
-    } finally {
-      if (originalSystemUiOverlayStyle != null) {
-        SystemChrome.setSystemUIOverlayStyle(originalSystemUiOverlayStyle);
-      }
-    }
-  }
-
-  // UPDATED METHOD
-  Future<void> _pickImageFromGallery() async {
-    try {
-      final XFile? image = await _imagePicker.pickImage(
-        source: ImageSource.gallery,
-        maxWidth: 1024,
-        maxHeight: 1024,
-        imageQuality: 85,
-      );
-      if (image != null) {
-        final croppedImage = await _cropImage(File(image.path));
-        if (!mounted) return;
-        if (croppedImage != null) {
-          setState(() {
-            _selectedImage = croppedImage;
-          });
-          HapticFeedback.lightImpact();
-        }
-      }
-    } catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('${AppLocalizations.of(context)!.failedToPickImage}: $e'),
-          backgroundColor: AuthPalette.error,
-        ),
-      );
-    }
-  }
-
-  // UPDATED METHOD
-  Future<void> _pickImageFromCamera() async {
-    try {
-      final XFile? image = await _imagePicker.pickImage(
-        source: ImageSource.camera,
-        maxWidth: 1024,
-        maxHeight: 1024,
-        imageQuality: 85,
-      );
-      if (image != null) {
-        final croppedImage = await _cropImage(File(image.path));
-        if (!mounted) return;
-        if (croppedImage != null) {
-          setState(() {
-            _selectedImage = croppedImage;
-          });
-          HapticFeedback.lightImpact();
-        }
-      }
-    } catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-                    content: Text('${AppLocalizations.of(context)!.failedToTakePhoto}: $e'),
-          backgroundColor: AuthPalette.error,
-        ),
-      );
-    }
-  }
-
-  // UNCHANGED METHODS
-  void _showImageOptions() {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: _p.panelBottom,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (BuildContext context) {
-        return SafeArea(
-          child: Wrap(
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(vertical: 20),
-                child: Column(
-                  children: [
-                    ListTile(
-                      leading: Icon(Icons.camera_alt, color: AuthPalette.primaryB),
-                      title: Text(
-                        AppLocalizations.of(context)!.takePhoto,
-                        style: const TextStyle(color: Colors.white),
-                      ),
-                      onTap: () {
-                        Navigator.pop(context);
-                        _pickImageFromCamera();
-                      },
-                    ),
-                    ListTile(
-                      leading: Icon(Icons.photo_library, color: AuthPalette.primaryB),
-                      title: Text(
-                        AppLocalizations.of(context)!.chooseFromGallery,
-                        style: const TextStyle(color: Colors.white),
-                      ),
-                      onTap: () {
-                        Navigator.pop(context);
-                        _pickImageFromGallery();
-                      },
-                    ),
-                    if (_selectedImage != null)
-                      ListTile(
-                        leading: Icon(Icons.delete, color: AuthPalette.error),
-                        title: Text(
-                          AppLocalizations.of(context)!.removePhoto,
-                          style: const TextStyle(color: Colors.white),
-                        ),
-                        onTap: () {
-                          Navigator.pop(context);
-                          _removeImage();
-                        },
-                      ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  void _removeImage() {
-    setState(() {
-      _selectedImage = null;
-    });
-    HapticFeedback.lightImpact();
-  }
-
   bool get _canSignup =>
       _nameValid && _emailValid && _passwordValid && !_isLoading;
 
@@ -376,7 +184,6 @@ class _SignupScreenState extends State<SignupScreen>
         password: _passwordController.text,
         userName: _nameController.text,
         context: context,
-        profileImage: _selectedImage, // Pass the selected image
       );
 
       if (!mounted) return;
@@ -623,97 +430,19 @@ class _SignupScreenState extends State<SignupScreen>
                       ),
 
                       const SizedBox(height: 20), // was 24
-                      // Profile Image Picker
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          // Name field - takes remaining space
-                          Expanded(
-                            child: EnhancedTextField(
-                              controller: _nameController,
-                              label: AppLocalizations.of(context)!.fullName,
-                              hintText: AppLocalizations.of(context)!.enterYourFullName,
-                              icon: Icons.person_outline_rounded,
-                              keyboardType: TextInputType.name,
-                              isValid: _nameValid,
-                              errorText: _nameError,
-                              validator: (v) {
-                                if (v == null || v.isEmpty) return AppLocalizations.of(context)!.nameIsRequired;
-                                if (v.length < 2) return 'Name must be at least 2 characters';
-                                return null;
-                              },
-                            ),
-                          ),
-
-                          const SizedBox(width: 16),
-
-                          // Profile picture
-                          GestureDetector(
-                            onTap: _showImageOptions,
-                            child: Container(
-                              margin: const EdgeInsets.only(top: 20),
-                              height: 60,
-                              width: 60,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: _p.text.withAlpha(
-                                  (0.05 * 255).toInt(),
-                                ),
-                                border: Border.all(
-                                  color:
-                                      _selectedImage != null
-                                          ? AuthPalette.primaryB
-                                          : _p.divider,
-                                  width: 2,
-                                ),
-                              ),
-                              child:
-                                  _selectedImage != null
-                                      ? Stack(
-                                        children: [
-                                          ClipOval(
-                                            child: Image.file(
-                                              _selectedImage!,
-                                              width: 56,
-                                              height: 56,
-                                              fit: BoxFit.cover,
-                                            ),
-                                          ),
-                                          Positioned(
-                                            top: -2,
-                                            right: -2,
-                                            child: GestureDetector(
-                                              onTap: _removeImage,
-                                              child: Container(
-                                                padding: const EdgeInsets.all(
-                                                  2,
-                                                ),
-                                                decoration: BoxDecoration(
-                                                  color: AuthPalette.error,
-                                                  shape: BoxShape.circle,
-                                                  border: Border.all(
-                                                    color: Colors.white,
-                                                    width: 1,
-                                                  ),
-                                                ),
-                                                child: const Icon(
-                                                  Icons.close,
-                                                  color: Colors.white,
-                                                  size: 10,
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                        ],
-                                      )
-                                      : Icon(
-                                        Icons.add_a_photo_rounded,
-                                        color: _p.accent,
-                                        size: 20,
-                                      ),
-                            ),
-                          ),
-                        ],
+                      EnhancedTextField(
+                        controller: _nameController,
+                        label: AppLocalizations.of(context)!.fullName,
+                        hintText: AppLocalizations.of(context)!.enterYourFullName,
+                        icon: Icons.person_outline_rounded,
+                        keyboardType: TextInputType.name,
+                        isValid: _nameValid,
+                        errorText: _nameError,
+                        validator: (v) {
+                          if (v == null || v.isEmpty) return AppLocalizations.of(context)!.nameIsRequired;
+                          if (v.length < 2) return 'Name must be at least 2 characters';
+                          return null;
+                        },
                       ),
 
                       const SizedBox(height: 14), // was 16
