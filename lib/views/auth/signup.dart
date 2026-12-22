@@ -31,6 +31,9 @@ class _SignupScreenState extends State<SignupScreen>
   bool _obscurePassword = true;
   bool _isLoading = false;
 
+  /// 'Google' / 'Apple' while that sign-in runs (so only its button spins).
+  String? _socialInFlight;
+
   // Validation states
   bool _nameValid = false;
   bool _emailValid = false;
@@ -168,7 +171,11 @@ class _SignupScreenState extends State<SignupScreen>
   }
 
   bool get _canSignup =>
-      _nameValid && _emailValid && _passwordValid && !_isLoading;
+      _nameValid &&
+      _emailValid &&
+      _passwordValid &&
+      !_isLoading &&
+      _socialInFlight == null;
 
 
   /// Google / Apple on the sign-up screen. The backend creates the account
@@ -179,7 +186,7 @@ class _SignupScreenState extends State<SignupScreen>
     Future<bool> Function(BuildContext) signIn,
   ) async {
     HapticFeedback.lightImpact();
-    setState(() => _isLoading = true);
+    setState(() => _socialInFlight = provider);
     try {
       final done = await signIn(context);
       if (!done) Log.w('<SIGNUP_SCREEN> $provider sign up was not completed');
@@ -187,7 +194,7 @@ class _SignupScreenState extends State<SignupScreen>
       // OAuthService already shows the error.
       Log.e('<SIGNUP_SCREEN> $provider sign up error: $e');
     } finally {
-      if (mounted) setState(() => _isLoading = false);
+      if (mounted) setState(() => _socialInFlight = null);
     }
   }
 
@@ -614,7 +621,8 @@ class _SignupScreenState extends State<SignupScreen>
                               text: AppLocalizations.of(context)!.google,
                               iconColor: const Color(0xFFDB4437),
                               imagePath: 'assets/logos/google.png',
-                              isLoading: _isLoading,
+                              isLoading: _socialInFlight == 'Google',
+                              enabled: !_isLoading && _socialInFlight == null,
                             ),
                           ),
                           SizedBox(width: 10), // was 12
@@ -627,7 +635,8 @@ class _SignupScreenState extends State<SignupScreen>
                               icon: Icons.apple_rounded,
                               text: AppLocalizations.of(context)!.apple,
                               iconColor: _p.text,
-                              isLoading: _isLoading,
+                              isLoading: _socialInFlight == 'Apple',
+                              enabled: !_isLoading && _socialInFlight == null,
                             ),
                           ),
                         ],
@@ -1118,6 +1127,10 @@ class EnhancedSocialButton extends StatefulWidget {
   final String? imagePath;
   final bool isLoading;
 
+  /// False while another sign-in is running: dimmed and not pressable,
+  /// but without a spinner (only the pressed button spins).
+  final bool enabled;
+
   const EnhancedSocialButton({
     super.key,
     required this.onPressed,
@@ -1126,6 +1139,7 @@ class EnhancedSocialButton extends StatefulWidget {
     required this.iconColor,
     this.imagePath,
     this.isLoading = false,
+    this.enabled = true,
   });
 
   @override
@@ -1177,7 +1191,9 @@ class _EnhancedSocialButtonState extends State<EnhancedSocialButton>
       child: AnimatedBuilder(
         animation: _hoverAnim,
         builder: (context, child) {
-          return Transform.scale(
+          return Opacity(
+            opacity: widget.enabled || widget.isLoading ? 1 : 0.5,
+            child: Transform.scale(
             scale: 1.0 - (_hoverAnim.value * 0.02),
             child: Container(
               height: 48,
@@ -1211,7 +1227,9 @@ class _EnhancedSocialButtonState extends State<EnhancedSocialButton>
                         : null,
               ),
               child: ElevatedButton(
-                onPressed: widget.isLoading ? null : widget.onPressed,
+                onPressed: (widget.isLoading || !widget.enabled)
+                    ? null
+                    : widget.onPressed,
                 style: ElevatedButton.styleFrom(
                   enableFeedback: false,
                   backgroundColor: Colors.transparent,
@@ -1261,6 +1279,7 @@ class _EnhancedSocialButtonState extends State<EnhancedSocialButton>
                   ],
                 ),
               ),
+            ),
             ),
           );
         },

@@ -36,6 +36,9 @@ class _LoginScreenState extends State<LoginScreen>
   bool _obscurePassword = true;
   bool _isLoading = false;
 
+  /// 'google' / 'apple' while that sign-in runs (so only its button spins).
+  String? _socialInFlight;
+
   // Validation states
   bool _emailValid = false;
   bool _passwordValid = false;
@@ -145,7 +148,8 @@ class _LoginScreenState extends State<LoginScreen>
     }
   }
 
-  bool get _canLogin => _emailValid && _passwordValid && !_isLoading;
+  bool get _canLogin =>
+      _emailValid && _passwordValid && !_isLoading && _socialInFlight == null;
 
   // Updated login handler with old functionality
   Future<void> _handleLogin() async {
@@ -588,7 +592,7 @@ class _LoginScreenState extends State<LoginScreen>
                             child: EnhancedSocialButton(
                               onPressed: () async {
                                 HapticFeedback.lightImpact();
-                                setState(() => _isLoading = true);
+                                setState(() => _socialInFlight = 'google');
 
                                 try {
                                   final success =
@@ -608,7 +612,7 @@ class _LoginScreenState extends State<LoginScreen>
                                   // Error handling is done in OAuthService
                                 } finally {
                                   if (mounted) {
-                                    setState(() => _isLoading = false);
+                                    setState(() => _socialInFlight = null);
                                   }
                                 }
                               },
@@ -616,7 +620,8 @@ class _LoginScreenState extends State<LoginScreen>
                               text: AppLocalizations.of(context)!.google,
                               iconColor: const Color(0xFFDB4437),
                               imagePath: 'assets/logos/google.png',
-                              isLoading: _isLoading,
+                              isLoading: _socialInFlight == 'google',
+                              enabled: !_isLoading && _socialInFlight == null,
                             ),
                           ),
                           const SizedBox(width: 12),
@@ -624,7 +629,7 @@ class _LoginScreenState extends State<LoginScreen>
                             child: EnhancedSocialButton(
                               onPressed: () async {
                                 HapticFeedback.lightImpact();
-                                setState(() => _isLoading = true);
+                                setState(() => _socialInFlight = 'apple');
 
                                 try {
                                   final success =
@@ -644,14 +649,15 @@ class _LoginScreenState extends State<LoginScreen>
                                   // Error handling is done in OAuthService
                                 } finally {
                                   if (mounted) {
-                                    setState(() => _isLoading = false);
+                                    setState(() => _socialInFlight = null);
                                   }
                                 }
                               },
                               icon: Icons.apple_rounded,
                               text: AppLocalizations.of(context)!.apple,
                               iconColor: _p.text,
-                              isLoading: _isLoading,
+                              isLoading: _socialInFlight == 'apple',
+                              enabled: !_isLoading && _socialInFlight == null,
                             ),
                           ),
                         ],
@@ -883,7 +889,11 @@ class EnhancedSocialButton extends StatefulWidget {
   final String text;
   final Color iconColor;
   final String? imagePath;
-  final bool isLoading; // Add loading parameter
+  final bool isLoading;
+
+  /// False while another sign-in is running: dimmed and not pressable,
+  /// but without a spinner (only the pressed button spins).
+  final bool enabled;
 
   const EnhancedSocialButton({
     super.key,
@@ -892,7 +902,8 @@ class EnhancedSocialButton extends StatefulWidget {
     required this.text,
     required this.iconColor,
     this.imagePath,
-    this.isLoading = false, // Default to false
+    this.isLoading = false,
+    this.enabled = true,
   });
 
   @override
@@ -950,7 +961,9 @@ class _EnhancedSocialButtonState extends State<EnhancedSocialButton>
       child: AnimatedBuilder(
         animation: _hoverAnim,
         builder: (context, child) {
-          return Transform.scale(
+          return Opacity(
+            opacity: widget.enabled || widget.isLoading ? 1 : 0.5,
+            child: Transform.scale(
             scale: 1.0 - (_hoverAnim.value * 0.02),
             child: Container(
               height: 48,
@@ -984,7 +997,9 @@ class _EnhancedSocialButtonState extends State<EnhancedSocialButton>
                         : null,
               ),
               child: ElevatedButton(
-                onPressed: widget.isLoading ? null : widget.onPressed,
+                onPressed: (widget.isLoading || !widget.enabled)
+                    ? null
+                    : widget.onPressed,
                 style: ElevatedButton.styleFrom(
                   enableFeedback: false,
                   backgroundColor: Colors.transparent,
@@ -1042,6 +1057,7 @@ class _EnhancedSocialButtonState extends State<EnhancedSocialButton>
                           ],
                         ),
               ),
+            ),
             ),
           );
         },
