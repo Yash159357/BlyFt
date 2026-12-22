@@ -43,6 +43,16 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="blyft" />
             </intent-filter>
+            <!-- Web share links (https://<backend>/n/<articleId>) open the app once
+                 the backend serves /.well-known/assetlinks.json with this app's SHA-256. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="brevity-backend-khaki.vercel.app" />
+                <data android:pathPrefix="/n/" />
+            </intent-filter>
         </activity>
 
         <!-- Pushes without an explicit channel land in the news channel. -->

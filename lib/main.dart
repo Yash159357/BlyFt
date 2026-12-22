@@ -39,6 +39,7 @@ import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:blyft/controller/services/notification_service.dart';
 import 'package:app_links/app_links.dart';
 // LOGGER IMPORT
+import 'package:blyft/utils/deep_links.dart';
 import 'package:blyft/utils/logger.dart';
 // LOCALIZATION IMPORTS
 import 'package:blyft/l10n/app_localizations.dart';
@@ -353,6 +354,14 @@ final _routes = GoRouter(
         );
       },
     ),
+    // https://<backend>/n/<id> share links: Flutter's own deep-link handling
+    // hands the path to the router, so map it onto the shared-article screen.
+    GoRoute(
+      path: '/n/:id',
+      redirect:
+          (context, state) =>
+              '/share?id=${Uri.encodeQueryComponent(state.pathParameters['id']!)}',
+    ),
     GoRoute(
       path: '/share',
       name: 'share',
@@ -504,7 +513,7 @@ void main() async {
           RepositoryProvider.value(value: newsService),
           RepositoryProvider.value(value: bookmarkRepository),
         ],
-          child: MultiBlocProvider(
+        child: MultiBlocProvider(
           providers: [
             BlocProvider(
               create: (context) {
@@ -571,7 +580,9 @@ class MyApp extends StatelessWidget {
     // UPDATED: Wrap with BlocBuilder to react to theme changes and listen to LocaleCubit
     return BlocBuilder<ThemeCubit, ThemeState>(
       builder: (context, themeState) {
-        Log.d("[Main][MyApp]: Building MaterialApp with theme: ${themeState.currentTheme.name}");
+        Log.d(
+          "[Main][MyApp]: Building MaterialApp with theme: ${themeState.currentTheme.name}",
+        );
         return BlocBuilder<LocaleCubit, LocaleState>(
           builder: (context, localeState) {
             Locale? appLocale;
@@ -641,26 +652,22 @@ class _DeepLinkHandlerState extends State<DeepLinkHandler> {
       final uri = Uri.parse(link);
       Log.d("[DeepLink]: Parsed URI: $uri");
 
-      if (uri.scheme == 'blyft' && uri.host == 'share') {
-        final id = uri.queryParameters['id'];
-        if (id != null && id.isNotEmpty) {
-          Log.d("[DeepLink]: Navigating to shared news with id: $id");
-          // Use a post-frame callback to ensure the widget tree is built
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (mounted) {
-              try {
-                _routes.go('/share?id=$id');
-              } catch (e, st) {
-                Log.e('[DeepLink]: Failed to navigate via _routes.go', e, st);
-              }
-            }
-          });
-        } else {
-          Log.w("[DeepLink]: No id parameter found in share link");
-        }
-      } else {
+      final id = sharedArticleId(uri);
+      if (id == null) {
         Log.d("[DeepLink]: Ignoring non-share link: $link");
+        return;
       }
+      Log.d("[DeepLink]: Navigating to shared news with id: $id");
+      // Use a post-frame callback to ensure the widget tree is built
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          try {
+            _routes.go('/share?id=$id');
+          } catch (e, st) {
+            Log.e('[DeepLink]: Failed to navigate via _routes.go', e, st);
+          }
+        }
+      });
     } catch (e) {
       Log.e("[DeepLink]: Error handling deep link: $link", e);
     }
@@ -671,4 +678,3 @@ class _DeepLinkHandlerState extends State<DeepLinkHandler> {
     return widget.child;
   }
 }
-
