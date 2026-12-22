@@ -11,6 +11,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:flutter/services.dart';
 import 'package:image_cropper/image_cropper.dart';
 import 'package:blyft/l10n/app_localizations.dart';
+import 'package:blyft/views/common_widgets/user_initials.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -386,13 +387,9 @@ class _ProfileScreenState extends State<ProfileScreen>
                                         child:
                                             !_hasProfileImage(state, user)
                                                 ? Text(
-                                                  user
-                                                              ?.displayName
-                                                              .isNotEmpty ==
-                                                          true
-                                                      ? user!.displayName[0]
-                                                          .toUpperCase()
-                                                      : '?',
+                                                  userInitials(
+                                                    user?.displayName,
+                                                  ),
                                                   style: TextStyle(
                                                     fontSize: 40,
                                                     fontWeight: FontWeight.bold,
