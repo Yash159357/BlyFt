@@ -938,4 +938,68 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chatActionTranslate => 'Translate';
+
+  @override
+  String get notifySettingsSubtitle =>
+      'Breaking news, morning briefing, quiet hours';
+
+  @override
+  String get notifyWhatToSend => 'What to send';
+
+  @override
+  String get notifyBreaking => 'Breaking news';
+
+  @override
+  String get notifyBreakingDesc =>
+      'Big stories many outlets are covering right now';
+
+  @override
+  String get notifyDigest => 'Morning briefing';
+
+  @override
+  String get notifyDigestDesc => 'Your top 5 stories once a day';
+
+  @override
+  String get notifyDigestTime => 'Briefing time';
+
+  @override
+  String get notifyStoryUpdates => 'Story updates';
+
+  @override
+  String get notifyStoryUpdatesDesc =>
+      'New developments in stories you saved, shared or asked about';
+
+  @override
+  String get notifyWhen => 'When';
+
+  @override
+  String get notifyQuietHours => 'Quiet hours';
+
+  @override
+  String get notifyQuietHoursDesc => 'No alerts during these hours';
+
+  @override
+  String get notifyQuietFrom => 'From';
+
+  @override
+  String get notifyQuietTo => 'Until';
+
+  @override
+  String get notifyMaxPerDay => 'Maximum per day';
+
+  @override
+  String get notifyMaxPerDayDesc => 'The briefing and test alerts don\'t count';
+
+  @override
+  String get notifySendTest => 'Send a test notification';
+
+  @override
+  String get notifyTestSent => 'Test sent. It should arrive in a few seconds.';
+
+  @override
+  String get notifySaveFailed => 'Couldn\'t save. Please try again.';
+
+  @override
+  String get notifyFootnote =>
+      'Times are in your phone\'s time zone. Turn off notifications completely in your phone\'s settings.';
 }

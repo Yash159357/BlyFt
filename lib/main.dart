@@ -1,4 +1,5 @@
 import 'package:blyft/views/inner_screens/feed_preferences_screen.dart';
+import 'package:blyft/views/inner_screens/notification_settings_screen.dart';
 import 'package:blyft/controller/services/event_tracker.dart';
 import 'package:blyft/controller/services/push_service.dart';
 import 'package:blyft/views/inner_screens/about_screen.dart';
@@ -83,6 +84,11 @@ final _routes = GoRouter(
         final onboarding = state.uri.queryParameters['onboarding'] == '1';
         return FeedPreferencesScreen(onboarding: onboarding);
       },
+    ),
+    GoRoute(
+      path: '/notification-settings',
+      name: 'notificationSettings',
+      builder: (context, state) => const NotificationSettingsScreen(),
     ),
     GoRoute(
       path: '/contactUs',

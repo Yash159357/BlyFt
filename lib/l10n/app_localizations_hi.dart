@@ -938,4 +938,69 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get chatActionTranslate => 'अनुवाद करें';
+
+  @override
+  String get notifySettingsSubtitle =>
+      'ब्रेकिंग न्यूज़, सुबह की ब्रीफ़िंग, शांत समय';
+
+  @override
+  String get notifyWhatToSend => 'क्या भेजें';
+
+  @override
+  String get notifyBreaking => 'ब्रेकिंग न्यूज़';
+
+  @override
+  String get notifyBreakingDesc =>
+      'बड़ी ख़बरें जिन्हें अभी कई स्रोत कवर कर रहे हैं';
+
+  @override
+  String get notifyDigest => 'सुबह की ब्रीफ़िंग';
+
+  @override
+  String get notifyDigestDesc => 'दिन में एक बार आपकी टॉप 5 ख़बरें';
+
+  @override
+  String get notifyDigestTime => 'ब्रीफ़िंग का समय';
+
+  @override
+  String get notifyStoryUpdates => 'ख़बर के अपडेट';
+
+  @override
+  String get notifyStoryUpdatesDesc =>
+      'जिन ख़बरों को आपने सेव, शेयर किया या जिनके बारे में पूछा, उनमें नई जानकारी';
+
+  @override
+  String get notifyWhen => 'कब';
+
+  @override
+  String get notifyQuietHours => 'शांत समय';
+
+  @override
+  String get notifyQuietHoursDesc => 'इन घंटों में कोई अलर्ट नहीं';
+
+  @override
+  String get notifyQuietFrom => 'से';
+
+  @override
+  String get notifyQuietTo => 'तक';
+
+  @override
+  String get notifyMaxPerDay => 'प्रतिदिन अधिकतम';
+
+  @override
+  String get notifyMaxPerDayDesc =>
+      'ब्रीफ़िंग और टेस्ट अलर्ट इसमें नहीं गिने जाते';
+
+  @override
+  String get notifySendTest => 'टेस्ट नोटिफ़िकेशन भेजें';
+
+  @override
+  String get notifyTestSent => 'टेस्ट भेजा गया। कुछ सेकंड में आ जाना चाहिए।';
+
+  @override
+  String get notifySaveFailed => 'सेव नहीं हो सका। फिर से कोशिश करें।';
+
+  @override
+  String get notifyFootnote =>
+      'समय आपके फ़ोन के टाइम ज़ोन में है। नोटिफ़िकेशन पूरी तरह बंद करने के लिए फ़ोन की सेटिंग्स देखें।';
 }
