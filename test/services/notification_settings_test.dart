@@ -136,6 +136,13 @@ void main() {
     );
   });
 
+  // The screen has looping particles, so pumpAndSettle would never return.
+  Future<void> settle(WidgetTester tester) async {
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 300));
+  }
+
   Widget app(NotificationSettingsRepository repo) => MaterialApp(
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
@@ -147,32 +154,32 @@ void main() {
   ) async {
     final repo = make();
     await tester.pumpWidget(app(repo));
-    await tester.pumpAndSettle();
+    await settle(tester);
 
     expect(find.text('Breaking news'), findsOneWidget);
     expect(find.text('From'), findsOneWidget); // quiet hours on
 
     await tester.tap(find.text('Story updates'));
-    await tester.pumpAndSettle();
+    await settle(tester);
     expect(server['storyUpdates'], isTrue);
 
     // Turning quiet hours off sends start == end, and hides the hour rows.
     await tester.tap(find.text('Quiet hours'));
-    await tester.pumpAndSettle();
+    await settle(tester);
     expect(server['quietStart'], server['quietEnd']);
     expect(find.text('From'), findsNothing);
 
     // ...and back on restores the previous window.
     await tester.tap(find.text('Quiet hours'));
-    await tester.pumpAndSettle();
+    await settle(tester);
     expect(server['quietStart'], 22);
     expect(server['quietEnd'], 7);
 
     putStatus = 500;
     await tester.tap(find.text('Breaking news'));
-    await tester.pumpAndSettle();
-    final sw = tester.widget<SwitchListTile>(
-      find.widgetWithText(SwitchListTile, 'Breaking news'),
+    await settle(tester);
+    final sw = tester.widget<Switch>(
+      find.byKey(const ValueKey('switch:Breaking news')),
     );
     expect(sw.value, isTrue);
     expect(find.text("Couldn't save. Please try again."), findsOneWidget);

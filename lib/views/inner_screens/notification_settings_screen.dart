@@ -1,5 +1,9 @@
 import 'package:blyft/controller/services/notification_settings_repository.dart';
 import 'package:blyft/l10n/app_localizations.dart';
+import 'package:blyft/views/auth/auth_palette.dart';
+import 'package:blyft/views/common_widgets/onboarding_kit.dart';
+import 'package:blyft/views/common_widgets/particle_backdrop.dart';
+import 'package:blyft/views/common_widgets/settings_kit.dart';
 import 'package:flutter/material.dart';
 
 /// Settings → Push notifications: what we may send and when.
@@ -106,14 +110,57 @@ class _NotificationSettingsScreenState
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final p = AuthPalette.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.pushNotifications)),
-      body: _body(context, l10n),
+      backgroundColor: p.bgStart,
+      body: OnboardingBackground(
+        child: Stack(
+          children: [
+            const ParticleBackdrop(height: 240),
+            SafeArea(
+              child: Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+                    child: Row(
+                      children: [
+                        ScreenBackButton(onTap: () => Navigator.pop(context)),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Text(
+                            l10n.pushNotifications,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 22,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: -0.3,
+                              color: p.text,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Expanded(child: _body(context, l10n, p)),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
-  Widget _body(BuildContext context, AppLocalizations l10n) {
-    if (_loading) return const Center(child: CircularProgressIndicator());
+  Widget _body(BuildContext context, AppLocalizations l10n, AuthPalette p) {
+    if (_loading) {
+      return Center(
+        child: CircularProgressIndicator(
+          color: brandOf(context),
+          strokeWidth: 3,
+        ),
+      );
+    }
     final s = _settings;
     if (s == null) {
       return Center(
@@ -122,156 +169,171 @@ class _NotificationSettingsScreenState
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(_error ?? '', textAlign: TextAlign.center),
-              const SizedBox(height: 12),
-              FilledButton(onPressed: _load, child: Text(l10n.retry)),
+              Text(
+                _error ?? '',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: p.mutedText),
+              ),
+              const SizedBox(height: 16),
+              CtaButton(label: l10n.retry, onPressed: _load),
             ],
           ),
         ),
       );
     }
-    final theme = Theme.of(context);
-    Widget header(String text) => Padding(
-      padding: const EdgeInsets.fromLTRB(16, 20, 16, 4),
-      child: Text(
-        text,
-        style: theme.textTheme.labelLarge?.copyWith(
-          color: theme.colorScheme.primary,
-        ),
-      ),
-    );
 
     return ListView(
+      physics: const BouncingScrollPhysics(),
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
       children: [
-        header(l10n.notifyWhatToSend),
-        SwitchListTile(
-          secondary: const Icon(Icons.bolt),
-          title: Text(l10n.notifyBreaking),
-          subtitle: Text(l10n.notifyBreakingDesc),
-          value: s.breaking,
-          onChanged: (v) => _update(s.copyWith(breaking: v)),
-        ),
-        SwitchListTile(
-          secondary: const Icon(Icons.wb_sunny_outlined),
-          title: Text(l10n.notifyDigest),
-          subtitle: Text(l10n.notifyDigestDesc),
-          value: s.digest,
-          onChanged: (v) => _update(s.copyWith(digest: v)),
-        ),
-        ListTile(
-          enabled: s.digest,
-          leading: const Icon(Icons.schedule),
-          title: Text(l10n.notifyDigestTime),
-          trailing: Text(_hour(context, s.digestHour)),
-          onTap: () async {
-            final h = await _pickHour(s.digestHour);
-            if (h != null && h != s.digestHour) {
-              _update(_settings!.copyWith(digestHour: h));
-            }
-          },
-        ),
-        SwitchListTile(
-          secondary: const Icon(Icons.update),
-          title: Text(l10n.notifyStoryUpdates),
-          subtitle: Text(l10n.notifyStoryUpdatesDesc),
-          value: s.storyUpdates,
-          onChanged: (v) => _update(s.copyWith(storyUpdates: v)),
-        ),
-        header(l10n.notifyWhen),
-        SwitchListTile(
-          secondary: const Icon(Icons.bedtime_outlined),
-          title: Text(l10n.notifyQuietHours),
-          subtitle: Text(l10n.notifyQuietHoursDesc),
-          value: s.quietEnabled,
-          onChanged: (on) {
-            if (on) {
-              _update(
-                s.copyWith(
-                  quietStart: _lastQuietStart,
-                  quietEnd: _lastQuietEnd,
-                ),
-              );
-            } else {
-              _lastQuietStart = s.quietStart;
-              _lastQuietEnd = s.quietEnd;
-              _update(s.copyWith(quietStart: 0, quietEnd: 0));
-            }
-          },
-        ),
-        if (s.quietEnabled) ...[
-          ListTile(
-            contentPadding: const EdgeInsetsDirectional.only(
-              start: 72,
-              end: 16,
+        SettingsLabel(l10n.notifyWhatToSend),
+        SettingsGroup(
+          rows: [
+            SettingsSwitchRow(
+              icon: Icons.bolt_rounded,
+              title: l10n.notifyBreaking,
+              subtitle: l10n.notifyBreakingDesc,
+              value: s.breaking,
+              onChanged: (v) => _update(s.copyWith(breaking: v)),
             ),
-            title: Text(l10n.notifyQuietFrom),
-            trailing: Text(_hour(context, s.quietStart)),
-            onTap: () async {
-              final h = await _pickHour(s.quietStart);
-              if (h != null && h != s.quietEnd) {
-                _update(_settings!.copyWith(quietStart: h));
-              }
-            },
-          ),
-          ListTile(
-            contentPadding: const EdgeInsetsDirectional.only(
-              start: 72,
-              end: 16,
+            SettingsSwitchRow(
+              icon: Icons.wb_sunny_outlined,
+              title: l10n.notifyDigest,
+              subtitle: l10n.notifyDigestDesc,
+              value: s.digest,
+              onChanged: (v) => _update(s.copyWith(digest: v)),
             ),
-            title: Text(l10n.notifyQuietTo),
-            trailing: Text(_hour(context, s.quietEnd)),
-            onTap: () async {
-              final h = await _pickHour(s.quietEnd);
-              if (h != null && h != s.quietStart) {
-                _update(_settings!.copyWith(quietEnd: h));
-              }
-            },
-          ),
-        ],
-        ListTile(
-          leading: const Icon(Icons.speed),
-          title: Text(l10n.notifyMaxPerDay),
-          subtitle: Text(l10n.notifyMaxPerDayDesc),
-          trailing: DropdownButton<int>(
-            value: s.maxPerDay.clamp(1, 10),
-            underline: const SizedBox.shrink(),
-            items: [
-              for (final n
-                  in {
-                      ...const [1, 2, 3, 4, 6, 8, 10],
-                      s.maxPerDay.clamp(1, 10),
-                    }.toList()
-                    ..sort())
-                DropdownMenuItem(value: n, child: Text('$n')),
+            SettingsRow(
+              icon: Icons.schedule_rounded,
+              title: l10n.notifyDigestTime,
+              enabled: s.digest,
+              trailing: _timeChip(p, _hour(context, s.digestHour), s.digest),
+              onTap: () async {
+                final h = await _pickHour(s.digestHour);
+                if (h != null && h != s.digestHour) {
+                  _update(_settings!.copyWith(digestHour: h));
+                }
+              },
+            ),
+            SettingsSwitchRow(
+              icon: Icons.update_rounded,
+              title: l10n.notifyStoryUpdates,
+              subtitle: l10n.notifyStoryUpdatesDesc,
+              value: s.storyUpdates,
+              onChanged: (v) => _update(s.copyWith(storyUpdates: v)),
+            ),
+          ],
+        ),
+        SettingsLabel(l10n.notifyWhen),
+        SettingsGroup(
+          rows: [
+            SettingsSwitchRow(
+              icon: Icons.bedtime_outlined,
+              title: l10n.notifyQuietHours,
+              subtitle: l10n.notifyQuietHoursDesc,
+              value: s.quietEnabled,
+              onChanged: (on) {
+                if (on) {
+                  _update(
+                    s.copyWith(
+                      quietStart: _lastQuietStart,
+                      quietEnd: _lastQuietEnd,
+                    ),
+                  );
+                } else {
+                  _lastQuietStart = s.quietStart;
+                  _lastQuietEnd = s.quietEnd;
+                  _update(s.copyWith(quietStart: 0, quietEnd: 0));
+                }
+              },
+            ),
+            if (s.quietEnabled) ...[
+              SettingsRow(
+                title: l10n.notifyQuietFrom,
+                trailing: _timeChip(p, _hour(context, s.quietStart), true),
+                onTap: () async {
+                  final h = await _pickHour(s.quietStart);
+                  if (h != null && h != s.quietEnd) {
+                    _update(_settings!.copyWith(quietStart: h));
+                  }
+                },
+              ),
+              SettingsRow(
+                title: l10n.notifyQuietTo,
+                trailing: _timeChip(p, _hour(context, s.quietEnd), true),
+                onTap: () async {
+                  final h = await _pickHour(s.quietEnd);
+                  if (h != null && h != s.quietStart) {
+                    _update(_settings!.copyWith(quietEnd: h));
+                  }
+                },
+              ),
             ],
-            onChanged: (n) {
-              if (n != null && n != s.maxPerDay) {
-                _update(s.copyWith(maxPerDay: n));
-              }
-            },
-          ),
+            SettingsRow(
+              icon: Icons.speed_rounded,
+              title: l10n.notifyMaxPerDay,
+              subtitle: l10n.notifyMaxPerDayDesc,
+              trailing: DropdownButton<int>(
+                value: s.maxPerDay.clamp(1, 10),
+                underline: const SizedBox.shrink(),
+                dropdownColor: p.panelTop,
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                  color: p.text,
+                ),
+                iconEnabledColor: p.iconIdle,
+                items: [
+                  for (final n
+                      in {
+                          ...const [1, 2, 3, 4, 6, 8, 10],
+                          s.maxPerDay.clamp(1, 10),
+                        }.toList()
+                        ..sort())
+                    DropdownMenuItem(value: n, child: Text('$n')),
+                ],
+                onChanged: (n) {
+                  if (n != null && n != s.maxPerDay) {
+                    _update(s.copyWith(maxPerDay: n));
+                  }
+                },
+              ),
+            ),
+          ],
         ),
-        const SizedBox(height: 16),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: OutlinedButton.icon(
-            onPressed: _sendingTest ? null : _sendTest,
-            icon:
-                _sendingTest
-                    ? const SizedBox(
-                      width: 16,
-                      height: 16,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                    : const Icon(Icons.notifications_outlined),
-            label: Text(l10n.notifySendTest),
-          ),
+        const SizedBox(height: 24),
+        CtaButton(
+          label: l10n.notifySendTest,
+          loading: _sendingTest,
+          onPressed: _sendTest,
         ),
         Padding(
-          padding: const EdgeInsets.all(16),
-          child: Text(l10n.notifyFootnote, style: theme.textTheme.bodySmall),
+          padding: const EdgeInsets.fromLTRB(4, 16, 4, 0),
+          child: Text(
+            l10n.notifyFootnote,
+            style: TextStyle(fontSize: 12.5, height: 1.5, color: p.mutedText),
+          ),
         ),
       ],
+    );
+  }
+
+  Widget _timeChip(AuthPalette p, String text, bool enabled) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+      decoration: BoxDecoration(
+        color: p.fieldFill,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: p.fieldBorderFilled),
+      ),
+      child: Text(
+        text,
+        style: TextStyle(
+          fontSize: 13.5,
+          fontWeight: FontWeight.w700,
+          color: enabled ? p.text : p.mutedText,
+        ),
+      ),
     );
   }
 }
