@@ -4,6 +4,7 @@ import 'dart:ui';
 import 'package:blyft/controller/cubit/user_profile/user_profile_cubit.dart';
 import 'package:blyft/controller/cubit/user_profile/user_profile_state.dart';
 import 'package:blyft/controller/services/auth_service.dart';
+import 'package:blyft/controller/services/review_repository.dart';
 import 'package:blyft/l10n/app_localizations.dart';
 import 'package:blyft/views/auth/auth_palette.dart';
 import 'package:blyft/views/common_widgets/common_appbar.dart'
@@ -243,6 +244,7 @@ class SettingsScreen extends StatefulWidget {
 class _SettingsScreenState extends State<SettingsScreen>
     with TickerProviderStateMixin {
   String _selectedLanguage = 'English';
+  bool _isReviewer = false;
   late AnimationController _animationController;
   late Animation<double> _animation;
   late AnimationController _particleAnimationController;
@@ -255,6 +257,10 @@ class _SettingsScreenState extends State<SettingsScreen>
     super.initState();
 
     context.read<UserProfileCubit>().loadUserProfile();
+    // Team members see the review queue; everyone else never sees the row.
+    ReviewRepository().isReviewer().then((v) {
+      if (mounted && v) setState(() => _isReviewer = true);
+    });
 
     // Load current language from LocaleCubit
     final localeCubit = context.read<LocaleCubit>();
@@ -1188,6 +1194,18 @@ class _SettingsScreenState extends State<SettingsScreen>
           onTap: () {},
         ),
       ]),
+      if (_isReviewer) ...[
+        _label(p, l10n.teamSection),
+        _group(p, [
+          _row(
+            p,
+            icon: Icons.fact_check_outlined,
+            title: l10n.reviewQueue,
+            subtitle: l10n.reviewQueueSubtitle,
+            onTap: () => context.push('/review'),
+          ),
+        ]),
+      ],
       _label(p, l10n.contact),
       _group(p, [
         _row(

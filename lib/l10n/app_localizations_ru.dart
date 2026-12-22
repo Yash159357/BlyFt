@@ -1253,4 +1253,138 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get reportFailed => 'Couldn\'t send the report. Please try again.';
+
+  @override
+  String get teamSection => 'Team';
+
+  @override
+  String get reviewQueue => 'Review queue';
+
+  @override
+  String get reviewQueueSubtitle =>
+      'Stories readers reported or outlets dispute';
+
+  @override
+  String get reviewEmpty => 'Nothing to review right now.';
+
+  @override
+  String reviewWhyReported(String count) {
+    return 'Reported · $count';
+  }
+
+  @override
+  String get reviewWhyDisputed => 'Outlets disagree';
+
+  @override
+  String get reviewWhyUnconfirmed => 'Single source';
+
+  @override
+  String get reviewWhyFactchecked => 'Fact-checked';
+
+  @override
+  String get reviewWhyWideLow => 'Widely covered, low score';
+
+  @override
+  String reviewOutlets(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count outlets',
+      one: '1 outlet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reviewClaims => 'Claims';
+
+  @override
+  String reviewBacked(String supports, String contradicts) {
+    return 'Backed by $supports · disputed by $contradicts';
+  }
+
+  @override
+  String get reviewLaterUpdate => 'Later update, not a contradiction';
+
+  @override
+  String get reviewFactChecks => 'Fact-checks';
+
+  @override
+  String get reviewCoverage => 'Coverage';
+
+  @override
+  String get reviewReaderReports => 'Reader reports';
+
+  @override
+  String get reviewBrigading =>
+      'Burst of reports from new accounts: not counted in the score.';
+
+  @override
+  String get reviewNewAccount => 'new account';
+
+  @override
+  String get reviewVerdict => 'Verdict';
+
+  @override
+  String get verdictTrue => 'True';
+
+  @override
+  String get verdictMisleading => 'Misleading';
+
+  @override
+  String get verdictFalse => 'False';
+
+  @override
+  String get verdictUnproven => 'Unproven';
+
+  @override
+  String get reviewNoteHint => 'What did you find?';
+
+  @override
+  String get reviewLinkHint => 'Evidence link (optional)';
+
+  @override
+  String get reviewSave => 'Save verdict';
+
+  @override
+  String get reviewClear => 'Remove verdict';
+
+  @override
+  String reviewSaved(String score) {
+    return 'Saved. New score: $score%';
+  }
+
+  @override
+  String reviewSaveFailed(String error) {
+    return 'Couldn\'t save. $error';
+  }
+
+  @override
+  String get reviewNoteRequired => 'Add a note for this verdict.';
+
+  @override
+  String reviewCurrent(String verdict) {
+    return 'Current verdict: $verdict';
+  }
+
+  @override
+  String get reviewHighStakes => 'Serious claim';
+
+  @override
+  String get reviewOpinion => 'Opinion piece';
+
+  @override
+  String get reviewReasonFake => 'Fake';
+
+  @override
+  String get reviewReasonMisleading => 'Misleading';
+
+  @override
+  String get reviewReasonOld => 'Old news';
+
+  @override
+  String get reviewReasonOther => 'Other';
+
+  @override
+  String get reviewNoScore => 'Not scored';
 }

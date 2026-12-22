@@ -1249,4 +1249,137 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get reportFailed => 'शिकायत नहीं भेजी जा सकी। कृपया फिर कोशिश करें।';
+
+  @override
+  String get teamSection => 'टीम';
+
+  @override
+  String get reviewQueue => 'समीक्षा सूची';
+
+  @override
+  String get reviewQueueSubtitle =>
+      'पाठकों द्वारा शिकायत की गई या विवादित खबरें';
+
+  @override
+  String get reviewEmpty => 'अभी समीक्षा के लिए कुछ नहीं है।';
+
+  @override
+  String reviewWhyReported(String count) {
+    return 'शिकायतें · $count';
+  }
+
+  @override
+  String get reviewWhyDisputed => 'आउटलेट असहमत';
+
+  @override
+  String get reviewWhyUnconfirmed => 'एक ही स्रोत';
+
+  @override
+  String get reviewWhyFactchecked => 'फ़ैक्ट-चेक हुआ';
+
+  @override
+  String get reviewWhyWideLow => 'व्यापक कवरेज, कम स्कोर';
+
+  @override
+  String reviewOutlets(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count आउटलेट',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reviewClaims => 'दावे';
+
+  @override
+  String reviewBacked(String supports, String contradicts) {
+    return '$supports समर्थन · $contradicts विरोध';
+  }
+
+  @override
+  String get reviewLaterUpdate => 'बाद का अपडेट, विरोधाभास नहीं';
+
+  @override
+  String get reviewFactChecks => 'फ़ैक्ट-चेक';
+
+  @override
+  String get reviewCoverage => 'कवरेज';
+
+  @override
+  String get reviewReaderReports => 'पाठकों की शिकायतें';
+
+  @override
+  String get reviewBrigading =>
+      'नए खातों से अचानक कई शिकायतें: स्कोर में नहीं गिनी गईं।';
+
+  @override
+  String get reviewNewAccount => 'नया खाता';
+
+  @override
+  String get reviewVerdict => 'फ़ैसला';
+
+  @override
+  String get verdictTrue => 'सही';
+
+  @override
+  String get verdictMisleading => 'भ्रामक';
+
+  @override
+  String get verdictFalse => 'गलत';
+
+  @override
+  String get verdictUnproven => 'अप्रमाणित';
+
+  @override
+  String get reviewNoteHint => 'आपको क्या मिला?';
+
+  @override
+  String get reviewLinkHint => 'सबूत का लिंक (वैकल्पिक)';
+
+  @override
+  String get reviewSave => 'फ़ैसला सहेजें';
+
+  @override
+  String get reviewClear => 'फ़ैसला हटाएँ';
+
+  @override
+  String reviewSaved(String score) {
+    return 'सहेजा गया। नया स्कोर: $score%';
+  }
+
+  @override
+  String reviewSaveFailed(String error) {
+    return 'सहेजा नहीं जा सका। $error';
+  }
+
+  @override
+  String get reviewNoteRequired => 'इस फ़ैसले के लिए एक नोट जोड़ें।';
+
+  @override
+  String reviewCurrent(String verdict) {
+    return 'मौजूदा फ़ैसला: $verdict';
+  }
+
+  @override
+  String get reviewHighStakes => 'गंभीर दावा';
+
+  @override
+  String get reviewOpinion => 'राय वाला लेख';
+
+  @override
+  String get reviewReasonFake => 'फ़र्ज़ी';
+
+  @override
+  String get reviewReasonMisleading => 'भ्रामक';
+
+  @override
+  String get reviewReasonOld => 'पुरानी खबर';
+
+  @override
+  String get reviewReasonOther => 'अन्य';
+
+  @override
+  String get reviewNoScore => 'स्कोर नहीं';
 }
