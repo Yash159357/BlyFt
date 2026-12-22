@@ -1080,4 +1080,142 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get didntGetCode => 'कोड नहीं मिला?';
+
+  @override
+  String credibleScore(String score) {
+    return '$score% विश्वसनीय';
+  }
+
+  @override
+  String get credibilityOpinion => 'राय';
+
+  @override
+  String get credibilityRatedFalse => 'गलत पाई गई';
+
+  @override
+  String get howWeChecked => 'हमने कैसे जाँचा';
+
+  @override
+  String get credibilityLabelHigh => 'अच्छी तरह पुष्ट';
+
+  @override
+  String get credibilityLabelMedium => 'आंशिक रूप से पुष्ट';
+
+  @override
+  String get credibilityLabelLow => 'अपुष्ट';
+
+  @override
+  String get credibilityLabelFalse => 'गलत पाई गई';
+
+  @override
+  String get credibilityLabelOpinion => 'राय या विश्लेषण';
+
+  @override
+  String get credibilityLevelBasic => 'त्वरित जाँच: केवल स्रोत का रिकॉर्ड';
+
+  @override
+  String get credibilityLevelFull => 'कई आउटलेट से मिलान किया गया';
+
+  @override
+  String get credibilityLevelFactcheck => 'पेशेवर फ़ैक्ट-चेकर द्वारा जाँची गई';
+
+  @override
+  String get credibilityLevelHuman => 'BlyFt टीम द्वारा समीक्षा की गई';
+
+  @override
+  String get credibilityOpinionNote =>
+      'राय वाले लेखों को सही या गलत का स्कोर नहीं दिया जाता।';
+
+  @override
+  String get credibilityExplainer =>
+      'स्कोर सबूतों से बनता है: खबर किसने दी, कितने स्वतंत्र आउटलेट सहमत हैं, आधिकारिक पुष्टि और पेशेवर फ़ैक्ट-चेक। यह कभी 100% नहीं होता।';
+
+  @override
+  String get credibilityLoadFailed =>
+      'जानकारी लोड नहीं हो सकी। बाद में फिर कोशिश करें।';
+
+  @override
+  String get factChecksTitle => 'फ़ैक्ट-चेक';
+
+  @override
+  String reasonSource(String source) {
+    return '$source ने रिपोर्ट किया';
+  }
+
+  @override
+  String reasonIndependent(String count) {
+    return '$count स्वतंत्र आउटलेट इसकी रिपोर्ट करते हैं';
+  }
+
+  @override
+  String get reasonSingle => 'अभी तक केवल एक स्वतंत्र स्रोत';
+
+  @override
+  String reasonWire(String agency) {
+    return 'कई आउटलेट एक ही $agency रिपोर्ट चला रहे हैं';
+  }
+
+  @override
+  String reasonOfficial(String source) {
+    return 'आधिकारिक स्रोत ($source) से पुष्टि';
+  }
+
+  @override
+  String get reasonDisputed => 'आउटलेट अलग-अलग जानकारी दे रहे हैं';
+
+  @override
+  String get reasonUpdated => 'बाद की रिपोर्टों में जानकारी अपडेट हुई';
+
+  @override
+  String reasonUnconfirmed(String hours) {
+    return 'गंभीर दावा, $hours घंटे बाद भी दूसरे स्रोत से पुष्टि नहीं';
+  }
+
+  @override
+  String get reasonReports => 'पाठकों ने इस खबर की शिकायत की है';
+
+  @override
+  String get reasonPending => 'अभी दूसरे आउटलेट से मिलान नहीं हुआ';
+
+  @override
+  String reasonFactcheckFalse(String publisher) {
+    return '$publisher ने गलत बताया';
+  }
+
+  @override
+  String reasonFactcheckMisleading(String publisher) {
+    return '$publisher ने भ्रामक बताया';
+  }
+
+  @override
+  String reasonFactcheckUnproven(String publisher) {
+    return '$publisher के अनुसार अप्रमाणित';
+  }
+
+  @override
+  String reasonFactcheckTrue(String publisher) {
+    return '$publisher ने सही बताया';
+  }
+
+  @override
+  String get reasonReportsFactcheck => 'यह खबर एक फ़ैक्ट-चेक के बारे में है';
+
+  @override
+  String get reasonReviewFalse => 'BlyFt टीम ने गलत बताया';
+
+  @override
+  String get reasonReviewMisleading => 'BlyFt टीम ने भ्रामक बताया';
+
+  @override
+  String get reasonReviewUnproven => 'BlyFt टीम के अनुसार अप्रमाणित';
+
+  @override
+  String get reasonReviewTrue => 'BlyFt टीम ने पुष्टि की';
+
+  @override
+  String get reasonWebSupported => 'वेब पर दूसरे स्रोत भी यही बताते हैं';
+
+  @override
+  String get reasonWebContradicted =>
+      'वेब पर दूसरे स्रोत इसे अलग तरह से बताते हैं';
 }

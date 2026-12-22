@@ -1088,4 +1088,144 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get didntGetCode => 'Didn\'t get the code?';
+
+  @override
+  String credibleScore(String score) {
+    return '$score% credible';
+  }
+
+  @override
+  String get credibilityOpinion => 'Opinion';
+
+  @override
+  String get credibilityRatedFalse => 'Rated false';
+
+  @override
+  String get howWeChecked => 'How we checked';
+
+  @override
+  String get credibilityLabelHigh => 'Well supported';
+
+  @override
+  String get credibilityLabelMedium => 'Partly confirmed';
+
+  @override
+  String get credibilityLabelLow => 'Unconfirmed';
+
+  @override
+  String get credibilityLabelFalse => 'Rated false';
+
+  @override
+  String get credibilityLabelOpinion => 'Opinion or analysis';
+
+  @override
+  String get credibilityLevelBasic =>
+      'Quick check: the outlet\'s track record only';
+
+  @override
+  String get credibilityLevelFull => 'Compared across outlets';
+
+  @override
+  String get credibilityLevelFactcheck =>
+      'Checked by a professional fact-checker';
+
+  @override
+  String get credibilityLevelHuman => 'Reviewed by the BlyFt team';
+
+  @override
+  String get credibilityOpinionNote =>
+      'Opinion pieces aren\'t scored as true or false.';
+
+  @override
+  String get credibilityExplainer =>
+      'The score comes from evidence: who reports the story, how many independent outlets agree, official confirmation and professional fact-checks. It\'s never 100%.';
+
+  @override
+  String get credibilityLoadFailed =>
+      'Couldn\'t load the details. Try again later.';
+
+  @override
+  String get factChecksTitle => 'Fact-checks';
+
+  @override
+  String reasonSource(String source) {
+    return 'Reported by $source';
+  }
+
+  @override
+  String reasonIndependent(String count) {
+    return '$count independent outlets report this';
+  }
+
+  @override
+  String get reasonSingle => 'Only one independent source so far';
+
+  @override
+  String reasonWire(String agency) {
+    return 'Several outlets carry the same $agency report';
+  }
+
+  @override
+  String reasonOfficial(String source) {
+    return 'Confirmed by an official source ($source)';
+  }
+
+  @override
+  String get reasonDisputed => 'Outlets report different details';
+
+  @override
+  String get reasonUpdated => 'Details were updated in later reports';
+
+  @override
+  String reasonUnconfirmed(String hours) {
+    return 'Serious claim with no second source after $hours hours';
+  }
+
+  @override
+  String get reasonReports => 'Readers have reported this story';
+
+  @override
+  String get reasonPending => 'Not yet compared with other outlets';
+
+  @override
+  String reasonFactcheckFalse(String publisher) {
+    return 'Rated false by $publisher';
+  }
+
+  @override
+  String reasonFactcheckMisleading(String publisher) {
+    return 'Rated misleading by $publisher';
+  }
+
+  @override
+  String reasonFactcheckUnproven(String publisher) {
+    return 'Rated unproven by $publisher';
+  }
+
+  @override
+  String reasonFactcheckTrue(String publisher) {
+    return 'Rated true by $publisher';
+  }
+
+  @override
+  String get reasonReportsFactcheck => 'This story reports on a fact-check';
+
+  @override
+  String get reasonReviewFalse => 'Rated false by the BlyFt team';
+
+  @override
+  String get reasonReviewMisleading => 'Rated misleading by the BlyFt team';
+
+  @override
+  String get reasonReviewUnproven => 'Marked unproven by the BlyFt team';
+
+  @override
+  String get reasonReviewTrue => 'Confirmed by the BlyFt team';
+
+  @override
+  String get reasonWebSupported => 'Other sources on the web report this too';
+
+  @override
+  String get reasonWebContradicted =>
+      'Other sources on the web report it differently';
 }

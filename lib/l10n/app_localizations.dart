@@ -2157,6 +2157,234 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Didn\'t get the code?'**
   String get didntGetCode;
+
+  /// No description provided for @credibleScore.
+  ///
+  /// In en, this message translates to:
+  /// **'{score}% credible'**
+  String credibleScore(String score);
+
+  /// No description provided for @credibilityOpinion.
+  ///
+  /// In en, this message translates to:
+  /// **'Opinion'**
+  String get credibilityOpinion;
+
+  /// No description provided for @credibilityRatedFalse.
+  ///
+  /// In en, this message translates to:
+  /// **'Rated false'**
+  String get credibilityRatedFalse;
+
+  /// No description provided for @howWeChecked.
+  ///
+  /// In en, this message translates to:
+  /// **'How we checked'**
+  String get howWeChecked;
+
+  /// No description provided for @credibilityLabelHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'Well supported'**
+  String get credibilityLabelHigh;
+
+  /// No description provided for @credibilityLabelMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'Partly confirmed'**
+  String get credibilityLabelMedium;
+
+  /// No description provided for @credibilityLabelLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Unconfirmed'**
+  String get credibilityLabelLow;
+
+  /// No description provided for @credibilityLabelFalse.
+  ///
+  /// In en, this message translates to:
+  /// **'Rated false'**
+  String get credibilityLabelFalse;
+
+  /// No description provided for @credibilityLabelOpinion.
+  ///
+  /// In en, this message translates to:
+  /// **'Opinion or analysis'**
+  String get credibilityLabelOpinion;
+
+  /// No description provided for @credibilityLevelBasic.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick check: the outlet\'s track record only'**
+  String get credibilityLevelBasic;
+
+  /// No description provided for @credibilityLevelFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Compared across outlets'**
+  String get credibilityLevelFull;
+
+  /// No description provided for @credibilityLevelFactcheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked by a professional fact-checker'**
+  String get credibilityLevelFactcheck;
+
+  /// No description provided for @credibilityLevelHuman.
+  ///
+  /// In en, this message translates to:
+  /// **'Reviewed by the BlyFt team'**
+  String get credibilityLevelHuman;
+
+  /// No description provided for @credibilityOpinionNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Opinion pieces aren\'t scored as true or false.'**
+  String get credibilityOpinionNote;
+
+  /// No description provided for @credibilityExplainer.
+  ///
+  /// In en, this message translates to:
+  /// **'The score comes from evidence: who reports the story, how many independent outlets agree, official confirmation and professional fact-checks. It\'s never 100%.'**
+  String get credibilityExplainer;
+
+  /// No description provided for @credibilityLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the details. Try again later.'**
+  String get credibilityLoadFailed;
+
+  /// No description provided for @factChecksTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Fact-checks'**
+  String get factChecksTitle;
+
+  /// No description provided for @reasonSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Reported by {source}'**
+  String reasonSource(String source);
+
+  /// No description provided for @reasonIndependent.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} independent outlets report this'**
+  String reasonIndependent(String count);
+
+  /// No description provided for @reasonSingle.
+  ///
+  /// In en, this message translates to:
+  /// **'Only one independent source so far'**
+  String get reasonSingle;
+
+  /// No description provided for @reasonWire.
+  ///
+  /// In en, this message translates to:
+  /// **'Several outlets carry the same {agency} report'**
+  String reasonWire(String agency);
+
+  /// No description provided for @reasonOfficial.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed by an official source ({source})'**
+  String reasonOfficial(String source);
+
+  /// No description provided for @reasonDisputed.
+  ///
+  /// In en, this message translates to:
+  /// **'Outlets report different details'**
+  String get reasonDisputed;
+
+  /// No description provided for @reasonUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Details were updated in later reports'**
+  String get reasonUpdated;
+
+  /// No description provided for @reasonUnconfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Serious claim with no second source after {hours} hours'**
+  String reasonUnconfirmed(String hours);
+
+  /// No description provided for @reasonReports.
+  ///
+  /// In en, this message translates to:
+  /// **'Readers have reported this story'**
+  String get reasonReports;
+
+  /// No description provided for @reasonPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Not yet compared with other outlets'**
+  String get reasonPending;
+
+  /// No description provided for @reasonFactcheckFalse.
+  ///
+  /// In en, this message translates to:
+  /// **'Rated false by {publisher}'**
+  String reasonFactcheckFalse(String publisher);
+
+  /// No description provided for @reasonFactcheckMisleading.
+  ///
+  /// In en, this message translates to:
+  /// **'Rated misleading by {publisher}'**
+  String reasonFactcheckMisleading(String publisher);
+
+  /// No description provided for @reasonFactcheckUnproven.
+  ///
+  /// In en, this message translates to:
+  /// **'Rated unproven by {publisher}'**
+  String reasonFactcheckUnproven(String publisher);
+
+  /// No description provided for @reasonFactcheckTrue.
+  ///
+  /// In en, this message translates to:
+  /// **'Rated true by {publisher}'**
+  String reasonFactcheckTrue(String publisher);
+
+  /// No description provided for @reasonReportsFactcheck.
+  ///
+  /// In en, this message translates to:
+  /// **'This story reports on a fact-check'**
+  String get reasonReportsFactcheck;
+
+  /// No description provided for @reasonReviewFalse.
+  ///
+  /// In en, this message translates to:
+  /// **'Rated false by the BlyFt team'**
+  String get reasonReviewFalse;
+
+  /// No description provided for @reasonReviewMisleading.
+  ///
+  /// In en, this message translates to:
+  /// **'Rated misleading by the BlyFt team'**
+  String get reasonReviewMisleading;
+
+  /// No description provided for @reasonReviewUnproven.
+  ///
+  /// In en, this message translates to:
+  /// **'Marked unproven by the BlyFt team'**
+  String get reasonReviewUnproven;
+
+  /// No description provided for @reasonReviewTrue.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed by the BlyFt team'**
+  String get reasonReviewTrue;
+
+  /// No description provided for @reasonWebSupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Other sources on the web report this too'**
+  String get reasonWebSupported;
+
+  /// No description provided for @reasonWebContradicted.
+  ///
+  /// In en, this message translates to:
+  /// **'Other sources on the web report it differently'**
+  String get reasonWebContradicted;
 }
 
 class _AppLocalizationsDelegate

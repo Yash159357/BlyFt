@@ -21,6 +21,44 @@ class ArticleReason {
   Map<String, dynamic> toJson() => {'type': type, 'label': label, 'text': text};
 }
 
+/// BlyFt's credibility score for an article (from its story's verification).
+/// Sent only once the backend turns scores on (VERIFY_SHOW / VERIFY_ENFORCE).
+class ArticleCredibility {
+  /// 1..99: nothing is ever "100% true".
+  final int score;
+
+  /// high | medium | low | false | opinion
+  final String label;
+
+  /// basic | full | factcheck | human
+  final String level;
+
+  const ArticleCredibility({
+    required this.score,
+    required this.label,
+    required this.level,
+  });
+
+  bool get isOpinion => label == 'opinion';
+
+  static ArticleCredibility? fromJson(dynamic json) {
+    if (json is! Map<String, dynamic>) return null;
+    final score = json['score'];
+    if (score is! num) return null;
+    return ArticleCredibility(
+      score: score.round().clamp(0, 100),
+      label: json['label'] as String? ?? 'medium',
+      level: json['level'] as String? ?? 'basic',
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+    'score': score,
+    'label': label,
+    'level': level,
+  };
+}
+
 class Article {
   /// Our backend's article id (null for articles from other sources/old bookmarks).
   final String? id;
@@ -30,6 +68,8 @@ class Article {
   final String? lang;
   /// Set on For You / Trending cards.
   final ArticleReason? reason;
+  /// Credibility score; null when the backend doesn't send one.
+  final ArticleCredibility? credibility;
   final String title;
   final String description;
   final String url;
@@ -47,6 +87,7 @@ class Article {
     this.category,
     this.lang,
     this.reason,
+    this.credibility,
     required this.title,
     required this.description,
     required this.url,
@@ -69,6 +110,7 @@ class Article {
       category: str(json['category']),
       lang: str(json['lang']),
       reason: ArticleReason.fromJson(json['reason']),
+      credibility: ArticleCredibility.fromJson(json['credibility']),
       title: json['title'] ?? 'Interesting News',
       description: json['description'] ?? 'Read more about this developing story',
       url: json['url'] ?? '',
@@ -87,6 +129,7 @@ class Article {
       if (storyId != null) 'storyId': storyId,
       if (category != null) 'category': category,
       if (lang != null) 'lang': lang,
+      if (credibility != null) 'credibility': credibility!.toJson(),
       'title': title,
       'description': description,
       'url': url,
