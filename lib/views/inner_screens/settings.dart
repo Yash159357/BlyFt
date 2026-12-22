@@ -5,7 +5,10 @@ import 'package:blyft/controller/cubit/user_profile/user_profile_cubit.dart';
 import 'package:blyft/controller/cubit/user_profile/user_profile_state.dart';
 import 'package:blyft/controller/services/auth_service.dart';
 import 'package:blyft/l10n/app_localizations.dart';
-import 'package:blyft/views/common_widgets/common_appbar.dart';
+import 'package:blyft/views/auth/auth_palette.dart';
+import 'package:blyft/views/common_widgets/common_appbar.dart'
+    show ParticlesPainter;
+import 'package:blyft/views/common_widgets/onboarding_kit.dart';
 import 'package:blyft/views/inner_screens/profile.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -70,7 +73,8 @@ class _CircularTimePickerState extends State<CircularTimePicker> {
         _selectedHour = hour;
         _selectedMinute = minute;
       });
-      final timeString = '${hour.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')}';
+      final timeString =
+          '${hour.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')}';
       widget.onTimeChanged(timeString);
       HapticFeedback.lightImpact(); // Haptic feedback
     }
@@ -95,7 +99,7 @@ class _CircularTimePickerState extends State<CircularTimePicker> {
         height: 200,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: theme.cardColor,
+          color: AuthPalette.of(context).fieldFill,
           boxShadow: [
             BoxShadow(
               color: widget.themeColor.withAlpha(50),
@@ -118,7 +122,10 @@ class _CircularTimePickerState extends State<CircularTimePicker> {
                 Text(
                   '${_selectedHour.toString().padLeft(2, '0')}:${_selectedMinute.toString().padLeft(2, '0')}',
                   style: theme.textTheme.headlineMedium?.copyWith(
-                    color: _isDragging ? widget.themeColor : theme.colorScheme.onSurface,
+                    color:
+                        _isDragging
+                            ? widget.themeColor
+                            : theme.colorScheme.onSurface,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -161,16 +168,24 @@ class _ClockPainter extends CustomPainter {
     final center = Offset(size.width / 2, size.height / 2);
     final radius = size.width / 2 - 20;
 
-    final paint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2;
+    final paint =
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2;
 
     // Draw hour markers
     for (int i = 0; i < 24; i++) {
       final angle = (i * 15) * (pi / 180); // 15 degrees per hour
-      final markerLength = i % 6 == 0 ? 15.0 : 8.0; // Longer markers every 6 hours
-      final startPoint = center + Offset(cos(angle) * (radius - markerLength), sin(angle) * (radius - markerLength));
-      final endPoint = center + Offset(cos(angle) * radius, sin(angle) * radius);
+      final markerLength =
+          i % 6 == 0 ? 15.0 : 8.0; // Longer markers every 6 hours
+      final startPoint =
+          center +
+          Offset(
+            cos(angle) * (radius - markerLength),
+            sin(angle) * (radius - markerLength),
+          );
+      final endPoint =
+          center + Offset(cos(angle) * radius, sin(angle) * radius);
 
       paint.color = i == selectedHour ? themeColor : Colors.grey.withAlpha(100);
       paint.strokeWidth = i == selectedHour ? 3 : 2;
@@ -181,8 +196,10 @@ class _ClockPainter extends CustomPainter {
     paint.strokeWidth = 1;
     for (int i = 0; i < 60; i += 5) {
       final angle = i * 6 * (pi / 180); // 6 degrees per 5 minutes
-      final startPoint = center + Offset(cos(angle) * (radius - 5), sin(angle) * (radius - 5));
-      final endPoint = center + Offset(cos(angle) * radius, sin(angle) * radius);
+      final startPoint =
+          center + Offset(cos(angle) * (radius - 5), sin(angle) * (radius - 5));
+      final endPoint =
+          center + Offset(cos(angle) * radius, sin(angle) * radius);
 
       final isSelectedMinute = i == selectedMinute;
       paint.color = isSelectedMinute ? themeColor : Colors.grey.withAlpha(50);
@@ -190,15 +207,20 @@ class _ClockPainter extends CustomPainter {
     }
 
     // Draw selection indicator
-    final selectedAngle = (selectedHour % 24) * 15 * (pi / 180) + selectedMinute * 0.25 * (pi / 180);
-    final indicatorPaint = Paint()
-      ..style = PaintingStyle.fill
-      ..color = themeColor;
+    final selectedAngle =
+        (selectedHour % 24) * 15 * (pi / 180) +
+        selectedMinute * 0.25 * (pi / 180);
+    final indicatorPaint =
+        Paint()
+          ..style = PaintingStyle.fill
+          ..color = themeColor;
 
-    final indicatorPosition = center + Offset(
-      cos(selectedAngle) * (radius - 25),
-      sin(selectedAngle) * (radius - 25),
-    );
+    final indicatorPosition =
+        center +
+        Offset(
+          cos(selectedAngle) * (radius - 25),
+          sin(selectedAngle) * (radius - 25),
+        );
 
     canvas.drawCircle(indicatorPosition, isDragging ? 8 : 6, indicatorPaint);
   }
@@ -206,8 +228,8 @@ class _ClockPainter extends CustomPainter {
   @override
   bool shouldRepaint(_ClockPainter oldDelegate) {
     return oldDelegate.selectedHour != selectedHour ||
-           oldDelegate.selectedMinute != selectedMinute ||
-           oldDelegate.isDragging != isDragging;
+        oldDelegate.selectedMinute != selectedMinute ||
+        oldDelegate.isDragging != isDragging;
   }
 }
 
@@ -231,8 +253,6 @@ class _SettingsScreenState extends State<SettingsScreen>
   @override
   void initState() {
     super.initState();
-    print('SETTINGS: Screen initialized');
-    print('SETTINGS: Navigated to SettingsScreen');
 
     context.read<UserProfileCubit>().loadUserProfile();
 
@@ -255,10 +275,6 @@ class _SettingsScreenState extends State<SettingsScreen>
       duration: const Duration(seconds: 5),
     )..repeat();
 
-    _particleAnimationController.addListener(() {
-      setState(() {});
-    });
-
     _initializeNotifications();
   }
 
@@ -280,7 +296,6 @@ class _SettingsScreenState extends State<SettingsScreen>
   }
 
   void _showLanguageDialog() {
-    final themeCubit = context.read<ThemeCubit>();
     final theme = Theme.of(context);
 
     showDialog(
@@ -293,15 +308,11 @@ class _SettingsScreenState extends State<SettingsScreen>
               elevation: 0,
               child: Container(
                 decoration: BoxDecoration(
-                  color: theme.cardColor,
+                  color: AuthPalette.of(context).panelTop,
                   borderRadius: BorderRadius.circular(20),
-                  boxShadow: [
-                    BoxShadow(
-                      color: themeCubit.currentTheme.primaryColor.withAlpha(50),
-                      blurRadius: 15,
-                      spreadRadius: 2,
-                    ),
-                  ],
+                  border: Border.all(
+                    color: AuthPalette.of(context).fieldBorder,
+                  ),
                 ),
                 padding: const EdgeInsets.symmetric(
                   vertical: 20,
@@ -310,7 +321,10 @@ class _SettingsScreenState extends State<SettingsScreen>
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(AppLocalizations.of(context)!.selectLanguage, style: theme.textTheme.titleLarge),
+                    Text(
+                      AppLocalizations.of(context)!.selectLanguage,
+                      style: theme.textTheme.titleLarge,
+                    ),
                     const SizedBox(height: 15),
                     Container(
                       constraints: BoxConstraints(
@@ -405,17 +419,11 @@ class _SettingsScreenState extends State<SettingsScreen>
                   elevation: 0,
                   child: Container(
                     decoration: BoxDecoration(
-                      color: theme.cardColor,
+                      color: AuthPalette.of(context).panelTop,
                       borderRadius: BorderRadius.circular(20),
-                      boxShadow: [
-                        BoxShadow(
-                          color: themeState.currentTheme.primaryColor.withAlpha(
-                            50,
-                          ),
-                          blurRadius: 15,
-                          spreadRadius: 2,
-                        ),
-                      ],
+                      border: Border.all(
+                        color: AuthPalette.of(context).fieldBorder,
+                      ),
                     ),
                     padding: const EdgeInsets.all(20),
                     child: Column(
@@ -518,15 +526,11 @@ class _SettingsScreenState extends State<SettingsScreen>
                     elevation: 0,
                     child: Container(
                       decoration: BoxDecoration(
-                        color: theme.cardColor,
+                        color: AuthPalette.of(context).panelTop,
                         borderRadius: BorderRadius.circular(20),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.red.withAlpha(50),
-                            blurRadius: 15,
-                            spreadRadius: 2,
-                          ),
-                        ],
+                        border: Border.all(
+                          color: AuthPalette.of(context).fieldBorder,
+                        ),
                       ),
                       padding: const EdgeInsets.all(24),
                       child: Column(
@@ -588,7 +592,9 @@ class _SettingsScreenState extends State<SettingsScreen>
                                     borderRadius: BorderRadius.circular(10),
                                   ),
                                 ),
-                                child: Text(AppLocalizations.of(context)!.cancel),
+                                child: Text(
+                                  AppLocalizations.of(context)!.cancel,
+                                ),
                               ),
                               ElevatedButton(
                                 onPressed:
@@ -675,7 +681,11 @@ class _SettingsScreenState extends State<SettingsScreen>
                                                 ),
                                           ),
                                         )
-                                        : Text(AppLocalizations.of(context)!.deleteAccount),
+                                        : Text(
+                                          AppLocalizations.of(
+                                            context,
+                                          )!.deleteAccount,
+                                        ),
                               ),
                             ],
                           ),
@@ -717,15 +727,11 @@ class _SettingsScreenState extends State<SettingsScreen>
               elevation: 0,
               child: Container(
                 decoration: BoxDecoration(
-                  color: theme.cardColor,
+                  color: AuthPalette.of(context).panelTop,
                   borderRadius: BorderRadius.circular(20),
-                  boxShadow: [
-                    BoxShadow(
-                      color: themeCubit.currentTheme.primaryColor.withAlpha(50),
-                      blurRadius: 15,
-                      spreadRadius: 2,
-                    ),
-                  ],
+                  border: Border.all(
+                    color: AuthPalette.of(context).fieldBorder,
+                  ),
                 ),
                 padding: const EdgeInsets.all(24),
                 child: Column(
@@ -833,7 +839,9 @@ class _SettingsScreenState extends State<SettingsScreen>
     if (mounted) {
       final message =
           enabled
-              ? AppLocalizations.of(context)!.dailyRemindersEnabled(_reminderTime)
+              ? AppLocalizations.of(
+                context,
+              )!.dailyRemindersEnabled(_reminderTime)
               : AppLocalizations.of(context)!.dailyRemindersDisabled;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -846,550 +854,77 @@ class _SettingsScreenState extends State<SettingsScreen>
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final p = AuthPalette.of(context);
+    final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
-      backgroundColor: theme.colorScheme.surface,
-      body: BlocBuilder<ThemeCubit, ThemeState>(
-        builder: (context, themeState) {
-          return BlocBuilder<UserProfileCubit, UserProfileState>(
-            builder: (context, state) {
-              if (state.status == UserProfileStatus.error) {
-                return Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Icon(
-                        Icons.error_outline,
-                        color: Colors.red,
-                        size: 48,
-                      ),
-                      const SizedBox(height: 16),
-                      Text(
-                        'Error: ${state.errorMessage}',
-                        style: theme.textTheme.bodyLarge,
-                        textAlign: TextAlign.center,
-                      ),
-                      const SizedBox(height: 16),
-                      ElevatedButton(
-                        onPressed: () {},
-                        child: const Text('Retry'),
-                      ),
-                    ],
-                  ),
-                );
-              }
-
-              return CustomScrollView(
-                physics: const BouncingScrollPhysics(),
-                slivers: [
-                  SliverAppBar(
-                    backgroundColor: theme.colorScheme.surface.withAlpha(
-                      (0.85 * 255).toInt(),
-                    ),
-                    expandedHeight: 220,
-                    pinned: true,
-                    elevation: 0,
-                    leading: IconButton(
-                      icon: const Icon(Icons.arrow_back_ios_new, size: 20),
-                      color: theme.colorScheme.onSurface.withAlpha(
-                        (0.7 * 255).toInt(),
-                      ),
-                      onPressed: () => Navigator.of(context).pop(),
-                    ),
-                    flexibleSpace: FlexibleSpaceBar(
-                      background: ParticlesHeader(
-                        title: "",
-                        themeColor: themeState.currentTheme.primaryColor,
-                        particleAnimation: _particleAnimationController,
-                        child:
-                            state.status == UserProfileStatus.loading
-                                ? Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Container(
-                                      padding: const EdgeInsets.all(4),
-                                      decoration: BoxDecoration(
-                                        shape: BoxShape.circle,
-                                        color: themeState
-                                            .currentTheme
-                                            .primaryColor
-                                            .withAlpha(50),
-                                      ),
-                                      child: CircleAvatar(
-                                        radius: 40,
-                                        backgroundColor: themeState
-                                            .currentTheme
-                                            .primaryColor
-                                            .withAlpha((0.2 * 255).toInt()),
-                                        child: SizedBox(
-                                          width: 24,
-                                          height: 24,
-                                          child: CircularProgressIndicator(
-                                            strokeWidth: 2,
-                                            valueColor:
-                                                AlwaysStoppedAnimation<Color>(
-                                                  theme.brightness ==
-                                                          Brightness.light
-                                                      ? Colors.black54
-                                                      : Colors.white70,
-                                                ),
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                    const SizedBox(height: 16),
-                                    Container(
-                                      height: 20,
-                                      width: 120,
-                                      decoration: BoxDecoration(
-                                        color:
-                                            theme
-                                                .colorScheme
-                                                .surfaceContainerHighest,
-                                        borderRadius: BorderRadius.circular(4),
-                                      ),
-                                    ),
-                                    const SizedBox(height: 8),
-                                    Container(
-                                      height: 16,
-                                      width: 180,
-                                      decoration: BoxDecoration(
-                                        color:
-                                            theme
-                                                .colorScheme
-                                                .surfaceContainerHighest,
-                                        borderRadius: BorderRadius.circular(4),
-                                      ),
-                                    ),
-                                  ],
-                                )
-                                : Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Container(
-                                      padding: const EdgeInsets.all(4),
-                                      decoration: BoxDecoration(
-                                        shape: BoxShape.circle,
-                                        gradient: LinearGradient(
-                                          colors: [
-                                            themeState
-                                                .currentTheme
-                                                .primaryColor,
-                                            themeState.currentTheme.primaryColor
-                                                .withAlpha(200),
-                                          ],
-                                        ),
-                                        boxShadow: [
-                                          BoxShadow(
-                                            color: themeState
-                                                .currentTheme
-                                                .primaryColor
-                                                .withAlpha(125),
-                                            blurRadius: 20,
-                                            spreadRadius: 2,
-                                          ),
-                                        ],
-                                      ),
-                                      child: CircleAvatar(
-                                        radius: 40,
-                                        backgroundColor:
-                                            _hasProfileImage(state, state.user)
-                                                ? Colors.transparent
-                                                : themeState
-                                                    .currentTheme
-                                                    .primaryColor
-                                                    .withAlpha(
-                                                      (0.2 * 255).toInt(),
-                                                    ),
-                                        backgroundImage: _getProfileImage(
-                                          state,
-                                          state.user,
-                                        ),
-                                        child:
-                                            !_hasProfileImage(state, state.user)
-                                                ? Text(
-                                                  userInitials(
-                                                    state.user?.displayName,
-                                                  ),
-                                                  style: TextStyle(
-                                                    fontSize: 32,
-                                                    fontWeight: FontWeight.bold,
-                                                    color:
-                                                        themeState
-                                                            .currentTheme
-                                                            .primaryColor,
-                                                  ),
-                                                )
-                                                : null,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 16),
-                                    Text(
-                                      state.user?.displayName ?? 'User',
-                                      style: theme.textTheme.headlineSmall
-                                          ?.copyWith(
-                                            fontWeight: FontWeight.bold,
-                                            shadows: const [
-                                              Shadow(
-                                                color: Colors.black45,
-                                                blurRadius: 5,
-                                              ),
-                                            ],
-                                          ),
-                                    ),
-                                    const SizedBox(height: 4),
-                                    Text(
-                                      state.user?.email ?? '',
-                                      style: theme.textTheme.bodyMedium
-                                          ?.copyWith(
-                                            color: theme.colorScheme.onSurface
-                                                .withAlpha((0.8 * 255).toInt()),
-                                            shadows: const [
-                                              Shadow(
-                                                color: Colors.black45,
-                                                blurRadius: 5,
-                                              ),
-                                            ],
-                                          ),
-                                    ),
-                                  ],
+      backgroundColor: p.bgStart,
+      body: OnboardingBackground(
+        child: BlocBuilder<ThemeCubit, ThemeState>(
+          builder: (context, themeState) {
+            return BlocBuilder<UserProfileCubit, UserProfileState>(
+              builder: (context, state) {
+                if (state.status == UserProfileStatus.error) {
+                  return _errorView(p, state.errorMessage);
+                }
+                return Stack(
+                  children: [
+                    _particleHeader(p),
+                    SafeArea(
+                      child: Column(
+                        children: [
+                          _topBar(p, l10n),
+                          Expanded(
+                            child: FadeTransition(
+                              opacity: _animation,
+                              child: ListView(
+                                physics: const BouncingScrollPhysics(),
+                                padding: const EdgeInsets.fromLTRB(
+                                  20,
+                                  0,
+                                  20,
+                                  32,
                                 ),
-                      ),
-                    ),
-                  ),
-                  SliverList(
-                    delegate: SliverChildListDelegate([
-                      FadeTransition(
-                        opacity: _animation,
-                        child: SlideTransition(
-                          position: Tween<Offset>(
-                            begin: const Offset(0, 0.1),
-                            end: Offset.zero,
-                          ).animate(_animation),
-                          child: Column(
-                            children: [
-                              const SizedBox(height: 20),
-                              Align(
-                                alignment: Alignment.topLeft,
-                                child: Padding(
-                                  padding: const EdgeInsets.fromLTRB(
-                                    20,
-                                    8,
-                                    0,
-                                    8,
-                                  ),
-                                  child: Text(
-                                    AppLocalizations.of(context)!.settings,
-                                    style: theme.textTheme.headlineMedium
-                                        ?.copyWith(
-                                          fontWeight: FontWeight.bold,
-                                          letterSpacing: 1.2,
-                                        ),
-                                  ),
-                                ),
+                                children: _sections(p, l10n, themeState, state),
                               ),
-                              _buildSectionHeader(
-                                AppLocalizations.of(context)!.profile,
-                                themeState.currentTheme.primaryColor,
-                              ),
-                              _buildAnimatedCard(
-                                child: _buildListTile(
-                                  icon: Icons.person,
-                                  title: AppLocalizations.of(context)!.editProfile,
-                                  subtitle: AppLocalizations.of(context)!.updatePersonalInfo,
-                                  themeColor:
-                                      themeState.currentTheme.primaryColor,
-                                  onTap: () {
-                                    Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder:
-                                            (context) => const ProfileScreen(),
-                                      ),
-                                    );
-                                  },
-                                ),
-                              ),
-                              _buildAnimatedCard(
-                                child: _buildListTile(
-                                  icon: Icons.tune,
-                                  title: AppLocalizations.of(context)!.yourFeed,
-                                  subtitle: AppLocalizations.of(context)!.yourFeedSubtitle,
-                                  themeColor:
-                                      themeState.currentTheme.primaryColor,
-                                  onTap: () => context.push('/preferences'),
-                                ),
-                              ),
-                              _buildSectionHeader(
-                                AppLocalizations.of(context)!.appearance,
-                                themeState.currentTheme.primaryColor,
-                              ),
-                              _buildAnimatedCard(
-                                child: _buildSwitchTile(
-                                  icon: Icons.dark_mode,
-                                  title: AppLocalizations.of(context)!.darkMode,
-                                  value: themeState.currentTheme.isDarkMode,
-                                  themeColor:
-                                      themeState.currentTheme.primaryColor,
-                                  onChanged:
-                                      (val) => context
-                                          .read<ThemeCubit>()
-                                          .toggleDarkMode(val),
-                                ),
-                              ),
-                              _buildAnimatedCard(
-                                child: _buildListTile(
-                                  icon: Icons.color_lens,
-                                  title: AppLocalizations.of(context)!.appTheme,
-                                  subtitle: AppLocalizations.of(context)!.changeAppAccentColor,
-                                  themeColor:
-                                      themeState.currentTheme.primaryColor,
-                                  trailingWidget: Container(
-                                    width: 24,
-                                    height: 24,
-                                    decoration: BoxDecoration(
-                                      color:
-                                          themeState.currentTheme.primaryColor,
-                                      shape: BoxShape.circle,
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: themeState
-                                              .currentTheme
-                                              .primaryColor
-                                              .withAlpha((0.4 * 255).toInt()),
-                                          blurRadius: 5,
-                                          spreadRadius: 1,
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  onTap: _showThemeColorPicker,
-                                ),
-                              ),
-                              _buildSectionHeader(
-                                AppLocalizations.of(context)!.preferences,
-                                themeState.currentTheme.primaryColor,
-                              ),
-                              _buildAnimatedCard(
-                                child: _buildListTile(
-                                  icon: Icons.notifications_active,
-                                  title: AppLocalizations.of(context)!.pushNotifications,
-                                  subtitle: AppLocalizations.of(context)!.notifySettingsSubtitle,
-                                  themeColor:
-                                      themeState.currentTheme.primaryColor,
-                                  onTap: () => context.push('/notification-settings'),
-                                ),
-                              ),
-                              _buildAnimatedCard(
-                                child: _buildSwitchTile(
-                                  icon: Icons.bookmark_add_outlined,
-                                  title: AppLocalizations.of(context)!.dailyBookmarkReminder,
-                                  themeColor:
-                                      themeState.currentTheme.primaryColor,
-                                  value: _reminderEnabled,
-                                  onChanged: _toggleReminderEnabled,
-                                ),
-                              ),
-                              _buildAnimatedCard(
-                                child: _buildListTile(
-                                  icon: Icons.schedule,
-                                  title: AppLocalizations.of(context)!.reminderTime,
-                                  subtitle: _reminderTime,
-                                  themeColor:
-                                      _reminderEnabled
-                                          ? themeState.currentTheme.primaryColor
-                                          : theme.colorScheme.onSurface
-                                              .withAlpha((0.3 * 255).toInt()),
-                                  titleColor:
-                                      _reminderEnabled
-                                          ? null
-                                          : theme.colorScheme.onSurface
-                                              .withAlpha((0.5 * 255).toInt()),
-                                  iconColor:
-                                      _reminderEnabled
-                                          ? null
-                                          : theme.colorScheme.onSurface
-                                              .withAlpha((0.3 * 255).toInt()),
-                                  onTap:
-                                      _reminderEnabled
-                                          ? _showTimePickerDialog
-                                          : null,
-                                ),
-                              ),
-                              _buildAnimatedCard(
-                                child: BlocBuilder<LocaleCubit, LocaleState>(
-                                  builder: (context, localeState) {
-                                    // Update selected language when locale changes
-                                    if (localeState is LocaleLoaded) {
-                                      final currentLanguage = context.read<LocaleCubit>().getCurrentLanguageName();
-                                      if (_selectedLanguage != currentLanguage) {
-                                        WidgetsBinding.instance.addPostFrameCallback((_) {
-                                          setState(() {
-                                            _selectedLanguage = currentLanguage;
-                                          });
-                                        });
-                                      }
-                                    }
-                                    return _buildListTile(
-                                      icon: Icons.language,
-                                      title: AppLocalizations.of(context)!.language,
-                                      subtitle: _selectedLanguage,
-                                      themeColor:
-                                          themeState.currentTheme.primaryColor,
-                                      onTap: _showLanguageDialog,
-                                    );
-                                  },
-                                ),
-                              ),
-                              _buildSectionHeader(
-                                AppLocalizations.of(context)!.app,
-                                themeState.currentTheme.primaryColor,
-                              ),
-                              _buildAnimatedCard(
-                                child: _buildListTile(
-                                  icon: Icons.share,
-                                  title: AppLocalizations.of(context)!.shareApp,
-                                  subtitle: AppLocalizations.of(context)!.tellYourFriends,
-                                  themeColor:
-                                      themeState.currentTheme.primaryColor,
-                                  onTap:
-                                      () => Share.share(
-                                        AppLocalizations.of(context)!.shareAppMessage,
-                                      ),
-                                ),
-                              ),
-                              _buildAnimatedCard(
-                                child: _buildListTile(
-                                  icon: Icons.star_rate,
-                                  title: AppLocalizations.of(context)!.rateApp,
-                                  subtitle: AppLocalizations.of(context)!.leaveFeedback,
-                                  themeColor:
-                                      themeState.currentTheme.primaryColor,
-                                  onTap: () {},
-                                ),
-                              ),
-                              _buildSectionHeader(
-                                AppLocalizations.of(context)!.contact,
-                                themeState.currentTheme.primaryColor,
-                              ),
-                              _buildAnimatedCard(
-                                child: _buildListTile(
-                                  icon: Icons.contact_mail,
-                                  title: AppLocalizations.of(context)!.contactUs,
-                                  subtitle: AppLocalizations.of(context)!.getInTouch,
-                                  themeColor:
-                                      themeState.currentTheme.primaryColor,
-                                  onTap: () => context.push('/contactUs'),
-                                ),
-                              ),
-                              _buildAnimatedCard(
-                                child: _buildListTile(
-                                  icon: Icons.info,
-                                  title: AppLocalizations.of(context)!.aboutUs,
-                                  subtitle: AppLocalizations.of(context)!.learnMoreAboutUs,
-                                  themeColor:
-                                      themeState.currentTheme.primaryColor,
-                                  onTap: () {
-                                    context.push('/aboutUs');
-                                  },
-                                ),
-                              ),
-                              _buildSectionHeader(
-                                AppLocalizations.of(context)!.account,
-                                themeState.currentTheme.primaryColor,
-                              ),
-                              _buildAnimatedCard(
-                                child: _buildListTile(
-                                  icon: Icons.logout,
-                                  title: AppLocalizations.of(context)!.logOut,
-                                  subtitle: AppLocalizations.of(context)!.seeYouAgainSoon,
-                                  themeColor:
-                                      themeState.currentTheme.primaryColor,
-                                  titleColor:
-                                      themeState.currentTheme.primaryColor,
-                                  onTap: () {
-                                    // first navigate to splash then log out
-                                    // splash screen checkts the auth state
-                                    if (context.mounted) {
-                                      context.go('/splash');
-                                    }
-                                    AuthService().signOut();
-                                  },
-                                ),
-                              ),
-                              _buildAnimatedCard(
-                                color: Colors.red.withAlpha(
-                                  (0.1 * 255).toInt(),
-                                ),
-                                child: _buildListTile(
-                                  icon: Icons.delete_forever,
-                                  iconColor: Colors.red,
-                                  title: AppLocalizations.of(context)!.deleteAccount,
-                                  titleColor: Colors.red,
-                                  subtitle: AppLocalizations.of(context)!.permanentlyEraseData,
-                                  themeColor: Colors.red,
-                                  onTap: _confirmDeleteProfile,
-                                ),
-                              ),
-                              const SizedBox(height: 30),
-                            ],
+                            ),
                           ),
-                        ),
+                        ],
                       ),
-                    ]),
-                  ),
-                ],
-              );
-            },
-          );
-        },
+                    ),
+                  ],
+                );
+              },
+            );
+          },
+        ),
       ),
     );
   }
 
-  Widget _buildAnimatedCard({required Widget child, Color? color}) {
-    final theme = Theme.of(context);
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      decoration: BoxDecoration(
-        color: color ?? theme.cardColor,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withAlpha((0.05 * 255).toInt()),
-            blurRadius: 8,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: child,
-    );
-  }
-
-  Widget _buildSectionHeader(String title, Color themeColor) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 24, 20, 8),
-      child: Row(
+  Widget _errorView(AuthPalette p, String? message) {
+    return SafeArea(
+      child: Column(
         children: [
-          Text(
-            title.toUpperCase(),
-            style: TextStyle(
-              color: themeColor,
-              fontSize: 14,
-              fontWeight: FontWeight.bold,
-              letterSpacing: 1.5,
-            ),
-          ),
-          const SizedBox(width: 10),
+          _topBar(p, AppLocalizations.of(context)!),
           Expanded(
-            child: Container(
-              height: 1,
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    themeColor.withAlpha((0.5 * 255).toInt()),
-                    Colors.transparent,
+            child: Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.error_outline,
+                      color: AuthPalette.error,
+                      size: 44,
+                    ),
+                    const SizedBox(height: 14),
+                    Text(
+                      'Error: $message',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: p.text, fontSize: 15),
+                    ),
                   ],
                 ),
               ),
@@ -1400,73 +935,469 @@ class _SettingsScreenState extends State<SettingsScreen>
     );
   }
 
-  Widget _buildSwitchTile({
-    required IconData icon,
-    required String title,
-    required Color themeColor,
-    required bool value,
-    required Function(bool) onChanged,
-  }) {
-    final theme = Theme.of(context);
-    return SwitchListTile.adaptive(
-      secondary: Container(
-        padding: const EdgeInsets.all(10),
-        decoration: BoxDecoration(
-          color: themeColor.withAlpha((0.1 * 255).toInt()),
-          borderRadius: BorderRadius.circular(10),
+  /// Drifting particles behind the header, faded out so there is no seam.
+  Widget _particleHeader(AuthPalette p) {
+    final brand = brandOf(context);
+    return Positioned(
+      top: 0,
+      left: 0,
+      right: 0,
+      height: 320,
+      child: IgnorePointer(
+        child: ShaderMask(
+          blendMode: BlendMode.dstIn,
+          shaderCallback:
+              (rect) => const LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Colors.white, Colors.transparent],
+                stops: [0.25, 1.0],
+              ).createShader(rect),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      brand.withAlpha(p.isDark ? 70 : 28),
+                      Colors.transparent,
+                    ],
+                  ),
+                ),
+              ),
+              AnimatedBuilder(
+                animation: _particleAnimationController,
+                builder:
+                    (_, __) => CustomPaint(
+                      painter: ParticlesPainter(
+                        brand,
+                        _particleAnimationController.value,
+                      ),
+                    ),
+              ),
+            ],
+          ),
         ),
-        child: Icon(icon, color: themeColor, size: 24),
       ),
-      title: Text(title, style: theme.textTheme.titleMedium),
-      value: value,
-      onChanged: onChanged,
     );
   }
 
-  Widget _buildListTile({
+  Widget _topBar(AuthPalette p, AppLocalizations l10n) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+      child: Row(
+        children: [
+          ScreenBackButton(onTap: () => Navigator.of(context).pop()),
+          const SizedBox(width: 14),
+          Text(
+            l10n.settings,
+            style: TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.w800,
+              letterSpacing: -0.3,
+              color: p.text,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _profileHeader(
+    AuthPalette p,
+    ThemeState themeState,
+    UserProfileState state,
+  ) {
+    final brand = brandOf(context);
+    final loading = state.status == UserProfileStatus.loading;
+    final hasImage = _hasProfileImage(state, state.user);
+    return Padding(
+      padding: const EdgeInsets.only(top: 8, bottom: 8),
+      child: Column(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(3),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(color: brand.withAlpha(140), width: 2),
+            ),
+            child: CircleAvatar(
+              radius: 40,
+              backgroundColor: hasImage ? Colors.transparent : p.tileStart,
+              backgroundImage: _getProfileImage(state, state.user),
+              child:
+                  loading
+                      ? SizedBox(
+                        width: 22,
+                        height: 22,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: p.mutedText,
+                        ),
+                      )
+                      : !hasImage
+                      ? Text(
+                        userInitials(state.user?.displayName),
+                        style: TextStyle(
+                          fontSize: 30,
+                          fontWeight: FontWeight.w800,
+                          color: p.text,
+                        ),
+                      )
+                      : null,
+            ),
+          ),
+          const SizedBox(height: 14),
+          Text(
+            state.user?.displayName ?? 'User',
+            style: TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.w800,
+              letterSpacing: -0.3,
+              color: p.text,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            state.user?.email ?? '',
+            style: TextStyle(fontSize: 13.5, color: p.mutedText),
+          ),
+        ],
+      ),
+    );
+  }
+
+  List<Widget> _sections(
+    AuthPalette p,
+    AppLocalizations l10n,
+    ThemeState themeState,
+    UserProfileState state,
+  ) {
+    final brand = brandOf(context);
+    return [
+      _profileHeader(p, themeState, state),
+      _label(p, l10n.profile),
+      _group(p, [
+        _row(
+          p,
+          icon: Icons.person_outline_rounded,
+          title: l10n.editProfile,
+          subtitle: l10n.updatePersonalInfo,
+          onTap:
+              () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const ProfileScreen()),
+              ),
+        ),
+        _row(
+          p,
+          icon: Icons.tune_rounded,
+          title: l10n.yourFeed,
+          subtitle: l10n.yourFeedSubtitle,
+          onTap: () => context.push('/preferences'),
+        ),
+      ]),
+      _label(p, l10n.appearance),
+      _group(p, [
+        _switchRow(
+          p,
+          icon: Icons.dark_mode_outlined,
+          title: l10n.darkMode,
+          value: themeState.currentTheme.isDarkMode,
+          onChanged: (v) => context.read<ThemeCubit>().toggleDarkMode(v),
+        ),
+        _row(
+          p,
+          icon: Icons.palette_outlined,
+          title: l10n.appTheme,
+          subtitle: l10n.changeAppAccentColor,
+          trailing: Container(
+            width: 22,
+            height: 22,
+            decoration: BoxDecoration(
+              color: brand,
+              shape: BoxShape.circle,
+              border: Border.all(color: p.fieldBorderFilled, width: 2),
+            ),
+          ),
+          onTap: _showThemeColorPicker,
+        ),
+      ]),
+      _label(p, l10n.preferences),
+      _group(p, [
+        _row(
+          p,
+          icon: Icons.notifications_none_rounded,
+          title: l10n.pushNotifications,
+          subtitle: l10n.notifySettingsSubtitle,
+          onTap: () => context.push('/notification-settings'),
+        ),
+        _switchRow(
+          p,
+          icon: Icons.bookmark_add_outlined,
+          title: l10n.dailyBookmarkReminder,
+          value: _reminderEnabled,
+          onChanged: _toggleReminderEnabled,
+        ),
+        _row(
+          p,
+          icon: Icons.schedule_rounded,
+          title: l10n.reminderTime,
+          subtitle: _reminderTime,
+          enabled: _reminderEnabled,
+          onTap: _reminderEnabled ? _showTimePickerDialog : null,
+        ),
+        BlocBuilder<LocaleCubit, LocaleState>(
+          builder: (context, localeState) {
+            if (localeState is LocaleLoaded) {
+              final current =
+                  context.read<LocaleCubit>().getCurrentLanguageName();
+              if (_selectedLanguage != current) {
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  if (mounted) setState(() => _selectedLanguage = current);
+                });
+              }
+            }
+            return _row(
+              p,
+              icon: Icons.language_rounded,
+              title: l10n.language,
+              subtitle: _selectedLanguage,
+              onTap: _showLanguageDialog,
+            );
+          },
+        ),
+      ]),
+      _label(p, l10n.app),
+      _group(p, [
+        _row(
+          p,
+          icon: Icons.ios_share_rounded,
+          title: l10n.shareApp,
+          subtitle: l10n.tellYourFriends,
+          onTap: () => Share.share(l10n.shareAppMessage),
+        ),
+        _row(
+          p,
+          icon: Icons.star_outline_rounded,
+          title: l10n.rateApp,
+          subtitle: l10n.leaveFeedback,
+          onTap: () {},
+        ),
+      ]),
+      _label(p, l10n.contact),
+      _group(p, [
+        _row(
+          p,
+          icon: Icons.mail_outline_rounded,
+          title: l10n.contactUs,
+          subtitle: l10n.getInTouch,
+          onTap: () => context.push('/contactUs'),
+        ),
+        _row(
+          p,
+          icon: Icons.info_outline_rounded,
+          title: l10n.aboutUs,
+          subtitle: l10n.learnMoreAboutUs,
+          onTap: () => context.push('/aboutUs'),
+        ),
+      ]),
+      _label(p, l10n.account),
+      _group(p, [
+        _row(
+          p,
+          icon: Icons.logout_rounded,
+          title: l10n.logOut,
+          subtitle: l10n.seeYouAgainSoon,
+          onTap: () {
+            // Go to splash first; it checks the auth state after sign-out.
+            if (context.mounted) context.go('/splash');
+            AuthService().signOut();
+          },
+        ),
+        _row(
+          p,
+          icon: Icons.delete_outline_rounded,
+          title: l10n.deleteAccount,
+          subtitle: l10n.permanentlyEraseData,
+          danger: true,
+          onTap: _confirmDeleteProfile,
+        ),
+      ]),
+    ];
+  }
+
+  Widget _label(AuthPalette p, String text) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 24, 0, 10),
+      child: Text(
+        text.toUpperCase(),
+        style: TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w800,
+          letterSpacing: 1.4,
+          color: p.mutedText,
+        ),
+      ),
+    );
+  }
+
+  /// One panel holding several rows, split by hairline dividers.
+  Widget _group(AuthPalette p, List<Widget> rows) {
+    final children = <Widget>[];
+    for (var i = 0; i < rows.length; i++) {
+      if (i > 0) {
+        children.add(
+          Padding(
+            padding: const EdgeInsets.only(left: 70),
+            child: Divider(height: 1, thickness: 1, color: p.divider),
+          ),
+        );
+      }
+      children.add(rows[i]);
+    }
+    return Container(
+      decoration: BoxDecoration(
+        color: p.fieldFill,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: p.fieldBorder),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(children: children),
+    );
+  }
+
+  Widget _iconTile(
+    AuthPalette p,
+    IconData icon, {
+    bool danger = false,
+    bool enabled = true,
+  }) {
+    final color =
+        danger
+            ? AuthPalette.error
+            : enabled
+            ? brandOf(context)
+            : p.iconIdle;
+    return Container(
+      width: 40,
+      height: 40,
+      decoration: BoxDecoration(
+        color: color.withAlpha(31),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Icon(icon, size: 21, color: color),
+    );
+  }
+
+  Widget _row(
+    AuthPalette p, {
     required IconData icon,
     required String title,
-    required Color themeColor,
     String? subtitle,
-    Color? titleColor,
-    Color? iconColor,
-    Widget? trailingWidget,
+    Widget? trailing,
     VoidCallback? onTap,
+    bool danger = false,
+    bool enabled = true,
   }) {
-    final theme = Theme.of(context);
-    return ListTile(
-      leading: Container(
-        padding: const EdgeInsets.all(10),
-        decoration: BoxDecoration(
-          color: (iconColor ?? themeColor).withAlpha((0.1 * 255).toInt()),
-          borderRadius: BorderRadius.circular(10),
-        ),
-        child: Icon(icon, color: iconColor ?? themeColor, size: 24),
-      ),
-      title: Text(
-        title,
-        style: theme.textTheme.titleMedium?.copyWith(color: titleColor),
-      ),
-      subtitle:
-          subtitle != null
-              ? Text(
-                subtitle,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.onSurface.withAlpha(
-                    (0.7 * 255).toInt(),
-                  ),
-                ),
-              )
-              : null,
-      trailing:
-          trailingWidget ??
-          Icon(
-            Icons.arrow_forward_ios,
-            color: theme.colorScheme.onSurface.withAlpha((0.4 * 255).toInt()),
-            size: 16,
-          ),
+    final titleColor =
+        danger
+            ? AuthPalette.error
+            : enabled
+            ? p.text
+            : p.mutedText;
+    return InkWell(
       onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        child: Row(
+          children: [
+            _iconTile(p, icon, danger: danger, enabled: enabled),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: titleColor,
+                    ),
+                  ),
+                  if (subtitle != null) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      style: TextStyle(fontSize: 12.5, color: p.mutedText),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            trailing ??
+                Icon(Icons.chevron_right_rounded, size: 20, color: p.iconIdle),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _switchRow(
+    AuthPalette p, {
+    required IconData icon,
+    required String title,
+    required bool value,
+    required Future<void> Function(bool) onChanged,
+  }) {
+    return InkWell(
+      onTap: () => onChanged(!value),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        child: Row(
+          children: [
+            _iconTile(p, icon),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Text(
+                title,
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                  color: p.text,
+                ),
+              ),
+            ),
+            Switch.adaptive(
+              value: value,
+              onChanged: (v) => onChanged(v),
+              trackColor: WidgetStateProperty.resolveWith(
+                (states) =>
+                    states.contains(WidgetState.selected)
+                        ? brandOf(context)
+                        : p.track,
+              ),
+              trackOutlineColor: WidgetStateProperty.resolveWith(
+                (states) =>
+                    states.contains(WidgetState.selected)
+                        ? Colors.transparent
+                        : p.fieldBorderFilled,
+              ),
+              thumbColor: WidgetStateProperty.resolveWith(
+                (states) =>
+                    states.contains(WidgetState.selected)
+                        ? onBrand
+                        : p.iconIdle,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
-
