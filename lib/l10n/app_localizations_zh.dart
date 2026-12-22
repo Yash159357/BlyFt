@@ -860,6 +860,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get feedStateNone => 'Not set';
 
   @override
+  String get searchState => 'Search your state';
+
+  @override
+  String get noMatchingState => 'No matching state';
+
+  @override
   String get feedTopics => 'Topics you follow';
 
   @override

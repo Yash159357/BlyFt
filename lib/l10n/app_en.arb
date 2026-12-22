@@ -1154,6 +1154,8 @@
   "feedLanguagesHint": "Choose up to 6",
   "feedState": "Your state",
   "feedStateNone": "Not set",
+  "searchState": "Search your state",
+  "noMatchingState": "No matching state",
   "feedTopics": "Topics you follow",
   "feedTopicsHint": "Pick 3 or more for a better feed",
   "continueLabel": "Continue",

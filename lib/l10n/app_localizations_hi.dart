@@ -883,6 +883,12 @@ class AppLocalizationsHi extends AppLocalizations {
   String get feedStateNone => 'चुना नहीं गया';
 
   @override
+  String get searchState => 'अपना राज्य खोजें';
+
+  @override
+  String get noMatchingState => 'कोई राज्य नहीं मिला';
+
+  @override
   String get feedTopics => 'आपके विषय';
 
   @override

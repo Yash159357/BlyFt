@@ -1786,6 +1786,18 @@ abstract class AppLocalizations {
   /// **'Not set'**
   String get feedStateNone;
 
+  /// No description provided for @searchState.
+  ///
+  /// In en, this message translates to:
+  /// **'Search your state'**
+  String get searchState;
+
+  /// No description provided for @noMatchingState.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching state'**
+  String get noMatchingState;
+
   /// No description provided for @feedTopics.
   ///
   /// In en, this message translates to:

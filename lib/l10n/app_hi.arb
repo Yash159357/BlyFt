@@ -358,6 +358,8 @@
   "feedLanguagesHint": "अधिकतम 6 चुनें",
   "feedState": "आपका राज्य",
   "feedStateNone": "चुना नहीं गया",
+  "searchState": "अपना राज्य खोजें",
+  "noMatchingState": "कोई राज्य नहीं मिला",
   "feedTopics": "आपके विषय",
   "feedTopicsHint": "बेहतर फ़ीड के लिए 3 या अधिक चुनें",
   "continueLabel": "जारी रखें",
