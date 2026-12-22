@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:blyft/controller/bloc/bookmark_bloc/bookmark_bloc.dart';
 import 'package:blyft/controller/bloc/bookmark_bloc/bookmark_event.dart';
 import 'package:blyft/controller/bloc/bookmark_bloc/bookmark_state.dart';
@@ -24,6 +26,7 @@ import '../common_widgets/tutorial_overlay_widget.dart';
 import '../../controller/services/backend_service.dart';
 import 'package:blyft/controller/services/event_tracker.dart';
 import 'package:blyft/controller/services/preferences_repository.dart';
+import 'package:blyft/controller/services/push_service.dart';
 
 class HomeScreen extends StatelessWidget {
   final NewsCategory category;
@@ -98,6 +101,13 @@ class _HomeScreenContentState extends State<_HomeScreenContent> {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await _maybeOnboard();
       if (!mounted) return;
+      PushService.instance.flushPending();
+      // Ask for notification permission once the user is in (not on first launch).
+      unawaited(
+        PushService.instance.registerIfSignedIn(
+          lang: Localizations.localeOf(context).languageCode,
+        ),
+      );
       final shouldShow = await TutorialService.shouldShowHomeScreenTutorial();
       if (shouldShow && mounted) {
         await Future.delayed(

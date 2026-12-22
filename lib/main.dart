@@ -1,5 +1,6 @@
 import 'package:blyft/views/inner_screens/feed_preferences_screen.dart';
 import 'package:blyft/controller/services/event_tracker.dart';
+import 'package:blyft/controller/services/push_service.dart';
 import 'package:blyft/views/inner_screens/about_screen.dart';
 import 'package:blyft/views/inner_screens/contact_screen.dart';
 import 'package:flutter/material.dart';
@@ -440,6 +441,18 @@ void main() async {
 
     // Reading signals for the personalised feed (batched, flushed on pause).
     EventTracker.instance.start();
+
+    // Push notifications: taps open the article (or For You).
+    PushService.instance.onOpen = (target) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (target.route == 'article' && target.articleId != null) {
+          _routes.push('/share?id=${target.articleId}');
+        } else {
+          _routes.go('/home/${NewsCategory.forYou.index}');
+        }
+      });
+    };
+    await PushService.instance.start();
 
     Log.d("[Main][main]: Initializing notification service");
     final notificationService = NotificationService();
