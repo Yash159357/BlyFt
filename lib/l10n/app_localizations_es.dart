@@ -1073,4 +1073,13 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get verificationCode => 'Verification code';
+
+  @override
+  String get sendCodeLink => 'Send code';
+
+  @override
+  String get sendingCode => 'Sending code…';
+
+  @override
+  String get didntGetCode => 'Didn\'t get the code?';
 }

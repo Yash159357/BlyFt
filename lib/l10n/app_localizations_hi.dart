@@ -1065,4 +1065,13 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get verificationCode => 'सत्यापन कोड';
+
+  @override
+  String get sendCodeLink => 'कोड भेजें';
+
+  @override
+  String get sendingCode => 'कोड भेज रहे हैं…';
+
+  @override
+  String get didntGetCode => 'कोड नहीं मिला?';
 }

@@ -68,7 +68,10 @@
     "newCodeSent",
     "couldNotSendCode",
     "couldNotVerifyCode",
-    "verificationCode"
+    "verificationCode",
+    "sendCodeLink",
+    "sendingCode",
+    "didntGetCode"
   ],
 
   "es": [
@@ -140,7 +143,10 @@
     "newCodeSent",
     "couldNotSendCode",
     "couldNotVerifyCode",
-    "verificationCode"
+    "verificationCode",
+    "sendCodeLink",
+    "sendingCode",
+    "didntGetCode"
   ],
 
   "fr": [
@@ -212,7 +218,10 @@
     "newCodeSent",
     "couldNotSendCode",
     "couldNotVerifyCode",
-    "verificationCode"
+    "verificationCode",
+    "sendCodeLink",
+    "sendingCode",
+    "didntGetCode"
   ],
 
   "it": [
@@ -284,7 +293,10 @@
     "newCodeSent",
     "couldNotSendCode",
     "couldNotVerifyCode",
-    "verificationCode"
+    "verificationCode",
+    "sendCodeLink",
+    "sendingCode",
+    "didntGetCode"
   ],
 
   "ja": [
@@ -356,7 +368,10 @@
     "newCodeSent",
     "couldNotSendCode",
     "couldNotVerifyCode",
-    "verificationCode"
+    "verificationCode",
+    "sendCodeLink",
+    "sendingCode",
+    "didntGetCode"
   ],
 
   "ru": [
@@ -428,7 +443,10 @@
     "newCodeSent",
     "couldNotSendCode",
     "couldNotVerifyCode",
-    "verificationCode"
+    "verificationCode",
+    "sendCodeLink",
+    "sendingCode",
+    "didntGetCode"
   ],
 
   "zh": [
@@ -500,6 +518,9 @@
     "newCodeSent",
     "couldNotSendCode",
     "couldNotVerifyCode",
-    "verificationCode"
+    "verificationCode",
+    "sendCodeLink",
+    "sendingCode",
+    "didntGetCode"
   ]
 }

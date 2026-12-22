@@ -1224,5 +1224,8 @@
   "newCodeSent": "A new code is on its way",
   "couldNotSendCode": "Couldn't send the code. Please try again.",
   "couldNotVerifyCode": "Couldn't check the code. Please try again.",
-  "verificationCode": "Verification code"
+  "verificationCode": "Verification code",
+  "sendCodeLink": "Send code",
+  "sendingCode": "Sending code…",
+  "didntGetCode": "Didn't get the code?"
 }

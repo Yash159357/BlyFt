@@ -242,19 +242,28 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
       return;
     }
     FocusScope.of(context).unfocus();
-    setState(() => _isLoading = true);
+    // The code boxes open right away (and take the keyboard) while the
+    // email is being sent; if sending fails we go back to the email.
+    setState(() {
+      _isLoading = true;
+      if (!resend) {
+        _step = _ResetStep.code;
+        _otpController.clear();
+        _otpStatus = OtpStatus.idle;
+        _otpError = null;
+      }
+    });
     try {
       await AuthService().forgotPassword(email: _emailController.text);
       if (!mounted) return;
-      _otpController.clear();
-      setState(() {
-        _isLoading = false;
-        _step = _ResetStep.code;
-        _otpStatus = OtpStatus.idle;
-        _otpError = null;
-      });
+      setState(() => _isLoading = false);
       _startResendTimer();
       if (resend) {
+        _otpController.clear();
+        setState(() {
+          _otpStatus = OtpStatus.idle;
+          _otpError = null;
+        });
         _toast(
           AppLocalizations.of(context)!.newCodeSent,
           icon: Icons.check_circle_rounded,
@@ -263,8 +272,11 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
       }
     } catch (e) {
       if (!mounted) return;
-      setState(() => _isLoading = false);
       HapticFeedback.heavyImpact();
+      setState(() {
+        _isLoading = false;
+        if (!resend) _step = _ResetStep.email;
+      });
       _toast(
         _messageOf(e, AppLocalizations.of(context)!.couldNotSendCode),
         icon: Icons.error_rounded,
@@ -660,8 +672,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
 
   Widget _buildEmailSection() {
     final l10n = AppLocalizations.of(context)!;
-    final editable = _step == _ResetStep.email;
-    final canResend = _remainingSeconds == 0 && !_isLoading;
+    final editable = _step == _ResetStep.email && !_isLoading;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -685,66 +696,83 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
             },
           ),
         ),
-        const SizedBox(height: 16),
-        if (editable)
-          SizedBox(
-            width: double.infinity,
-            height: 48,
-            child: EnhancedButton(
-              onPressed: _emailValid && !_isLoading ? _sendCode : null,
-              isLoading: _isLoading,
-              text: l10n.sendCode,
-              enabled: _emailValid,
-            ),
-          )
-        else if (_step == _ResetStep.code)
-          // The code was sent: resend / change email sit right under the email.
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Flexible(
-                child:
-                    canResend
-                        ? AuthLink(
-                          padding: const EdgeInsets.symmetric(vertical: 8),
-                          onTap: () => _sendCode(resend: true),
-                          child: Text(
-                            l10n.resendCode,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              color: _p.accent,
-                              fontWeight: FontWeight.w700,
-                              fontSize: 13,
-                            ),
-                          ),
-                        )
-                        : Text(
-                          l10n.resendCodeIn(_remainingLabel),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(color: _p.mutedText, fontSize: 13),
-                        ),
-              ),
-              const SizedBox(width: 12),
-              Flexible(
-                child: AuthLink(
-                  padding: const EdgeInsets.symmetric(vertical: 8),
-                  onTap: _useDifferentEmail,
-                  child: Text(
-                    l10n.useDifferentEmail,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: _p.mutedText,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ),
-            ],
+        const SizedBox(height: 4),
+        _buildSendLine(),
+      ],
+    );
+  }
+
+  /// One line under the email: "Send code" first, then "Didn't get the code?
+  /// Resend code" (with a countdown) once it has been sent.
+  Widget _buildSendLine() {
+    final l10n = AppLocalizations.of(context)!;
+    final muted = TextStyle(color: _p.mutedText, fontSize: 13);
+    final link = TextStyle(
+      color: _p.accent,
+      fontWeight: FontWeight.w700,
+      fontSize: 13,
+    );
+
+    Widget left;
+    if (_isLoading) {
+      left = Text(l10n.sendingCode, style: muted);
+    } else if (_step == _ResetStep.email) {
+      left =
+          _emailValid
+              ? AuthLink(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                onTap: _sendCode,
+                child: Text(l10n.sendCodeLink, style: link),
+              )
+              : Text(
+                l10n.sendCodeLink,
+                style: muted.copyWith(fontWeight: FontWeight.w700),
+              );
+    } else if (_remainingSeconds > 0) {
+      left = Text(
+        '${l10n.didntGetCode} ${l10n.resendCodeIn(_remainingLabel)}',
+        style: muted,
+      );
+    } else {
+      left = AuthLink(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        onTap: () => _sendCode(resend: true),
+        child: Text.rich(
+          TextSpan(
+            text: '${l10n.didntGetCode} ',
+            style: muted,
+            children: [TextSpan(text: l10n.resendCode, style: link)],
           ),
+        ),
+      );
+    }
+
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Flexible(
+          child: DefaultTextStyle.merge(
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            child: left,
+          ),
+        ),
+        if (_step == _ResetStep.code) ...[
+          const SizedBox(width: 12),
+          AuthLink(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            onTap: _useDifferentEmail,
+            child: Text(
+              l10n.useDifferentEmail,
+              maxLines: 1,
+              style: TextStyle(
+                color: _p.mutedText,
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ],
       ],
     );
   }

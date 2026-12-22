@@ -13,6 +13,8 @@ void main() {
   const goodCode = '123456';
   late List<String> calls;
   late Map<String, dynamic> lastResetBody;
+  var sendDelay = Duration.zero;
+  var sendStatus = 200;
   var wentToLogin = 0;
 
   http.Response json(int status, Map<String, dynamic> body) => http.Response(
@@ -27,7 +29,13 @@ void main() {
     final body = jsonDecode(request.body) as Map<String, dynamic>;
     switch (path) {
       case 'forgot-password':
-        return json(200, {'success': true});
+        if (sendDelay > Duration.zero) await Future.delayed(sendDelay);
+        return sendStatus == 200
+            ? json(200, {'success': true})
+            : json(sendStatus, {
+              'success': false,
+              'message': 'User not found with this email',
+            });
       case 'verify-reset-otp':
         return body['token'] == goodCode
             ? json(200, {'success': true})
@@ -47,6 +55,8 @@ void main() {
     testWidgets(name, (tester) async {
       calls = [];
       wentToLogin = 0;
+      sendDelay = Duration.zero;
+      sendStatus = 200;
       SharedPreferences.setMockInitialValues({});
       await tester.binding.setSurfaceSize(const Size(430, 932));
       // The test font is wider than the real one, so the header overflows.
@@ -75,7 +85,7 @@ void main() {
   Future<void> sendCodeFor(WidgetTester t) async {
     await t.enterText(find.byType(TextFormField).first, 'a@b.com');
     await t.pump();
-    await t.tap(find.text('SEND CODE'));
+    await t.tap(find.text('Send code'));
     await t.pump(const Duration(milliseconds: 100));
     await t.pump(const Duration(milliseconds: 400));
   }
@@ -118,7 +128,7 @@ void main() {
     expect(locked(t, 'lock-password'), isTrue);
 
     // A locked field ignores typing, and Send code needs a valid email.
-    await t.tap(find.text('SEND CODE'));
+    await t.tap(find.text('Send code'));
     await t.pump();
     expect(calls, isEmpty, reason: 'disabled until the email is valid');
     await t.tap(find.text('RESET PASSWORD'), warnIfMissed: false);
@@ -136,7 +146,44 @@ void main() {
     expect(locked(t, 'lock-email'), isTrue);
     expect(locked(t, 'lock-code'), isFalse);
     expect(locked(t, 'lock-password'), isTrue);
-    expect(find.text('SEND CODE'), findsNothing);
+    expect(find.text('Send code'), findsNothing);
+  });
+
+  flowTest('the code boxes open the moment Send code is tapped', (t) async {
+    sendDelay = const Duration(seconds: 2);
+    await t.enterText(find.byType(TextFormField).first, 'a@b.com');
+    await t.pump();
+    await t.tap(find.text('Send code'));
+    await t.pump(const Duration(milliseconds: 100));
+
+    // The email is still being sent, but the boxes are already usable.
+    expect(find.text('Sending code…'), findsOneWidget);
+    expect(locked(t, 'lock-code'), isFalse);
+    expect(locked(t, 'lock-email'), isTrue);
+
+    await t.pump(const Duration(seconds: 3));
+    expect(find.text('Sending code…'), findsNothing);
+    expect(
+      find.textContaining("Didn't get the code?", findRichText: true),
+      findsOneWidget,
+    );
+  });
+
+  flowTest('if sending fails we go back to the email with a message', (
+    t,
+  ) async {
+    sendStatus = 404;
+    await t.enterText(find.byType(TextFormField).first, 'a@b.com');
+    await t.pump();
+    await t.tap(find.text('Send code'));
+    await t.pump(const Duration(milliseconds: 100));
+    await t.pump(const Duration(milliseconds: 300));
+
+    expect(find.text('User not found with this email'), findsOneWidget);
+    expect(locked(t, 'lock-email'), isFalse);
+    expect(locked(t, 'lock-code'), isTrue);
+    expect(find.text('Send code'), findsOneWidget);
+    await t.pump(const Duration(seconds: 5)); // let the toast go
   });
 
   flowTest('step 2 shows the code boxes with a resend countdown', (t) async {
@@ -146,11 +193,17 @@ void main() {
       find.text('Enter the 6-digit code we sent to a@b.com'),
       findsOneWidget,
     );
-    expect(find.text('Resend code in 0:30'), findsOneWidget);
-    expect(find.text('Resend code'), findsNothing);
+    expect(
+      find.text("Didn't get the code? Resend code in 0:30"),
+      findsOneWidget,
+    );
 
     await t.pump(const Duration(seconds: 31));
-    expect(find.text('Resend code'), findsOneWidget);
+    expect(
+      find.textContaining('Resend code', findRichText: true),
+      findsOneWidget,
+    );
+    expect(find.textContaining('0:30'), findsNothing);
   });
 
   flowTest('the code is checked by itself on the 6th digit, once', (t) async {
@@ -216,7 +269,7 @@ void main() {
     await t.tap(find.text('Use a different email'));
     await t.pump(const Duration(milliseconds: 400));
     expect(find.text('Reset Password'), findsOneWidget);
-    expect(find.text('SEND CODE'), findsOneWidget);
+    expect(find.text('Send code'), findsOneWidget);
     expect(locked(t, 'lock-email'), isFalse);
     expect(locked(t, 'lock-code'), isTrue);
   });
