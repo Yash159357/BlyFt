@@ -331,7 +331,7 @@ class SplashScreenState extends State<SplashScreen>
           scale: _logoScale.value * _pulseAnim.value,
           child: Transform.rotate(
             angle: _logoRotation.value * math.pi,
-            child: const BlyftLogoTile(size: 130),
+            child: const BlyFtLogoTile(size: 130),
           ),
         );
       },
@@ -346,7 +346,7 @@ class SplashScreenState extends State<SplashScreen>
         child: Column(
           children: [
             Text(
-              AppLocalizations.of(context)!.appTitle.toUpperCase(),
+              AppLocalizations.of(context)!.appTitle,
               style: TextStyle(
                 fontSize: 36,
                 fontWeight: FontWeight.w800,

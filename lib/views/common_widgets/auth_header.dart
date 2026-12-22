@@ -104,7 +104,7 @@ class _AnimatedHeaderState extends State<AnimatedHeader> with TickerProviderStat
                         onTap: () {
                           _logger.i('Logo tapped - ANIMATED_HEADER');
                         },
-                        child: BlyftLogoTile(logoAssetPath: widget.logoAssetPath),
+                        child: BlyFtLogoTile(logoAssetPath: widget.logoAssetPath),
                       ),
                     );
                   },
@@ -146,8 +146,8 @@ class _AnimatedHeaderState extends State<AnimatedHeader> with TickerProviderStat
 
 /// The app logo: white mark on the navy (dark) / graphite (light) tile.
 /// Shared by the sign-in header and the splash screen so they always match.
-class BlyftLogoTile extends StatelessWidget {
-  const BlyftLogoTile({super.key, this.size = 100, this.logoAssetPath});
+class BlyFtLogoTile extends StatelessWidget {
+  const BlyFtLogoTile({super.key, this.size = 100, this.logoAssetPath});
 
   final double size;
   final String? logoAssetPath;

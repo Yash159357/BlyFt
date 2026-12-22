@@ -595,7 +595,7 @@ class MyApp extends StatelessWidget {
             if (localeState is LocaleLoaded) appLocale = localeState.locale;
 
             return MaterialApp.router(
-              title: 'Brevity',
+              title: 'BlyFt',
               debugShowCheckedModeBanner: false,
               routerConfig: _routes,
               // Apply dynamic theme from ThemeCubit

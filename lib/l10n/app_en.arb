@@ -1,6 +1,6 @@
 {
   "@@locale": "en",
-  "appTitle": "Blyft",
+  "appTitle": "BlyFt",
   "@appTitle": {
     "description": "The title of the application"
   },
@@ -400,7 +400,7 @@
   "@language": {
     "description": "Language setting"
   },
-  "welcomeToBrevity": "Welcome to\nBrevity",
+  "welcomeToBrevity": "Welcome to\nBlyFt",
   "@welcomeToBrevity": {
     "description": "Intro screen welcome title"
   },
@@ -536,7 +536,7 @@
   "@createAccount": {
     "description": "Create account title"
   },
-  "joinBrevityCommunity": "Join the Blyft community",
+  "joinBrevityCommunity": "Join the BlyFt community",
   "@joinBrevityCommunity": {
     "description": "Create account subtitle"
   },
@@ -632,7 +632,7 @@
   "@welcomeBack": {
     "description": "Login screen title"
   },
-  "signInToAccount": "Sign in to your Blyft account",
+  "signInToAccount": "Sign in to your BlyFt account",
   "@signInToAccount": {
     "description": "Login screen subtitle"
   },
@@ -902,7 +902,7 @@
   "@checkYourEmailToContinue": {
     "description": "Email verification subtitle"
   },
-  "activateYourBrevityAccount": "Activate your Blyft account",
+  "activateYourBrevityAccount": "Activate your BlyFt account",
   "@activateYourBrevityAccount": {
     "description": "Alternative email verification subtitle"
   },
