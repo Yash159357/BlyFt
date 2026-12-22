@@ -1,17 +1,16 @@
+import 'package:blyft/models/article_model.dart';
+import 'package:blyft/views/auth/auth_palette.dart';
+import 'package:blyft/views/common_widgets/onboarding_kit.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
-import 'package:logger/logger.dart';
 import 'package:blyft/controller/bloc/bookmark_bloc/bookmark_bloc.dart';
 import 'package:blyft/controller/bloc/bookmark_bloc/bookmark_state.dart';
-import 'package:blyft/controller/cubit/theme/theme_cubit.dart';
-import 'package:blyft/models/article_model.dart';
 
-// Created a global logger instance
-final Logger _logger = Logger();
-
-
+/// A saved or searched article: thumbnail, source, title and one action.
+/// Flat panel in the same palette as the sign-in screens.
 class ArticleListItem extends StatelessWidget {
   final Article article;
   final VoidCallback onTap;
@@ -30,268 +29,167 @@ class ArticleListItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    _logger.i(
-      'Build method started for article: ${article.title} - ARTICLE_LIST_ITEM',
-    );
+    final p = AuthPalette.of(context);
+    final brand = brandOf(context);
 
-    final currentTheme = context.read<ThemeCubit>().currentTheme;
-
-    _logger.d('Theme loaded: ${currentTheme.primaryColor} - ARTICLE_LIST_ITEM');
-
-    return GestureDetector(
-      onTap: () {
-        _logger.i(
-          'Article container tapped: ${article.title} - ARTICLE_LIST_ITEM',
-        );
-        onTap();
-      },
-      child: Container(
-        height: 120,
-        margin: const EdgeInsets.only(bottom: 16),
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              currentTheme.primaryColor.withAlpha(70),
-              currentTheme.primaryColor.withAlpha(10),
-            ],
-          ),
-          borderRadius: BorderRadius.circular(16),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withAlpha(40),
-              blurRadius: 10,
-              offset: const Offset(0, 4),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Material(
+        color: p.fieldFill,
+        borderRadius: BorderRadius.circular(18),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(18),
+          onTap: onTap,
+          child: Container(
+            height: 112,
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: p.fieldBorder),
             ),
-          ],
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(16),
-          child: Row(
-            children: [
-              SizedBox(
-                width: 110,
-                height: 120,
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    CachedNetworkImage(
+            child: Row(
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: SizedBox(
+                    width: 92,
+                    height: 92,
+                    child: CachedNetworkImage(
                       imageUrl: article.urlToImage,
                       fit: BoxFit.cover,
-                      placeholder: (context, url) {
-                        _logger.d(
-                          'Loading image for article: ${article.title} - ARTICLE_LIST_ITEM',
-                        );
-                        return Container(
-                          color: const Color(0xFF2A303A),
-                          child: Center(
-                            child: CircularProgressIndicator(
-                              color: currentTheme.primaryColor,
-                              strokeWidth: 2,
+                      placeholder:
+                          (_, __) => Container(
+                            color: p.track,
+                            child: Center(
+                              child: SizedBox(
+                                width: 20,
+                                height: 20,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: p.mutedText,
+                                ),
+                              ),
                             ),
                           ),
-                        );
-                      },
-                      errorWidget: (context, url, error) {
-                        _logger.w(
-                          'Failed to load image for article: ${article.title}, Error: $error - ARTICLE_LIST_ITEM',
-                        );
-                        return Container(
-                          color: const Color(0xFF2A303A),
-                          child: const Icon(
-                            Icons.image_not_supported_outlined,
-                            color: Colors.white54,
-                            size: 40,
+                      errorWidget:
+                          (_, __, ___) => Container(
+                            color: p.track,
+                            child: Icon(
+                              Icons.image_not_supported_outlined,
+                              color: p.iconIdle,
+                              size: 28,
+                            ),
                           ),
-                        );
-                      },
                     ),
-                    Container(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.centerLeft,
-                          end: Alignment.centerRight,
-                          colors: [
-                            Colors.black.withAlpha(110),
-                            Colors.transparent,
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
-              ),
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.all(12),
+                const SizedBox(width: 12),
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
                     children: [
                       Row(
                         children: [
-                          GestureDetector(
-                            onTap: () {
-                              _logger.i(
-                                'Source name tapped: ${article.sourceName} - ARTICLE_LIST_ITEM',
-                              );
-                            },
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 6,
-                                vertical: 3,
-                              ),
-                              decoration: BoxDecoration(
-                                color: currentTheme.primaryColor.withAlpha(40),
-                                borderRadius: BorderRadius.circular(4),
-                              ),
-                              child: Text(
-                                article.sourceName.toUpperCase(),
-                                style: TextStyle(
-                                  color: currentTheme.primaryColor,
-                                  fontSize: 9,
-                                  fontWeight: FontWeight.bold,
-                                  letterSpacing: 0,
-                                ),
+                          Flexible(
+                            child: Text(
+                              article.sourceName.toUpperCase(),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: brand,
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: 0.8,
                               ),
                             ),
                           ),
-                          const Spacer(),
+                          const SizedBox(width: 8),
                           Text(
                             DateFormat('MMM d').format(article.publishedAt),
-                            style: TextStyle(
-                              color: Colors.white.withAlpha(150),
-                              fontSize: 10,
-                            ),
+                            style: TextStyle(color: p.mutedText, fontSize: 11),
                           ),
                         ],
                       ),
-                      const SizedBox(height: 8),
-                      // Title
+                      const SizedBox(height: 6),
                       Expanded(
-                        child: GestureDetector(
-                          onTap: () {
-                            _logger.i(
-                              'Article title tapped: ${article.title} - ARTICLE_LIST_ITEM',
-                            );
-                            onTap();
-                          },
-                          child: Text(
-                            article.title,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                              color: Colors.white,
-                              height: 1.2,
-                            ),
+                        child: Text(
+                          article.title,
+                          maxLines: 3,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                            height: 1.25,
+                            color: p.text,
                           ),
                         ),
-                      ),
-                      // Action row
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          // Read button
-                          TextButton(
-                            style: TextButton.styleFrom(
-                              foregroundColor: Colors.white70,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 4,
-                              ),
-                              minimumSize: const Size(0, 24),
-                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                              textStyle: const TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                            onPressed: () {
-                              _logger.i(
-                                'Read Article button pressed for: ${article.title} - ARTICLE_LIST_ITEM',
-                              );
-                              onTap();
-                            },
-                            child: const Text('Read Article'),
-                          ),
-                          // Bookmark button
-                          if (showBookmark)
-                            BlocBuilder<BookmarkBloc, BookmarkState>(
-                              builder: (context, state) {
-                                final isBookmarked =
-                                    state is BookmarksLoaded &&
-                                    state.bookmarks.any(
-                                      (a) => a.url == article.url,
-                                    );
-
-                                _logger.d(
-                                  'Bookmark state for ${article.title}: ${isBookmarked ? "bookmarked" : "not bookmarked"} - ARTICLE_LIST_ITEM',
-                                );
-
-                                return SizedBox(
-                                  width: 28,
-                                  height: 28,
-                                  child: IconButton(
-                                    icon: Icon(
-                                      isBookmarked
-                                          ? Icons.bookmark
-                                          : Icons.bookmark_add_outlined,
-                                      size: 20,
-                                    ),
-                                    padding: EdgeInsets.zero,
-                                    style: IconButton.styleFrom(
-                                      backgroundColor: currentTheme.primaryColor
-                                          .withAlpha(isBookmarked ? 40 : 10),
-                                      foregroundColor:
-                                          isBookmarked
-                                              ? currentTheme.primaryColor
-                                              : Colors.white70,
-                                    ),
-                                    onPressed: () {
-                                      _logger.i(
-                                        'Bookmark button pressed for: ${article.title}, Action: ${isBookmarked ? "Remove bookmark" : "Add bookmark"} - ARTICLE_LIST_ITEM',
-                                      );
-                                      onSide();
-                                    },
-                                    tooltip: 'Bookmark',
-                                  ),
-                                );
-                              },
-                            ),
-                          if (showRemove)
-                            SizedBox(
-                              width: 28,
-                              height: 28,
-                              child: IconButton(
-                                icon: const Icon(Icons.close, size: 20),
-                                padding: EdgeInsets.zero,
-                                style: IconButton.styleFrom(
-                                  backgroundColor: const Color(0xFF353A47),
-                                  foregroundColor: const Color(0xFFFF5252),
-                                ),
-                                onPressed: () {
-                                  _logger.i(
-                                    'Remove button pressed for: ${article.title} - ARTICLE_LIST_ITEM',
-                                  );
-                                  onSide();
-                                },
-                                tooltip: 'Remove',
-                              ),
-                            ),
-                        ],
                       ),
                     ],
                   ),
                 ),
-              ),
-            ],
+                if (showBookmark || showRemove) ...[
+                  const SizedBox(width: 6),
+                  Align(
+                    alignment: Alignment.bottomCenter,
+                    child:
+                        showBookmark
+                            ? _bookmarkButton(context, p, brand)
+                            : _iconAction(
+                              p,
+                              icon: Icons.close_rounded,
+                              color: AuthPalette.error,
+                              tooltip: 'Remove',
+                            ),
+                  ),
+                ],
+              ],
+            ),
           ),
         ),
       ),
     );
   }
-}
 
+  Widget _bookmarkButton(BuildContext context, AuthPalette p, Color brand) {
+    return BlocBuilder<BookmarkBloc, BookmarkState>(
+      builder: (context, state) {
+        final saved =
+            state is BookmarksLoaded &&
+            state.bookmarks.any((a) => a.url == article.url);
+        return _iconAction(
+          p,
+          icon: saved ? Icons.bookmark_rounded : Icons.bookmark_add_outlined,
+          color: saved ? brand : p.iconIdle,
+          tooltip: 'Bookmark',
+        );
+      },
+    );
+  }
+
+  Widget _iconAction(
+    AuthPalette p, {
+    required IconData icon,
+    required Color color,
+    required String tooltip,
+  }) {
+    return Tooltip(
+      message: tooltip,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(10),
+        onTap: () {
+          HapticFeedback.selectionClick();
+          onSide();
+        },
+        child: Container(
+          width: 34,
+          height: 34,
+          decoration: BoxDecoration(
+            color: color.withAlpha(28),
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Icon(icon, size: 19, color: color),
+        ),
+      ),
+    );
+  }
+}
