@@ -6,13 +6,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:blyft/l10n/app_localizations.dart';
-
-// Enhanced Palette - matching login screen
-const Color bgStart = Color(0xFF070B14);
-const Color bgEnd = Color(0xFF0E1624);
-const Color primaryA = Color(0xFF3D4DFF);
-const Color primaryB = Color(0xFF29C0FF);
-const Color mutedText = Color(0xFF9AA8BF);
+import 'package:blyft/views/auth/auth_palette.dart';
+import 'package:blyft/views/common_widgets/auth_header.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -122,7 +117,6 @@ class SplashScreenState extends State<SplashScreen>
           radius: random.nextDouble() * 3 + 1,
           speed: random.nextDouble() * 0.3 + 0.1,
           opacity: random.nextDouble() * 0.6 + 0.2,
-          color: i % 3 == 0 ? primaryA : primaryB,
           angle: random.nextDouble() * 2 * math.pi,
         ),
       );
@@ -156,14 +150,17 @@ class SplashScreenState extends State<SplashScreen>
 
     // Delay for logo animation
     await Future.delayed(const Duration(milliseconds: 400));
+    if (!mounted) return;
     _logoController.forward();
 
     // Delay for text animation
     await Future.delayed(const Duration(milliseconds: 600));
+    if (!mounted) return;
     _textController.forward();
 
     // Wait for animations to complete
     await Future.delayed(const Duration(milliseconds: 2800));
+    if (!mounted) return;
 
     // Add final haptic feedback
     HapticFeedback.mediumImpact();
@@ -211,64 +208,71 @@ class SplashScreenState extends State<SplashScreen>
 
   @override
   Widget build(BuildContext context) {
+    // Same colours as the sign-in screens, so the splash follows the mode the
+    // user picked (light or dark), whether or not they are logged in.
+    final p = AuthPalette.of(context);
     return Scaffold(
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [bgStart, bgEnd],
-          ),
-        ),
-        child: Stack(
-          children: [
-            // Background floating elements
-            _buildFloatingBackground(),
-
-            // Particle system
-            AnimatedBuilder(
-              animation: _particleController,
-              builder:
-                  (context, _) => CustomPaint(
-                    painter: EnhancedParticlePainter(
-                      particles: _particles,
-                      progress: _particleAnim.value,
-                    ),
-                  ),
+      body: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: p.overlayStyle,
+        child: Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [p.bgStart, p.bgEnd],
             ),
+          ),
+          child: Stack(
+            children: [
+              // Background floating elements
+              _buildFloatingBackground(p),
 
-            // Main content
-            Center(
-              child: FadeTransition(
-                opacity: _fadeAnim,
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    _buildAnimatedLogo(),
-                    const SizedBox(height: 16),
-                    _buildAnimatedText(),
-                  ],
+              // Particle system
+              AnimatedBuilder(
+                animation: _particleController,
+                builder:
+                    (context, _) => CustomPaint(
+                      painter: EnhancedParticlePainter(
+                        particles: _particles,
+                        color: p.particle,
+                        progress: _particleAnim.value,
+                      ),
+                    ),
+              ),
+
+              // Main content
+              Center(
+                child: FadeTransition(
+                  opacity: _fadeAnim,
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      _buildAnimatedLogo(),
+                      const SizedBox(height: 24),
+                      _buildAnimatedText(p),
+                    ],
+                  ),
                 ),
               ),
-            ),
 
-            // Loading indicator at bottom
-            Positioned(
-              bottom: 80,
-              left: 0,
-              right: 0,
-              child: FadeTransition(
-                opacity: _fadeAnim,
-                child: _buildLoadingIndicator(),
+              // Loading indicator at bottom
+              Positioned(
+                bottom: 80,
+                left: 0,
+                right: 0,
+                child: FadeTransition(
+                  opacity: _fadeAnim,
+                  child: _buildLoadingIndicator(p),
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _buildFloatingBackground() {
+  Widget _buildFloatingBackground(AuthPalette p) {
     return AnimatedBuilder(
       animation: _particleController,
       builder: (context, _) {
@@ -299,8 +303,10 @@ class SplashScreenState extends State<SplashScreen>
                           center: const Alignment(-0.3, -0.4),
                           radius: 1.2,
                           colors: [
-                            primaryA.withAlpha((element.opacity * 255).toInt()),
-                            primaryB.withAlpha(
+                            p.particle.withAlpha(
+                              (element.opacity * 255).toInt(),
+                            ),
+                            p.particle.withAlpha(
                               (element.opacity / 2 * 255).toInt(),
                             ),
                             Colors.transparent,
@@ -325,72 +331,35 @@ class SplashScreenState extends State<SplashScreen>
           scale: _logoScale.value * _pulseAnim.value,
           child: Transform.rotate(
             angle: _logoRotation.value * math.pi,
-            child: Image.asset(
-              'assets/logos/BlyFt_white.png',
-              height: 150,
-              width: 150,
-              fit: BoxFit.contain,
-              errorBuilder: (_, __, ___) {
-                return Container(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(28),
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [primaryA, primaryB],
-                    ),
-                  ),
-                  child: const Center(
-                    child: Icon(
-                      Icons.flash_on_rounded,
-                      color: Colors.white,
-                      size: 48,
-                    ),
-                  ),
-                );
-              },
-            ),
+            child: const BlyftLogoTile(size: 130),
           ),
         );
       },
     );
   }
 
-  Widget _buildAnimatedText() {
+  Widget _buildAnimatedText(AuthPalette p) {
     return SlideTransition(
       position: _textSlide,
       child: FadeTransition(
         opacity: _textFade,
         child: Column(
           children: [
-            ShaderMask(
-              shaderCallback:
-                  (bounds) => LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [primaryA, primaryB],
-                    stops: const [0.0, 1.0],
-                  ).createShader(bounds),
-              child: Text(
-                AppLocalizations.of(context)!.appTitle.toUpperCase(),
-                style: const TextStyle(
-                  fontSize: 42,
-                  fontWeight: FontWeight.w900,
-                  color: Colors.white,
-                  letterSpacing: -1,
-                  height: 1.5,
-                ),
+            Text(
+              AppLocalizations.of(context)!.appTitle.toUpperCase(),
+              style: TextStyle(
+                fontSize: 36,
+                fontWeight: FontWeight.w800,
+                color: p.text,
+                letterSpacing: -0.5,
               ),
             ),
-
-            const SizedBox(height: 12),
-
-            // Subtitle
+            const SizedBox(height: 8),
             Text(
               AppLocalizations.of(context)!.yourSmartNewsCompanion,
               style: TextStyle(
-                color: mutedText,
-                fontSize: 16,
+                color: p.mutedText,
+                fontSize: 15,
                 fontWeight: FontWeight.w500,
                 letterSpacing: 0.2,
               ),
@@ -402,7 +371,7 @@ class SplashScreenState extends State<SplashScreen>
     );
   }
 
-  Widget _buildLoadingIndicator() {
+  Widget _buildLoadingIndicator(AuthPalette p) {
     return Column(
       children: [
         // Custom loading animation
@@ -414,7 +383,7 @@ class SplashScreenState extends State<SplashScreen>
               height: 4,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(2),
-                color: Colors.white.withAlpha((0.1 * 255).toInt()),
+                color: p.track,
               ),
               child: Stack(
                 children: [
@@ -423,14 +392,7 @@ class SplashScreenState extends State<SplashScreen>
                     height: 4,
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(2),
-                      gradient: LinearGradient(colors: [primaryA, primaryB]),
-                      boxShadow: [
-                        BoxShadow(
-                          color: primaryB.withAlpha((0.5 * 255).toInt()),
-                          blurRadius: 8,
-                          offset: const Offset(0, 0),
-                        ),
-                      ],
+                      color: p.accent,
                     ),
                   ),
                 ],
@@ -444,7 +406,7 @@ class SplashScreenState extends State<SplashScreen>
         Text(
           AppLocalizations.of(context)!.loading,
           style: TextStyle(
-            color: mutedText.withAlpha((0.8 * 255).toInt()),
+            color: p.mutedText,
             fontSize: 14,
             fontWeight: FontWeight.w500,
           ),
@@ -461,7 +423,6 @@ class EnhancedParticle {
   final double radius;
   final double speed;
   final double opacity;
-  final Color color;
   final double angle;
 
   EnhancedParticle({
@@ -470,7 +431,6 @@ class EnhancedParticle {
     required this.radius,
     required this.speed,
     required this.opacity,
-    required this.color,
     required this.angle,
   });
 }
@@ -498,15 +458,20 @@ class FloatingElement {
 class EnhancedParticlePainter extends CustomPainter {
   final List<EnhancedParticle> particles;
   final double progress;
+  final Color color;
 
-  EnhancedParticlePainter({required this.particles, required this.progress});
+  EnhancedParticlePainter({
+    required this.particles,
+    required this.progress,
+    required this.color,
+  });
 
   @override
   void paint(Canvas canvas, Size size) {
     for (var particle in particles) {
       final paint =
           Paint()
-            ..color = particle.color.withAlpha(
+            ..color = color.withAlpha(
               (particle.opacity * (1.0 - progress * 0.5) * 255).toInt(),
             )
             ..style = PaintingStyle.fill;
@@ -534,9 +499,7 @@ class EnhancedParticlePainter extends CustomPainter {
       // Draw particle with glow effect
       final glowPaint =
           Paint()
-            ..color = particle.color.withAlpha(
-              (particle.opacity * 0.3 * 255).toInt(),
-            )
+            ..color = color.withAlpha((particle.opacity * 0.3 * 255).toInt())
             ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6);
 
       canvas.drawCircle(Offset(finalX, finalY), particle.radius * 2, glowPaint);
@@ -552,4 +515,3 @@ class EnhancedParticlePainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => true;
 }
-
