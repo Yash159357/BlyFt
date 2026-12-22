@@ -112,12 +112,12 @@ class _AnimatedHeaderState extends State<AnimatedHeader> with TickerProviderStat
                             gradient: LinearGradient(
                               begin: Alignment.topLeft,
                               end: Alignment.bottomRight,
-                              colors: [AuthPalette.tileStart, AuthPalette.tileEnd],
+                              colors: [p.tileStart, p.tileEnd],
                             ),
-                            border: Border.all(color: const Color(0xFF3D4DFF).withAlpha((0.3 * 255).toInt()), width: 1),
+                            border: Border.all(color: p.isDark ? const Color(0xFF3D4DFF).withAlpha((0.3 * 255).toInt()) : Colors.white.withAlpha(20), width: 1),
                             boxShadow: p.isDark
                                 ? null
-                                : [BoxShadow(color: AuthPalette.tileStart.withAlpha(46), blurRadius: 20, offset: const Offset(0, 8))],
+                                : [BoxShadow(color: p.tileStart.withAlpha(46), blurRadius: 20, offset: const Offset(0, 8))],
                           ),
                           child: Image.asset(
                             widget.logoAssetPath ?? p.logoAsset,

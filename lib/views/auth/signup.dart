@@ -517,8 +517,8 @@ class _SignupScreenState extends State<SignupScreen>
                         center: const Alignment(-0.3, -0.4),
                         radius: 1.2,
                         colors: [
-                          AuthPalette.primaryA.withAlpha((0.08 * 255).toInt()),
-                          AuthPalette.primaryB.withAlpha((0.02 * 255).toInt()),
+                          _p.bubbleAStart,
+                          _p.bubbleAEnd,
                           Colors.transparent,
                         ],
                         stops: const [0.0, 0.5, 1.0],
@@ -550,8 +550,8 @@ class _SignupScreenState extends State<SignupScreen>
                         center: const Alignment(0.4, -0.2),
                         radius: 1.0,
                         colors: [
-                          AuthPalette.primaryB.withAlpha((0.06 * 255).toInt()),
-                          AuthPalette.primaryA.withAlpha((0.01 * 255).toInt()),
+                          _p.bubbleBStart,
+                          _p.bubbleBEnd,
                           Colors.transparent,
                         ],
                         stops: const [0.0, 0.6, 1.0],
@@ -583,7 +583,7 @@ class _SignupScreenState extends State<SignupScreen>
                     width: 4,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: AuthPalette.primaryB.withAlpha((opacity * 255).toInt()),
+                      color: _p.particle.withAlpha((opacity * 255).toInt()),
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -1306,10 +1306,10 @@ class _EnhancedButtonState extends State<EnhancedButton>
               decoration: BoxDecoration(
                 gradient:
                     widget.enabled && !widget.isLoading
-                        ? const LinearGradient(
+                        ? LinearGradient(
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
-                          colors: [AuthPalette.primaryA, AuthPalette.primaryB],
+                          colors: [_p.ctaStart, _p.ctaEnd],
                         )
                         : LinearGradient(colors: [_p.disabledFill, _p.disabledFill]),
                 borderRadius: BorderRadius.circular(16),
@@ -1317,7 +1317,7 @@ class _EnhancedButtonState extends State<EnhancedButton>
                     widget.enabled && !widget.isLoading
                         ? [
                           BoxShadow(
-                            color: AuthPalette.primaryA.withAlpha(
+                            color: _p.ctaShadow.withAlpha(
                               ((_p.buttonGlow + (_glowAnim.value * 0.2)) * 255).toInt(),
                             ),
                             blurRadius: 12 + (_glowAnim.value * 8),
@@ -1345,19 +1345,19 @@ class _EnhancedButtonState extends State<EnhancedButton>
                         ? Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            const SizedBox(
+                            SizedBox(
                               width: 24,
                               height: 24,
                               child: CircularProgressIndicator(
-                                color: Colors.white,
+                                color: _p.ctaText,
                                 strokeWidth: 2,
                               ),
                             ),
-                            const SizedBox(width: 12),
-                            const Text(
+                            SizedBox(width: 12),
+                            Text(
                               'Creating Account...',
                               style: TextStyle(
-                                color: Colors.white,
+                                color: _p.ctaText,
                                 fontWeight: FontWeight.w700,
                                 fontSize: 16,
                                 letterSpacing: -0.2,
@@ -1369,7 +1369,7 @@ class _EnhancedButtonState extends State<EnhancedButton>
                           widget.text,
                           style: TextStyle(
                             color:
-                                widget.enabled ? Colors.white : _p.disabledText,
+                                widget.enabled ? _p.ctaText : _p.disabledText,
                             fontWeight: FontWeight.w700,
                             fontSize: 16,
                             letterSpacing: -0.2,

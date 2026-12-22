@@ -34,6 +34,17 @@ class AuthPalette {
     required this.disabledFill,
     required this.disabledText,
     required this.buttonGlow,
+    required this.ctaStart,
+    required this.ctaEnd,
+    required this.ctaText,
+    required this.ctaShadow,
+    required this.tileStart,
+    required this.tileEnd,
+    required this.bubbleAStart,
+    required this.bubbleAEnd,
+    required this.bubbleBStart,
+    required this.bubbleBEnd,
+    required this.particle,
     this.panelShadow,
   });
 
@@ -69,15 +80,29 @@ class AuthPalette {
   final Color disabledFill;
   final Color disabledText;
 
-  /// Strength (0–1) of the coloured shadow under the primary button.
+  /// Primary button (Login, Create account, …). Neutral so it matches the
+  /// logo: white like the mark in dark mode, graphite like the tile in light.
+  final Color ctaStart;
+  final Color ctaEnd;
+  final Color ctaText;
+  final Color ctaShadow;
+
+  /// Strength (0–1) of the shadow under the primary button.
   final double buttonGlow;
 
   /// Lifts the form panel off the background in light mode.
   final List<BoxShadow>? panelShadow;
 
-  /// Navy logo tile, identical in both modes.
-  static const Color tileStart = Color(0xFF121843);
-  static const Color tileEnd = Color(0xFF11273A);
+  /// Logo tile behind the white mark: navy in dark mode, graphite in light.
+  final Color tileStart;
+  final Color tileEnd;
+
+  /// Soft background bubbles (centre colour → edge colour) and particles.
+  final Color bubbleAStart;
+  final Color bubbleAEnd;
+  final Color bubbleBStart;
+  final Color bubbleBEnd;
+  final Color particle;
 
   // Brand colours (same in both modes).
   static const Color primaryA = Color(0xFF3D4DFF);
@@ -110,7 +135,19 @@ class AuthPalette {
     accent: primaryB,
     disabledFill: Color(0xFF1F2937),
     disabledText: Color(0xFF6B7280),
-    buttonGlow: 0.3,
+    buttonGlow: 0.25,
+    ctaStart: Colors.white,
+    ctaEnd: Color(0xFFE6EAF2),
+    ctaText: Color(0xFF0B1220),
+    ctaShadow: Colors.black,
+    tileStart: Color(0xFF121843),
+    tileEnd: Color(0xFF11273A),
+    // Same as before this change: faint indigo / cyan.
+    bubbleAStart: Color(0x143D4DFF),
+    bubbleAEnd: Color(0x0529C0FF),
+    bubbleBStart: Color(0x0F29C0FF),
+    bubbleBEnd: Color(0x023D4DFF),
+    particle: primaryB,
   );
 
   static const AuthPalette light = AuthPalette._(
@@ -137,7 +174,19 @@ class AuthPalette {
     accent: primaryA,
     disabledFill: Color(0xFFE2E8F0),
     disabledText: Color(0xFF94A3B8),
-    buttonGlow: 0.16,
+    buttonGlow: 0.18,
+    ctaStart: Color(0xFF2B2D33),
+    ctaEnd: Color(0xFF18191D),
+    ctaText: Colors.white,
+    ctaShadow: Color(0xFF18191D),
+    tileStart: Color(0xFF2B2D33),
+    tileEnd: Color(0xFF18191D),
+    // Pink + blue mix, visible but soft on the light background.
+    bubbleAStart: Color(0x47F472B6),
+    bubbleAEnd: Color(0x0AF9A8D4),
+    bubbleBStart: Color(0x4260A5FA),
+    bubbleBEnd: Color(0x0893C5FD),
+    particle: Color(0xFFA78BFA),
     panelShadow: [
       BoxShadow(
         color: Color(0x0F0F172A),

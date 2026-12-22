@@ -311,8 +311,8 @@ class _LoginScreenState extends State<LoginScreen>
                         center: const Alignment(-0.3, -0.4),
                         radius: 1.2,
                         colors: [
-                          AuthPalette.primaryA.withAlpha((0.08 * 255).toInt()),
-                          AuthPalette.primaryB.withAlpha((0.02 * 255).toInt()),
+                          _p.bubbleAStart,
+                          _p.bubbleAEnd,
                           Colors.transparent,
                         ],
                         stops: const [0.0, 0.5, 1.0],
@@ -345,8 +345,8 @@ class _LoginScreenState extends State<LoginScreen>
                         center: const Alignment(0.4, -0.2),
                         radius: 1.0,
                         colors: [
-                          AuthPalette.primaryB.withAlpha((0.06 * 255).toInt()),
-                          AuthPalette.primaryA.withAlpha((0.01 * 255).toInt()),
+                          _p.bubbleBStart,
+                          _p.bubbleBEnd,
                           Colors.transparent,
                         ],
                         stops: const [0.0, 0.6, 1.0],
@@ -379,7 +379,7 @@ class _LoginScreenState extends State<LoginScreen>
                     width: 4,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: AuthPalette.primaryB.withAlpha((opacity * 255).toInt()),
+                      color: _p.particle.withAlpha((opacity * 255).toInt()),
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
