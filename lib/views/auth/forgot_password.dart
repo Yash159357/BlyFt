@@ -242,28 +242,20 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
       return;
     }
     FocusScope.of(context).unfocus();
-    // The code boxes open right away (and take the keyboard) while the
-    // email is being sent; if sending fails we go back to the email.
-    setState(() {
-      _isLoading = true;
-      if (!resend) {
-        _step = _ResetStep.code;
-        _otpController.clear();
-        _otpStatus = OtpStatus.idle;
-        _otpError = null;
-      }
-    });
+    setState(() => _isLoading = true);
     try {
       await AuthService().forgotPassword(email: _emailController.text);
       if (!mounted) return;
-      setState(() => _isLoading = false);
+      // Only now (the code is on its way) does the code section appear.
+      _otpController.clear();
+      setState(() {
+        _isLoading = false;
+        _step = _ResetStep.code;
+        _otpStatus = OtpStatus.idle;
+        _otpError = null;
+      });
       _startResendTimer();
       if (resend) {
-        _otpController.clear();
-        setState(() {
-          _otpStatus = OtpStatus.idle;
-          _otpError = null;
-        });
         _toast(
           AppLocalizations.of(context)!.newCodeSent,
           icon: Icons.check_circle_rounded,
@@ -273,10 +265,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
     } catch (e) {
       if (!mounted) return;
       HapticFeedback.heavyImpact();
-      setState(() {
-        _isLoading = false;
-        if (!resend) _step = _ResetStep.email;
-      });
+      setState(() => _isLoading = false);
       _toast(
         _messageOf(e, AppLocalizations.of(context)!.couldNotSendCode),
         icon: Icons.error_rounded,
@@ -616,13 +605,20 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
                       const SizedBox(height: 24),
 
                       _buildEmailSection(),
-                      const SizedBox(height: 20),
-                      _Lockable(
-                        key: const ValueKey('lock-code'),
-                        locked: _step == _ResetStep.email,
-                        child: _buildCodeSection(),
+                      // The code boxes do not exist until the code was sent.
+                      AnimatedSize(
+                        duration: const Duration(milliseconds: 250),
+                        curve: Curves.easeOut,
+                        alignment: Alignment.topCenter,
+                        child:
+                            _step == _ResetStep.email
+                                ? const SizedBox(width: double.infinity)
+                                : Padding(
+                                  padding: const EdgeInsets.only(top: 20),
+                                  child: _buildCodeSection(),
+                                ),
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: 20),
                       _Lockable(
                         key: const ValueKey('lock-password'),
                         locked: _step != _ResetStep.password,
@@ -747,18 +743,11 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
       );
     }
 
+    // The main action (Send code / Resend code) is always on the right;
+    // "Use a different email" shows on the left once the code was sent.
     return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Flexible(
-          child: DefaultTextStyle.merge(
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            child: left,
-          ),
-        ),
         if (_step == _ResetStep.code) ...[
-          const SizedBox(width: 12),
           AuthLink(
             padding: const EdgeInsets.symmetric(vertical: 8),
             onTap: _useDifferentEmail,
@@ -772,7 +761,19 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
               ),
             ),
           ),
+          const SizedBox(width: 12),
         ],
+        Expanded(
+          child: Align(
+            alignment: Alignment.centerRight,
+            child: DefaultTextStyle.merge(
+              maxLines: 2,
+              textAlign: TextAlign.end,
+              overflow: TextOverflow.ellipsis,
+              child: left,
+            ),
+          ),
+        ),
       ],
     );
   }
@@ -807,8 +808,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
         OtpInput(
           controller: _otpController,
           status: status,
-          enabled: _step != _ResetStep.email,
-          autofocus: false,
+          // Mounted only once the code was sent: take the keyboard at once.
+          autofocus: true,
           onCompleted: _verifyCode,
         ),
         const SizedBox(height: 10),
