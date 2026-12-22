@@ -1003,4 +1003,10 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get notifyFootnote =>
       'समय आपके फ़ोन के टाइम ज़ोन में है। नोटिफ़िकेशन पूरी तरह बंद करने के लिए फ़ोन की सेटिंग्स देखें।';
+
+  @override
+  String get switchToLightMode => 'लाइट मोड पर जाएँ';
+
+  @override
+  String get switchToDarkMode => 'डार्क मोड पर जाएँ';
 }

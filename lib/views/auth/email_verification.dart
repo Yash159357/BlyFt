@@ -8,20 +8,7 @@ import 'package:blyft/controller/services/auth_service.dart';
 import '../../l10n/app_localizations.dart';
 
 import '../common_widgets/auth_header.dart';
-
-// Enhanced Palette (consistent with login/signup)
-const Color bgStart = Color(0xFF070B14);
-const Color bgEnd = Color(0xFF0E1624);
-
-const Color primaryA = Color(0xFF3D4DFF);
-const Color primaryB = Color(0xFF29C0FF);
-
-const Color panelTop = Color(0xFF0F1724);
-const Color panelBottom = Color(0xFF111827);
-const Color mutedText = Color(0xFF9AA8BF);
-const Color successColor = Color(0xFF10B981);
-const Color warningColor = Color(0xFFF59E0B);
-const Color errorColor = Color(0xFFEF4444);
+import 'auth_palette.dart';
 
 class EmailVerificationScreen extends StatefulWidget {
   final String email;
@@ -39,6 +26,8 @@ class EmailVerificationScreen extends StatefulWidget {
 
 class _EmailVerificationScreenState extends State<EmailVerificationScreen>
     with TickerProviderStateMixin {
+  AuthPalette get _p => AuthPalette.of(context);
+
   bool _isCheckingVerification = false;
   bool _isResendingEmail = false;
 
@@ -192,7 +181,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
       SnackBar(
         content: Row(
           children: [
-            Icon(Icons.check_circle_rounded, color: successColor, size: 20),
+            Icon(Icons.check_circle_rounded, color: AuthPalette.success, size: 20),
             const SizedBox(width: 8),
             Text(
               message,
@@ -214,7 +203,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
       SnackBar(
         content: Row(
           children: [
-            Icon(Icons.error_rounded, color: errorColor, size: 20),
+            Icon(Icons.error_rounded, color: AuthPalette.error, size: 20),
             const SizedBox(width: 8),
             Expanded(child: Text(
               message,
@@ -237,7 +226,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
       SnackBar(
         content: Row(
           children: [
-            Icon(Icons.warning_rounded, color: warningColor, size: 20),
+            Icon(Icons.warning_rounded, color: AuthPalette.warning, size: 20),
             const SizedBox(width: 8),
             Text(
               message,
@@ -272,7 +261,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
               color: Colors.black.withAlpha((0.3 * 255).toInt()),
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
-                color: Colors.white.withAlpha((0.1 * 255).toInt()),
+                color: _p.divider,
                 width: 1,
               ),
               boxShadow: [
@@ -285,7 +274,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
             ),
             child: Icon(
               Icons.arrow_back_ios_new_rounded,
-              color: Colors.white,
+              color: _p.text,
               size: 18,
             ),
           ),
@@ -367,7 +356,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
         SnackBar(
           content: Row(
             children: [
-              Icon(Icons.send_rounded, color: primaryB, size: 20),
+              Icon(Icons.send_rounded, color: AuthPalette.primaryB, size: 20),
               const SizedBox(width: 8),
               const Text(
                 'Verification email sent! Please check your\ninbox and spam folder.',
@@ -413,11 +402,25 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
     return Scaffold(
-      backgroundColor: bgStart,
+      backgroundColor: _p.bgStart,
       body: Stack(
         children: [
-          Positioned.fill(child: _buildBackground(size)),
+          Positioned.fill(
+            child: AnnotatedRegion<SystemUiOverlayStyle>(
+              value: _p.overlayStyle,
+              child: _buildBackground(size),
+            ),
+          ),
           SafeArea(child: _buildPortraitLayout(size)),
+          const SafeArea(
+            child: Align(
+              alignment: AlignmentDirectional.topEnd,
+              child: Padding(
+                padding: EdgeInsets.all(12),
+                child: AuthThemeToggle(),
+              ),
+            ),
+          ),
           _buildBackButton(),
         ],
       ),
@@ -442,7 +445,6 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
         subtitle: widget.isFromLogin
           ? AppLocalizations.of(context)!.checkYourEmailToContinue
           : AppLocalizations.of(context)!.activateYourBrevityAccount,
-        logoAssetPath: 'assets/logos/BlyFt_white.png',
                 screenSize: size,
                 isLandscape: false,
               ),
@@ -456,11 +458,11 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
 
   Widget _buildBackground(Size size) {
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [bgStart, bgEnd],
+          colors: [_p.bgStart, _p.bgEnd],
         ),
       ),
       child: Stack(
@@ -476,22 +478,15 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
                 top: 80 + yOsc,
                 child: Transform.rotate(
                   angle: 0.15 * math.sin(t * 2 * math.pi),
-                  child: Container(
-                    width: 200,
-                    height: 200,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(100),
-                      gradient: RadialGradient(
-                        center: const Alignment(-0.3, -0.4),
-                        radius: 1.2,
-                        colors: [
-                          primaryA.withAlpha((0.08 * 255).toInt()),
-                          primaryB.withAlpha((0.02 * 255).toInt()),
-                          Colors.transparent,
-                        ],
-                        stops: const [0.0, 0.5, 1.0],
-                      ),
-                    ),
+                  child: AuthBubble(
+                    diameter: 200,
+                    palette: _p,
+                    center: const Alignment(-0.3, -0.4),
+                    radius: 1.2,
+                    start: _p.bubbleAStart,
+                    end: _p.bubbleAEnd,
+                    stops: const [0.0, 0.5, 1.0],
+                    flip: false,
                   ),
                 ),
               );
@@ -509,22 +504,15 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
                 top: 140 + y,
                 child: Transform.scale(
                   scale: p,
-                  child: Container(
-                    width: 160,
-                    height: 160,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(80),
-                      gradient: RadialGradient(
-                        center: const Alignment(0.4, -0.2),
-                        radius: 1.0,
-                        colors: [
-                          primaryB.withAlpha((0.06 * 255).toInt()),
-                          primaryA.withAlpha((0.01 * 255).toInt()),
-                          Colors.transparent,
-                        ],
-                        stops: const [0.0, 0.6, 1.0],
-                      ),
-                    ),
+                  child: AuthBubble(
+                    diameter: 160,
+                    palette: _p,
+                    center: const Alignment(0.4, -0.2),
+                    radius: 1.0,
+                    start: _p.bubbleBStart,
+                    end: _p.bubbleBEnd,
+                    stops: const [0.0, 0.6, 1.0],
+                    flip: true,
                   ),
                 ),
               );
@@ -551,7 +539,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
                     width: 4,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: primaryB.withAlpha((opacity * 255).toInt()),
+                      color: _p.particle.withAlpha((opacity * 255).toInt()),
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -577,12 +565,13 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
               offset: Offset(shakeOffset, 0),
               child: Container(
                 width: double.infinity,
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    colors: [panelTop, panelBottom],
+                    colors: [_p.panelTop, _p.panelBottom],
                   ),
+                  boxShadow: _p.panelShadow,
                   borderRadius: BorderRadius.only(
                     topLeft: Radius.circular(24),
                     topRight: Radius.circular(24),
@@ -598,8 +587,8 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
                       // Progress indicator
                       LinearProgressIndicator(
                         value: 0.6,
-                        backgroundColor: Colors.white.withAlpha((0.1 * 255).toInt()),
-                        valueColor: AlwaysStoppedAnimation(primaryB),
+                        backgroundColor: _p.divider,
+                        valueColor: AlwaysStoppedAnimation(_p.accent),
                         minHeight: 2,
                       ),
 
@@ -623,18 +612,18 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
                                       begin: Alignment.topLeft,
                                       end: Alignment.bottomRight,
                                       colors: [
-                                        primaryA.withAlpha((0.08 * 255).toInt()),
-                                        primaryB.withAlpha((0.04 * 255).toInt()),
+                                        AuthPalette.primaryA.withAlpha((0.08 * 255).toInt()),
+                                        AuthPalette.primaryB.withAlpha((0.04 * 255).toInt()),
                                       ],
                                     ),
                                     borderRadius: BorderRadius.circular(16),
                                     border: Border.all(
-                                      color: primaryB.withAlpha((0.2 * 255).toInt()),
+                                      color: AuthPalette.primaryB.withAlpha((0.2 * 255).toInt()),
                                       width: 1,
                                     ),
                                     boxShadow: [
                                       BoxShadow(
-                                        color: primaryA.withAlpha((0.1 * 255).toInt()),
+                                        color: AuthPalette.primaryA.withAlpha((0.1 * 255).toInt()),
                                         blurRadius: 20,
                                         spreadRadius: -5,
                                         offset: const Offset(0, 8),
@@ -653,11 +642,11 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
                                           gradient: LinearGradient(
                                             begin: Alignment.topLeft,
                                             end: Alignment.bottomRight,
-                                            colors: [primaryA, primaryB],
+                                            colors: [AuthPalette.primaryA, AuthPalette.primaryB],
                                           ),
                                           boxShadow: [
                                             BoxShadow(
-                                              color: primaryB.withAlpha((0.3 * 255).toInt()),
+                                              color: AuthPalette.primaryB.withAlpha((0.3 * 255).toInt()),
                                               blurRadius: 12,
                                               offset: const Offset(0, 4),
                                             ),
@@ -675,7 +664,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
                                       Text(
                                         AppLocalizations.of(context)!.verificationPending,
                                         style: TextStyle(
-                                          color: Colors.white,
+                                          color: _p.text,
                                           fontSize: isTinyScreen ? 16 : 18,
                                           fontWeight: FontWeight.w700,
                                         ),
@@ -686,7 +675,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
                                       Text(
                                         'Almost there! Just one more step',
                                         style: TextStyle(
-                                          color: mutedText,
+                                          color: _p.mutedText,
                                           fontSize: isTinyScreen ? 12 : 14,
                                           fontWeight: FontWeight.w500,
                                         ),
@@ -708,10 +697,10 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
                         child: Container(
                           padding: EdgeInsets.all(isTinyScreen ? 12 : 16),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF0B131A),
+                            color: _p.fieldFill,
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(
-                              color: primaryB.withAlpha((0.3 * 255).toInt()),
+                              color: AuthPalette.primaryB.withAlpha((0.3 * 255).toInt()),
                               width: 1,
                             ),
                           ),
@@ -719,7 +708,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
                             children: [
                               Icon(
                                 Icons.email_outlined,
-                                color: primaryB,
+                                color: _p.accent,
                                 size: isTinyScreen ? 16 : 20,
                               ),
                               SizedBox(width: isTinyScreen ? 8 : 12),
@@ -727,7 +716,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
                                 child: Text(
                                   widget.email,
                                   style: TextStyle(
-                                    color: Colors.white,
+                                    color: _p.text,
                                     fontSize: isTinyScreen ? 13 : 15,
                                     fontWeight: FontWeight.w500,
                                   ),
@@ -750,7 +739,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen>
                               : 'We\'ve sent a verification link to your email. Check your inbox and spam folder.',
                           style: TextStyle(
                             fontSize: isTinyScreen ? 12 : 14,
-                            color: mutedText,
+                            color: _p.mutedText,
                             height: 1.3,
                           ),
                           textAlign: TextAlign.center,
@@ -837,6 +826,8 @@ class EnhancedButton extends StatefulWidget {
 
 class _EnhancedButtonState extends State<EnhancedButton>
     with SingleTickerProviderStateMixin {
+  AuthPalette get _p => AuthPalette.of(context);
+
   late AnimationController _animController;
   late Animation<double> _scaleAnim;
   late Animation<double> _glowAnim;
@@ -883,23 +874,18 @@ class _EnhancedButtonState extends State<EnhancedButton>
               width: double.infinity,
               decoration: BoxDecoration(
                 gradient: widget.enabled && !widget.isLoading
-                    ? const LinearGradient(
+                    ? LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: [primaryA, primaryB],
+                  colors: [_p.ctaStart, _p.ctaEnd],
                 )
-                    : LinearGradient(
-                  colors: [
-                    Colors.grey.withAlpha((0.3 * 255).toInt()),
-                    Colors.grey.withAlpha((0.2 * 255).toInt()),
-                  ],
-                ),
+                    : LinearGradient(colors: [_p.disabledFill, _p.disabledFill]),
                 borderRadius: BorderRadius.circular(16),
                 boxShadow: widget.enabled && !widget.isLoading
                     ? [
                   BoxShadow(
-                    color: primaryA.withAlpha(
-                      ((0.3 + (_glowAnim.value * 0.2)) * 255).toInt(),
+                    color: _p.ctaShadow.withAlpha(
+                      ((_p.buttonGlow + (_glowAnim.value * 0.2)) * 255).toInt(),
                     ),
                     blurRadius: 12 + (_glowAnim.value * 8),
                     offset: const Offset(0, 6),
@@ -911,6 +897,8 @@ class _EnhancedButtonState extends State<EnhancedButton>
                 onPressed: widget.enabled && !widget.isLoading ? widget.onPressed : null,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.transparent,
+                  disabledBackgroundColor: Colors.transparent,
+                  elevation: 0,
                   shadowColor: Colors.transparent,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
@@ -924,8 +912,8 @@ class _EnhancedButtonState extends State<EnhancedButton>
                     SizedBox(
                       width: isTinyScreen ? 18 : 24,
                       height: isTinyScreen ? 18 : 24,
-                      child: const CircularProgressIndicator(
-                        color: Colors.white,
+                      child: CircularProgressIndicator(
+                        color: _p.ctaText,
                         strokeWidth: 2,
                       ),
                     ),
@@ -934,7 +922,7 @@ class _EnhancedButtonState extends State<EnhancedButton>
                       child: Text(
                         widget.loadingText,
                         style: TextStyle(
-                          color: Colors.white,
+                          color: _p.ctaText,
                           fontWeight: FontWeight.w700,
                           fontSize: isTinyScreen ? 14 : 16,
                           letterSpacing: -0.2,
@@ -947,7 +935,7 @@ class _EnhancedButtonState extends State<EnhancedButton>
                     : Text(
                   widget.text,
                   style: TextStyle(
-                    color: widget.enabled ? Colors.white : Colors.white54,
+                    color: widget.enabled ? _p.ctaText : _p.disabledText,
                     fontWeight: FontWeight.w700,
                     fontSize: isTinyScreen ? 14 : 16,
                     letterSpacing: -0.2,
@@ -986,6 +974,8 @@ class EnhancedOutlinedButton extends StatefulWidget {
 
 class _EnhancedOutlinedButtonState extends State<EnhancedOutlinedButton>
     with SingleTickerProviderStateMixin {
+  AuthPalette get _p => AuthPalette.of(context);
+
   late AnimationController _hoverController;
   late Animation<double> _hoverAnim;
   bool isHovered = false;
@@ -1037,15 +1027,15 @@ class _EnhancedOutlinedButtonState extends State<EnhancedOutlinedButton>
               decoration: BoxDecoration(
                 color: Color.lerp(
                   Colors.transparent,
-                  primaryA.withAlpha((0.1 * 255).toInt()),
+                  AuthPalette.primaryA.withAlpha((0.1 * 255).toInt()),
                   _hoverAnim.value,
                 ),
                 border: Border.all(
                   color: Color.lerp(
                     widget.enabled && !widget.isLoading
-                        ? primaryB.withAlpha((0.8 * 255).toInt())
+                        ? AuthPalette.primaryB.withAlpha((0.8 * 255).toInt())
                         : Colors.grey.withAlpha((0.5 * 255).toInt()),
-                    primaryB,
+                    AuthPalette.primaryB,
                     _hoverAnim.value,
                   )!,
                   width: 1.5,
@@ -1054,7 +1044,7 @@ class _EnhancedOutlinedButtonState extends State<EnhancedOutlinedButton>
                 boxShadow: widget.enabled && !widget.isLoading
                     ? [
                   BoxShadow(
-                    color: primaryB.withAlpha(
+                    color: AuthPalette.primaryB.withAlpha(
                       ((0.1 + (_hoverAnim.value * 0.2)) * 255).toInt(),
                     ),
                     blurRadius: 8 + (_hoverAnim.value * 12),
@@ -1072,7 +1062,7 @@ class _EnhancedOutlinedButtonState extends State<EnhancedOutlinedButton>
                       width: isTinyScreen ? 16 : 20,
                       height: isTinyScreen ? 16 : 20,
                       child: CircularProgressIndicator(
-                        color: primaryB,
+                        color: _p.accent,
                         strokeWidth: 2,
                       ),
                     ),
@@ -1081,7 +1071,7 @@ class _EnhancedOutlinedButtonState extends State<EnhancedOutlinedButton>
                       child: Text(
                         widget.loadingText,
                         style: TextStyle(
-                          color: primaryB,
+                          color: _p.accent,
                           fontWeight: FontWeight.w700,
                           fontSize: isTinyScreen ? 14 : 16,
                           letterSpacing: -0.2,
@@ -1095,7 +1085,7 @@ class _EnhancedOutlinedButtonState extends State<EnhancedOutlinedButton>
                   widget.text,
                   style: TextStyle(
                     color: widget.enabled
-                        ? primaryB
+                        ? AuthPalette.primaryB
                         : Colors.grey.withAlpha((0.7 * 255).toInt()),
                     fontWeight: FontWeight.w700,
                     fontSize: isTinyScreen ? 14 : 16,

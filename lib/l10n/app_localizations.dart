@@ -2019,6 +2019,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Times are in your phone\'s time zone. Turn off notifications completely in your phone\'s settings.'**
   String get notifyFootnote;
+
+  /// No description provided for @switchToLightMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to light mode'**
+  String get switchToLightMode;
+
+  /// No description provided for @switchToDarkMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to dark mode'**
+  String get switchToDarkMode;
 }
 
 class _AppLocalizationsDelegate

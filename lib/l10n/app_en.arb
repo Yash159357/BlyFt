@@ -1192,5 +1192,7 @@
   "notifySendTest": "Send a test notification",
   "notifyTestSent": "Test sent. It should arrive in a few seconds.",
   "notifySaveFailed": "Couldn't save. Please try again.",
-  "notifyFootnote": "Times are in your phone's time zone. Turn off notifications completely in your phone's settings."
+  "notifyFootnote": "Times are in your phone's time zone. Turn off notifications completely in your phone's settings.",
+  "switchToLightMode": "Switch to light mode",
+  "switchToDarkMode": "Switch to dark mode"
 }

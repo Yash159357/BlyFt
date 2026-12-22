@@ -1012,4 +1012,10 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get notifyFootnote =>
       'Times are in your phone\'s time zone. Turn off notifications completely in your phone\'s settings.';
+
+  @override
+  String get switchToLightMode => 'Switch to light mode';
+
+  @override
+  String get switchToDarkMode => 'Switch to dark mode';
 }
