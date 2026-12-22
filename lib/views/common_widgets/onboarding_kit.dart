@@ -217,3 +217,59 @@ class ChoicePill extends StatelessWidget {
     );
   }
 }
+
+/// Small square icon button used in screen headers (back, clear, …).
+class ScreenIconButton extends StatelessWidget {
+  const ScreenIconButton({
+    super.key,
+    required this.icon,
+    required this.onTap,
+    this.tooltip,
+  });
+
+  final IconData icon;
+  final VoidCallback onTap;
+  final String? tooltip;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = AuthPalette.of(context);
+    return Tooltip(
+      message: tooltip ?? '',
+      child: Material(
+        color: p.fieldFill,
+        borderRadius: BorderRadius.circular(12),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(12),
+          onTap: () {
+            HapticFeedback.selectionClick();
+            onTap();
+          },
+          child: Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: p.fieldBorder),
+            ),
+            child: Icon(icon, size: 20, color: p.text),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Back button for screen headers.
+class ScreenBackButton extends StatelessWidget {
+  const ScreenBackButton({super.key, required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => ScreenIconButton(
+    icon: Icons.arrow_back_rounded,
+    tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+    onTap: onTap,
+  );
+}

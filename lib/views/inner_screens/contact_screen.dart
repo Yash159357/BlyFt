@@ -1,383 +1,272 @@
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:gap/gap.dart';
-import 'dart:ui';
-import 'package:blyft/controller/cubit/theme/theme_cubit.dart';
-import 'package:blyft/models/theme_model.dart';
 import 'package:blyft/l10n/app_localizations.dart';
 import 'package:blyft/utils/logger.dart';
+import 'package:blyft/views/auth/auth_palette.dart';
+import 'package:blyft/views/common_widgets/onboarding_kit.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
-class ContactUsScreen extends StatefulWidget {
+/// "Contact us": reached from the (i) button on the feed.
+///
+/// Same look as the sign-in and onboarding screens: flat cards on the shared
+/// background, one accent colour (the user's theme), no glass or glow.
+class ContactUsScreen extends StatelessWidget {
   const ContactUsScreen({super.key});
 
-  @override
-  State<ContactUsScreen> createState() => _ContactUsScreenState();
-}
-
-class _ContactUsScreenState extends State<ContactUsScreen>
-    with TickerProviderStateMixin {
-  late AnimationController _fadeController;
-  late Animation<double> _fadeAnimation;
-
-  @override
-  void initState() {
-    super.initState();
-    Log.i('CONTACT_SCREEN: Screen started');
-    _fadeController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 600),
-    );
-
-    _fadeAnimation = CurvedAnimation(
-      parent: _fadeController,
-      curve: Curves.easeOut,
-    );
-
-    _fadeController.forward();
-  }
-
-  @override
-  void dispose() {
-    _fadeController.dispose();
-    super.dispose();
-  }
-
-  Widget _buildGlassContainer({
-    required BuildContext context,
-    required Widget child,
-    double? opacity,
-    EdgeInsets? margin,
-    EdgeInsets? padding,
-    BorderRadius? borderRadius,
-  }) {
-    final theme = Theme.of(context);
-    final isDarkMode = theme.brightness == Brightness.dark;
-    final baseColor = isDarkMode ? Colors.white : Colors.black;
-
-    return Container(
-      margin: margin,
-      padding: padding,
-      decoration: BoxDecoration(
-        color: theme.cardColor.withAlpha(((isDarkMode ? 0.5 : 0.8) * 255).toInt()),
-        borderRadius: borderRadius ?? BorderRadius.circular(16),
-        border: Border.all(color: baseColor.withAlpha((0.12 * 255).toInt()), width: 1),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withAlpha((0.08 * 255).toInt()),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
+  void _copy(BuildContext context, String value, String what) {
+    Log.i('CONTACT_SCREEN: Copied $what');
+    HapticFeedback.selectionClick();
+    Clipboard.setData(ClipboardData(text: value));
+    final p = AuthPalette.of(context);
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            '$what copied',
+            style: TextStyle(color: p.bgStart, fontWeight: FontWeight.w600),
           ),
-        ],
-      ),
-      child: ClipRRect(
-        borderRadius: borderRadius ?? BorderRadius.circular(16),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-          child: child,
+          duration: const Duration(seconds: 2),
+          backgroundColor: p.text,
+          behavior: SnackBarBehavior.floating,
+          margin: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
         ),
-      ),
-    );
-  }
-
-  void _copyToClipboard(String text, String type) {
-    Log.i('CONTACT_SCREEN: Copied $type to clipboard: $text');
-    Clipboard.setData(ClipboardData(text: text));
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('$type copied to clipboard'),
-        duration: const Duration(seconds: 2),
-        backgroundColor: Colors.green.withAlpha((0.8 * 255).toInt()),
-        behavior: SnackBarBehavior.floating,
-        margin: const EdgeInsets.all(16),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-      ),
-    );
+      );
   }
 
   @override
   Widget build(BuildContext context) {
-    final appTheme = context.read<ThemeCubit>().currentTheme;
-    final theme = Theme.of(context);
-
+    final p = AuthPalette.of(context);
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
-      backgroundColor: theme.colorScheme.surface,
-      body: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              appTheme.primaryColor.withAlpha((0.2 * 255).toInt()),
-              theme.colorScheme.surface,
-              theme.colorScheme.surface,
-            ],
-          ),
-        ),
+      backgroundColor: p.bgStart,
+      body: OnboardingBackground(
         child: SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(16),
-            physics: const BouncingScrollPhysics(),
-            child: Column(
-              children: [
-                _buildAppBar(appTheme),
-                const Gap(24),
-                _buildContactSection(appTheme),
-                const Gap(20),
-                _buildFooter(appTheme),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildAppBar(AppTheme appTheme) {
-    return FadeTransition(
-      opacity: _fadeAnimation,
-      child: _buildGlassContainer(
-        context: context,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        child: Row(
-          children: [
-            IconButton(
-              onPressed: () {
-                Log.i('CONTACT_SCREEN: Navigating back');
-                Navigator.pop(context);
-              },
-              icon: Icon(
-                Icons.arrow_back_ios_new,
-                color: Theme.of(context).colorScheme.onSurface,
-                size: 20,
-              ),
-              padding: EdgeInsets.zero,
-              constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-            ),
-            const Gap(8),
-            Text(
-              AppLocalizations.of(context)!.contactUs,
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildContactSection(AppTheme appTheme) {
-    return FadeTransition(
-      opacity: _fadeAnimation,
-      child: _buildGlassContainer(
-        context: context,
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: appTheme.primaryColor.withAlpha((0.2 * 255).toInt()),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Icon(
-                    Icons.support_agent_rounded,
-                    color: appTheme.primaryColor,
-                    size: 20,
-                  ),
-                ),
-                const Gap(12),
-                Text(
-                  AppLocalizations.of(context)!.getInTouch,
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
-                ),
-              ],
-            ),
-            const Gap(16),
-            Text(
-              AppLocalizations.of(context)!.supportContactMessage,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: Theme.of(context).colorScheme.onSurface.withAlpha((0.7 * 255).toInt()),
-                height: 1.4,
-              ),
-            ),
-            const Gap(24),
-            _buildContactCard(
-              name: 'Samarth Sharma',
-              role: AppLocalizations.of(context)!.coDeveloper,
-              email: 'saysamarth26@gmail.com',
-              phone: '+91 8800894252',
-              theme: appTheme,
-            ),
-            const Gap(16),
-            _buildContactCard(
-              name: 'Yash',
-              role: AppLocalizations.of(context)!.coDeveloper,
-              email: 'yashmalihan3@gmail.com',
-              phone: '+91 8882462047',
-              theme: appTheme,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildContactCard({
-    required String name,
-    required String role,
-    required String email,
-    required String phone,
-    required AppTheme theme,
-  }) {
-    final uiTheme = Theme.of(context);
-    final isDarkMode = uiTheme.brightness == Brightness.dark;
-    final baseColor = isDarkMode ? Colors.white : Colors.black;
-
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: uiTheme.colorScheme.surface.withAlpha((0.5 * 255).toInt()),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: baseColor.withAlpha((0.08 * 255).toInt()), width: 1),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
             children: [
-              CircleAvatar(
-                radius: 20,
-                backgroundColor: theme.primaryColor.withAlpha((0.2 * 255).toInt()),
-                child: Text(
-                  name.split(' ').map((n) => n[0]).take(2).join(),
-                  style: TextStyle(
-                    color: theme.primaryColor,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                  ),
+              Row(
+                children: [
+                  ScreenBackButton(onTap: () => Navigator.pop(context)),
+                ],
+              ),
+              const SizedBox(height: 20),
+              Text(
+                l10n.contactUs,
+                style: TextStyle(
+                  fontSize: 28,
+                  fontWeight: FontWeight.w800,
+                  color: p.text,
+                  letterSpacing: -0.5,
                 ),
               ),
-              const Gap(12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      name,
-                      style: uiTheme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
-                    ),
-                    Text(
-                      role,
+              const SizedBox(height: 8),
+              Text(
+                l10n.supportContactMessage,
+                style: TextStyle(
+                  fontSize: 15,
+                  height: 1.45,
+                  color: p.mutedText,
+                ),
+              ),
+              const SizedBox(height: 28),
+              _ContactCard(
+                name: 'Samarth Sharma',
+                role: l10n.coDeveloper,
+                email: 'saysamarth26@gmail.com',
+                phone: '+91 8800894252',
+                emailLabel: l10n.email,
+                phoneLabel: l10n.phone,
+                onCopy: (v, what) => _copy(context, v, what),
+              ),
+              const SizedBox(height: 14),
+              _ContactCard(
+                name: 'Yash',
+                role: l10n.coDeveloper,
+                email: 'yashmalihan3@gmail.com',
+                phone: '+91 8882462047',
+                emailLabel: l10n.email,
+                phoneLabel: l10n.phone,
+                onCopy: (v, what) => _copy(context, v, what),
+              ),
+              const SizedBox(height: 20),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(Icons.schedule_rounded, size: 16, color: p.mutedText),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      l10n.responseTimeMessage,
                       style: TextStyle(
-                        color: theme.primaryColor.withAlpha((0.8 * 255).toInt()),
-                        fontSize: 12,
-                        fontWeight: FontWeight.w500,
+                        fontSize: 13,
+                        height: 1.4,
+                        color: p.mutedText,
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ],
           ),
-          const Gap(16),
-          _buildContactItem(
-            icon: Icons.email_outlined,
-            label: AppLocalizations.of(context)!.email,
-            value: email,
-            onTap: () {
-              Log.i('CONTACT_SCREEN: Copying email for $name: $email');
-              _copyToClipboard(email, AppLocalizations.of(context)!.email);
-            },
-            theme: theme,
-          ),
-          const Gap(8),
-          _buildContactItem(
-            icon: Icons.phone_outlined,
-            label: AppLocalizations.of(context)!.phone,
-            value: phone,
-            onTap: () {
-              Log.i('CONTACT_SCREEN: Copying phone for $name: $phone');
-              _copyToClipboard(phone, AppLocalizations.of(context)!.phoneNumber);
-            },
-            theme: theme,
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildContactItem({
-    required IconData icon,
-    required String label,
-    required String value,
-    required VoidCallback onTap,
-    required AppTheme theme,
-  }) {
-    final uiTheme = Theme.of(context);
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(8),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
-        child: Row(
-          children: [
-            Icon(icon, color: theme.primaryColor.withAlpha((0.7 * 255).toInt()), size: 16),
-            const Gap(8),
-            Text(
-              label,
-              style: uiTheme.textTheme.bodyMedium?.copyWith(
-                color: uiTheme.colorScheme.onSurface.withAlpha((0.7 * 255).toInt()),
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-            const Gap(8),
-            Expanded(
-              child: Text(
-                value,
-                style: uiTheme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w500),
-              ),
-            ),
-            Icon(
-              Icons.copy,
-              color: theme.primaryColor.withAlpha((0.5 * 255).toInt()),
-              size: 14,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildFooter(AppTheme appTheme) {
-    return FadeTransition(
-      opacity: _fadeAnimation,
-      child: _buildGlassContainer(
-        context: context,
-        padding: const EdgeInsets.all(16),
-        opacity: 0.04,
-        child: Row(
-          children: [
-            Icon(
-              Icons.schedule_outlined,
-              color: appTheme.primaryColor.withAlpha((0.7 * 255).toInt()),
-              size: 16,
-            ),
-            const Gap(8),
-            Expanded(
-              child: Text(
-                AppLocalizations.of(context)!.responseTimeMessage,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurface.withAlpha((0.7 * 255).toInt()),
-                ),
-              ),
-            ),
-          ],
         ),
       ),
     );
   }
 }
 
+class _ContactCard extends StatelessWidget {
+  const _ContactCard({
+    required this.name,
+    required this.role,
+    required this.email,
+    required this.phone,
+    required this.emailLabel,
+    required this.phoneLabel,
+    required this.onCopy,
+  });
+
+  final String name;
+  final String role;
+  final String email;
+  final String phone;
+  final String emailLabel;
+  final String phoneLabel;
+  final void Function(String value, String what) onCopy;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = AuthPalette.of(context);
+    final initials = name.split(' ').map((n) => n[0]).take(2).join();
+    return Container(
+      decoration: BoxDecoration(
+        color: p.fieldFill,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: p.fieldBorder),
+      ),
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+            child: Row(
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [p.tileStart, p.tileEnd],
+                    ),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    initials,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        name,
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                          color: p.text,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        role,
+                        style: TextStyle(fontSize: 13, color: p.mutedText),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Divider(height: 1, color: p.divider),
+          _Row(
+            icon: Icons.mail_outline_rounded,
+            label: emailLabel,
+            value: email,
+            onTap: () => onCopy(email, emailLabel),
+          ),
+          Divider(height: 1, indent: 16, endIndent: 16, color: p.divider),
+          _Row(
+            icon: Icons.phone_outlined,
+            label: phoneLabel,
+            value: phone,
+            onTap: () => onCopy(phone, phoneLabel),
+            last: true,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Row extends StatelessWidget {
+  const _Row({
+    required this.icon,
+    required this.label,
+    required this.value,
+    required this.onTap,
+    this.last = false,
+  });
+
+  final IconData icon;
+  final String label;
+  final String value;
+  final VoidCallback onTap;
+  final bool last;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = AuthPalette.of(context);
+    return Semantics(
+      button: true,
+      label: '$label $value',
+      hint: 'Copy',
+      child: InkWell(
+        onTap: onTap,
+        borderRadius:
+            last
+                ? const BorderRadius.vertical(bottom: Radius.circular(16))
+                : null,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          child: Row(
+            children: [
+              Icon(icon, size: 18, color: p.mutedText),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  value,
+                  style: TextStyle(
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w500,
+                    color: p.text,
+                  ),
+                ),
+              ),
+              Icon(Icons.copy_rounded, size: 16, color: p.iconIdle),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
