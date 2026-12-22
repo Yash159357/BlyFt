@@ -1,3 +1,4 @@
+import 'package:blyft/views/auth/auth_palette.dart';
 import 'package:flutter/material.dart';
 import 'package:logger/logger.dart';
 
@@ -7,7 +8,8 @@ final Logger _logger = Logger();
 class AnimatedHeader extends StatefulWidget {
   final String title;
   final String subtitle;
-  final String logoAssetPath;
+  /// Defaults to the logo for the current light/dark mode.
+  final String? logoAssetPath;
   final Size screenSize;
   final bool isLandscape;
 
@@ -15,7 +17,7 @@ class AnimatedHeader extends StatefulWidget {
     super.key,
     required this.title,
     required this.subtitle,
-    this.logoAssetPath = 'assets/logos/BlyFt_white.png',
+    this.logoAssetPath,
     required this.screenSize,
     this.isLandscape = false,
   });
@@ -78,6 +80,7 @@ class _AnimatedHeaderState extends State<AnimatedHeader> with TickerProviderStat
   Widget build(BuildContext context) {
     _logger.i('Build method started - ANIMATED_HEADER');
 
+    final p = AuthPalette.of(context);
     final headerH = widget.isLandscape ? widget.screenSize.height * 0.8 : widget.screenSize.height * 0.28;
 
     _logger.d('Header height calculated: $headerH, isLandscape: ${widget.isLandscape} - ANIMATED_HEADER');
@@ -117,11 +120,11 @@ class _AnimatedHeaderState extends State<AnimatedHeader> with TickerProviderStat
                             border: Border.all(color: const Color(0xFF3D4DFF).withAlpha((0.3 * 255).toInt()), width: 1),
                           ),
                           child: Image.asset(
-                            widget.logoAssetPath,
+                            widget.logoAssetPath ?? p.logoAsset,
                             fit: BoxFit.contain,
                             errorBuilder: (_, __, ___) {
                               _logger.w('Logo failed to load, showing fallback icon - ANIMATED_HEADER');
-                              return const Center(child: Icon(Icons.flash_on_rounded, color: Colors.white, size: 36));
+                              return Center(child: Icon(Icons.flash_on_rounded, color: p.text, size: 36));
                             },
                           ),
                         ),
@@ -136,10 +139,10 @@ class _AnimatedHeaderState extends State<AnimatedHeader> with TickerProviderStat
                   },
                   child: Text(
                     widget.title,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 28,
                       fontWeight: FontWeight.w800,
-                      color: Colors.white,
+                      color: p.text,
                       letterSpacing: -0.5,
                     ),
                   ),
@@ -151,7 +154,7 @@ class _AnimatedHeaderState extends State<AnimatedHeader> with TickerProviderStat
                   },
                   child: Text(
                     widget.subtitle,
-                    style: const TextStyle(fontSize: 14, color: Color(0xFF9AA8BF), fontWeight: FontWeight.w500),
+                    style: TextStyle(fontSize: 14, color: p.mutedText, fontWeight: FontWeight.w500),
                   ),
                 ),
               ],

@@ -9,20 +9,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:blyft/l10n/app_localizations.dart';
 
 import '../common_widgets/auth_header.dart';
-
-// Enhanced Palette (same as login)
-const Color bgStart = Color(0xFF070B14);
-const Color bgEnd = Color(0xFF0E1624);
-
-const Color primaryA = Color(0xFF3D4DFF);
-const Color primaryB = Color(0xFF29C0FF);
-
-const Color panelTop = Color(0xFF0F1724);
-const Color panelBottom = Color(0xFF111827);
-const Color mutedText = Color(0xFF9AA8BF);
-const Color successColor = Color(0xFF10B981);
-const Color warningColor = Color(0xFFF59E0B);
-const Color errorColor = Color(0xFFEF4444);
+import 'auth_palette.dart';
 
 class SignupScreen extends StatefulWidget {
   const SignupScreen({super.key, required this.goToLoginPage});
@@ -35,6 +22,8 @@ class SignupScreen extends StatefulWidget {
 
 class _SignupScreenState extends State<SignupScreen>
     with TickerProviderStateMixin {
+  AuthPalette get _p => AuthPalette.of(context);
+
   // Form state
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
@@ -193,7 +182,7 @@ class _SignupScreenState extends State<SignupScreen>
     try {
       SystemChrome.setSystemUIOverlayStyle(
         const SystemUiOverlayStyle(
-          statusBarColor: primaryA,
+          statusBarColor: AuthPalette.primaryA,
           statusBarIconBrightness: Brightness.light,
           statusBarBrightness: Brightness.dark,
         ),
@@ -204,7 +193,7 @@ class _SignupScreenState extends State<SignupScreen>
         uiSettings: [
           AndroidUiSettings(
             toolbarTitle: AppLocalizations.of(context)!.cropProfilePicture,
-            toolbarColor: primaryA,
+            toolbarColor: AuthPalette.primaryA,
             toolbarWidgetColor: Colors.white,
             initAspectRatio: CropAspectRatioPreset.square,
             lockAspectRatio: true,
@@ -233,7 +222,7 @@ class _SignupScreenState extends State<SignupScreen>
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(AppLocalizations.of(context)!.failedToOpenImageCropper),
-            backgroundColor: errorColor,
+            backgroundColor: AuthPalette.error,
           ),
         );
       }
@@ -269,7 +258,7 @@ class _SignupScreenState extends State<SignupScreen>
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('${AppLocalizations.of(context)!.failedToPickImage}: $e'),
-          backgroundColor: errorColor,
+          backgroundColor: AuthPalette.error,
         ),
       );
     }
@@ -299,7 +288,7 @@ class _SignupScreenState extends State<SignupScreen>
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
                     content: Text('${AppLocalizations.of(context)!.failedToTakePhoto}: $e'),
-          backgroundColor: errorColor,
+          backgroundColor: AuthPalette.error,
         ),
       );
     }
@@ -309,7 +298,7 @@ class _SignupScreenState extends State<SignupScreen>
   void _showImageOptions() {
     showModalBottomSheet(
       context: context,
-      backgroundColor: panelBottom,
+      backgroundColor: _p.panelBottom,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -322,7 +311,7 @@ class _SignupScreenState extends State<SignupScreen>
                 child: Column(
                   children: [
                     ListTile(
-                      leading: Icon(Icons.camera_alt, color: primaryB),
+                      leading: Icon(Icons.camera_alt, color: AuthPalette.primaryB),
                       title: Text(
                         AppLocalizations.of(context)!.takePhoto,
                         style: const TextStyle(color: Colors.white),
@@ -333,7 +322,7 @@ class _SignupScreenState extends State<SignupScreen>
                       },
                     ),
                     ListTile(
-                      leading: Icon(Icons.photo_library, color: primaryB),
+                      leading: Icon(Icons.photo_library, color: AuthPalette.primaryB),
                       title: Text(
                         AppLocalizations.of(context)!.chooseFromGallery,
                         style: const TextStyle(color: Colors.white),
@@ -345,7 +334,7 @@ class _SignupScreenState extends State<SignupScreen>
                     ),
                     if (_selectedImage != null)
                       ListTile(
-                        leading: Icon(Icons.delete, color: errorColor),
+                        leading: Icon(Icons.delete, color: AuthPalette.error),
                         title: Text(
                           AppLocalizations.of(context)!.removePhoto,
                           style: const TextStyle(color: Colors.white),
@@ -404,7 +393,7 @@ class _SignupScreenState extends State<SignupScreen>
         SnackBar(
           content: Row(
             children: [
-              Icon(Icons.check_circle_rounded, color: successColor, size: 20),
+              Icon(Icons.check_circle_rounded, color: AuthPalette.success, size: 20),
               const SizedBox(width: 8),
               const Text(
                 'Account created! Check your email to verify.',
@@ -433,7 +422,7 @@ class _SignupScreenState extends State<SignupScreen>
         SnackBar(
           content: Row(
             children: [
-              Icon(Icons.error_rounded, color: errorColor, size: 20),
+              Icon(Icons.error_rounded, color: AuthPalette.error, size: 20),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -459,11 +448,25 @@ class _SignupScreenState extends State<SignupScreen>
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
     return Scaffold(
-      backgroundColor: bgStart,
+      backgroundColor: _p.bgStart,
       body: Stack(
         children: [
-          Positioned.fill(child: _buildBackground(size)),
+          Positioned.fill(
+            child: AnnotatedRegion<SystemUiOverlayStyle>(
+              value: _p.overlayStyle,
+              child: _buildBackground(size),
+            ),
+          ),
           SafeArea(child: _buildPortraitLayout(size)),
+          const SafeArea(
+            child: Align(
+              alignment: AlignmentDirectional.topEnd,
+              child: Padding(
+                padding: EdgeInsets.all(12),
+                child: AuthThemeToggle(),
+              ),
+            ),
+          ),
         ],
       ),
     );
@@ -475,7 +478,6 @@ class _SignupScreenState extends State<SignupScreen>
         AnimatedHeader(
           title: AppLocalizations.of(context)!.createAccount,
           subtitle: AppLocalizations.of(context)!.joinBrevityCommunity,
-          logoAssetPath: 'assets/logos/BlyFt_white.png',
           screenSize: size,
           isLandscape: false,
         ),
@@ -486,11 +488,11 @@ class _SignupScreenState extends State<SignupScreen>
 
   Widget _buildBackground(Size size) {
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [bgStart, bgEnd],
+          colors: [_p.bgStart, _p.bgEnd],
         ),
       ),
       child: Stack(
@@ -515,8 +517,8 @@ class _SignupScreenState extends State<SignupScreen>
                         center: const Alignment(-0.3, -0.4),
                         radius: 1.2,
                         colors: [
-                          primaryA.withAlpha((0.08 * 255).toInt()),
-                          primaryB.withAlpha((0.02 * 255).toInt()),
+                          AuthPalette.primaryA.withAlpha((0.08 * 255).toInt()),
+                          AuthPalette.primaryB.withAlpha((0.02 * 255).toInt()),
                           Colors.transparent,
                         ],
                         stops: const [0.0, 0.5, 1.0],
@@ -548,8 +550,8 @@ class _SignupScreenState extends State<SignupScreen>
                         center: const Alignment(0.4, -0.2),
                         radius: 1.0,
                         colors: [
-                          primaryB.withAlpha((0.06 * 255).toInt()),
-                          primaryA.withAlpha((0.01 * 255).toInt()),
+                          AuthPalette.primaryB.withAlpha((0.06 * 255).toInt()),
+                          AuthPalette.primaryA.withAlpha((0.01 * 255).toInt()),
                           Colors.transparent,
                         ],
                         stops: const [0.0, 0.6, 1.0],
@@ -581,7 +583,7 @@ class _SignupScreenState extends State<SignupScreen>
                     width: 4,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: primaryB.withAlpha((opacity * 255).toInt()),
+                      color: AuthPalette.primaryB.withAlpha((opacity * 255).toInt()),
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -604,11 +606,11 @@ class _SignupScreenState extends State<SignupScreen>
             offset: Offset(shakeOffset, 0),
             child: Container(
               width: double.infinity,
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
-                  colors: [panelTop, panelBottom],
+                  colors: [_p.panelTop, _p.panelBottom],
                 ),
                 borderRadius: BorderRadius.only(
                   topLeft: Radius.circular(24),
@@ -634,10 +636,8 @@ class _SignupScreenState extends State<SignupScreen>
                                         (_emailValid ? 1 : 0) +
                                         (_passwordValid ? 1 : 0)) /
                                     3,
-                        backgroundColor: Colors.white.withAlpha(
-                          (0.1 * 255).toInt(),
-                        ),
-                        valueColor: AlwaysStoppedAnimation(primaryB),
+                        backgroundColor: _p.divider,
+                        valueColor: AlwaysStoppedAnimation(AuthPalette.primaryB),
                         minHeight: 2,
                       ),
 
@@ -675,16 +675,14 @@ class _SignupScreenState extends State<SignupScreen>
                               width: 60,
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
-                                color: Colors.white.withAlpha(
+                                color: _p.text.withAlpha(
                                   (0.05 * 255).toInt(),
                                 ),
                                 border: Border.all(
                                   color:
                                       _selectedImage != null
-                                          ? primaryB
-                                          : Colors.white.withAlpha(
-                                            (0.1 * 255).toInt(),
-                                          ),
+                                          ? AuthPalette.primaryB
+                                          : _p.divider,
                                   width: 2,
                                 ),
                               ),
@@ -710,7 +708,7 @@ class _SignupScreenState extends State<SignupScreen>
                                                   2,
                                                 ),
                                                 decoration: BoxDecoration(
-                                                  color: errorColor,
+                                                  color: AuthPalette.error,
                                                   shape: BoxShape.circle,
                                                   border: Border.all(
                                                     color: Colors.white,
@@ -729,7 +727,7 @@ class _SignupScreenState extends State<SignupScreen>
                                       )
                                       : Icon(
                                         Icons.add_a_photo_rounded,
-                                        color: primaryB,
+                                        color: AuthPalette.primaryB,
                                         size: 20,
                                       ),
                             ),
@@ -784,7 +782,7 @@ class _SignupScreenState extends State<SignupScreen>
                                   ? Icons.visibility_off_rounded
                                   : Icons.visibility_rounded,
                               key: ValueKey(_obscurePassword),
-                              color: _passwordValid ? successColor : primaryA,
+                              color: _passwordValid ? AuthPalette.success : AuthPalette.primaryA,
                               size: 20,
                             ),
                           ),
@@ -830,7 +828,7 @@ class _SignupScreenState extends State<SignupScreen>
                                 gradient: LinearGradient(
                                   colors: [
                                     Colors.transparent,
-                                    Colors.white.withAlpha((0.1 * 255).toInt()),
+                                    _p.divider,
                                     Colors.transparent,
                                   ],
                                 ),
@@ -844,7 +842,7 @@ class _SignupScreenState extends State<SignupScreen>
                             child: Text(
                               AppLocalizations.of(context)!.orContinueWith,
                               style: TextStyle(
-                                color: mutedText,
+                                color: _p.mutedText,
                                 fontSize: 12,
                                 fontWeight: FontWeight.w500,
                               ),
@@ -857,7 +855,7 @@ class _SignupScreenState extends State<SignupScreen>
                                 gradient: LinearGradient(
                                   colors: [
                                     Colors.transparent,
-                                    Colors.white.withAlpha((0.1 * 255).toInt()),
+                                    _p.divider,
                                     Colors.transparent,
                                   ],
                                 ),
@@ -883,7 +881,7 @@ class _SignupScreenState extends State<SignupScreen>
                               imagePath: 'assets/logos/google.png',
                             ),
                           ),
-                          const SizedBox(width: 10), // was 12
+                          SizedBox(width: 10), // was 12
                           Expanded(
                             child: EnhancedSocialButton(
                               onPressed: () {
@@ -892,7 +890,7 @@ class _SignupScreenState extends State<SignupScreen>
                               },
                               icon: Icons.apple_rounded,
                               text: AppLocalizations.of(context)!.apple,
-                              iconColor: Colors.white,
+                              iconColor: _p.text,
                             ),
                           ),
                         ],
@@ -916,7 +914,7 @@ class _SignupScreenState extends State<SignupScreen>
                             TextSpan(
                               text: AppLocalizations.of(context)!.alreadyHaveAccount,
                               style: TextStyle(
-                                color: mutedText,
+                                color: _p.mutedText,
                                 fontSize: 14,
                                 fontWeight: FontWeight.w500,
                               ),
@@ -924,7 +922,7 @@ class _SignupScreenState extends State<SignupScreen>
                                 TextSpan(
                                   text: AppLocalizations.of(context)!.login,
                                   style: TextStyle(
-                                    color: primaryB,
+                                    color: AuthPalette.primaryB,
                                     fontWeight: FontWeight.w700,
                                     fontSize: 14,
                                   ),
@@ -959,6 +957,7 @@ class PasswordStrengthIndicator extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = AuthPalette.of(context);
     String strengthText;
     Color textColor;
     Color barColor;
@@ -967,20 +966,20 @@ class PasswordStrengthIndicator extends StatelessWidget {
     switch (strength) {
       case PasswordStrength.weak:
         strengthText = AppLocalizations.of(context)!.weak;
-        textColor = errorColor;
-        barColor = errorColor;
+        textColor = AuthPalette.error;
+        barColor = AuthPalette.error;
         strengthLevel = 0.33;
         break;
       case PasswordStrength.medium:
         strengthText = AppLocalizations.of(context)!.medium;
-        textColor = warningColor;
-        barColor = warningColor;
+        textColor = AuthPalette.warning;
+        barColor = AuthPalette.warning;
         strengthLevel = 0.66;
         break;
       case PasswordStrength.strong:
         strengthText = AppLocalizations.of(context)!.strong;
-        textColor = successColor;
-        barColor = successColor;
+        textColor = AuthPalette.success;
+        barColor = AuthPalette.success;
         strengthLevel = 1.0;
         break;
     }
@@ -994,7 +993,7 @@ class PasswordStrengthIndicator extends StatelessWidget {
             Text(
               'Password Strength:',
               style: TextStyle(
-                color: mutedText,
+                color: p.mutedText,
                 fontSize: 12,
                 fontWeight: FontWeight.w500,
               ),
@@ -1015,7 +1014,7 @@ class PasswordStrengthIndicator extends StatelessWidget {
           height: 4,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(2),
-            color: Colors.white.withAlpha((0.1 * 255).toInt()),
+            color: p.divider,
           ),
           child: FractionallySizedBox(
             alignment: Alignment.centerLeft,
@@ -1073,6 +1072,8 @@ class EnhancedTextField extends StatefulWidget {
 
 class _EnhancedTextFieldState extends State<EnhancedTextField>
     with SingleTickerProviderStateMixin {
+  AuthPalette get _p => AuthPalette.of(context);
+
   bool _focused = false;
   bool _hasContent = false;
   late AnimationController _animController;
@@ -1112,11 +1113,11 @@ class _EnhancedTextFieldState extends State<EnhancedTextField>
   }
 
   Color get _getBorderColor {
-    if (widget.errorText != null && _hasContent) return errorColor;
-    if (widget.isValid && _hasContent) return successColor;
-    if (_focused) return primaryA;
-    if (_hasContent) return const Color(0xFF374151);
-    return const Color(0xFF1F2937);
+    if (widget.errorText != null && _hasContent) return AuthPalette.error;
+    if (widget.isValid && _hasContent) return AuthPalette.success;
+    if (_focused) return AuthPalette.primaryA;
+    if (_hasContent) return _p.fieldBorderFilled;
+    return _p.fieldBorder;
   }
 
   @override
@@ -1126,10 +1127,10 @@ class _EnhancedTextFieldState extends State<EnhancedTextField>
       children: [
         Text(
           widget.label,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w600,
-            color: Colors.white,
+            color: _p.text,
           ),
         ),
         const SizedBox(height: 8),
@@ -1143,7 +1144,7 @@ class _EnhancedTextFieldState extends State<EnhancedTextField>
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 200),
             decoration: BoxDecoration(
-              color: const Color(0xFF0B131A),
+              color: _p.fieldFill,
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
                 color: _getBorderColor,
@@ -1153,7 +1154,7 @@ class _EnhancedTextFieldState extends State<EnhancedTextField>
                   _focused
                       ? [
                         BoxShadow(
-                          color: primaryA.withAlpha((0.1 * 255).toInt()),
+                          color: AuthPalette.primaryA.withAlpha((0.1 * 255).toInt()),
                           blurRadius: 8,
                           offset: const Offset(0, 2),
                         ),
@@ -1165,15 +1166,16 @@ class _EnhancedTextFieldState extends State<EnhancedTextField>
               obscureText: widget.obscureText,
               validator: widget.validator,
               keyboardType: widget.keyboardType,
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: _p.text,
                 fontSize: 15,
                 fontWeight: FontWeight.w500,
               ),
               decoration: InputDecoration(
+                filled: false,
                 hintText: widget.hintText,
                 hintStyle: TextStyle(
-                  color: Colors.white.withAlpha((0.4 * 255).toInt()),
+                  color: _p.hint,
                   fontSize: 14,
                   fontWeight: FontWeight.w400,
                 ),
@@ -1183,10 +1185,10 @@ class _EnhancedTextFieldState extends State<EnhancedTextField>
                     return Icon(
                       widget.icon,
                       color: Color.lerp(
-                        _focused ? primaryA : Colors.white54,
+                        _focused ? AuthPalette.primaryA : _p.iconIdle,
                         widget.isValid && _hasContent
-                            ? successColor
-                            : (_focused ? primaryA : Colors.white54),
+                            ? AuthPalette.success
+                            : (_focused ? AuthPalette.primaryA : _p.iconIdle),
                         _animation.value,
                       ),
                       size: 20,
@@ -1198,7 +1200,7 @@ class _EnhancedTextFieldState extends State<EnhancedTextField>
                     (_hasContent && widget.isValid
                         ? Icon(
                           Icons.check_circle_rounded,
-                          color: successColor,
+                          color: AuthPalette.success,
                           size: 20,
                         )
                         : null),
@@ -1217,7 +1219,7 @@ class _EnhancedTextFieldState extends State<EnhancedTextField>
             child: Text(
               widget.errorText!,
               style: TextStyle(
-                color: errorColor,
+                color: AuthPalette.error,
                 fontSize: 12,
                 fontWeight: FontWeight.w500,
               ),
@@ -1249,6 +1251,8 @@ class EnhancedButton extends StatefulWidget {
 
 class _EnhancedButtonState extends State<EnhancedButton>
     with SingleTickerProviderStateMixin {
+  AuthPalette get _p => AuthPalette.of(context);
+
   late AnimationController _animController;
   late Animation<double> _scaleAnim;
   late Animation<double> _glowAnim;
@@ -1304,7 +1308,7 @@ class _EnhancedButtonState extends State<EnhancedButton>
                         ? const LinearGradient(
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
-                          colors: [primaryA, primaryB],
+                          colors: [AuthPalette.primaryA, AuthPalette.primaryB],
                         )
                         : LinearGradient(
                           colors: [
@@ -1317,7 +1321,7 @@ class _EnhancedButtonState extends State<EnhancedButton>
                     widget.enabled && !widget.isLoading
                         ? [
                           BoxShadow(
-                            color: primaryA.withAlpha(
+                            color: AuthPalette.primaryA.withAlpha(
                               ((0.3 + (_glowAnim.value * 0.2)) * 255).toInt(),
                             ),
                             blurRadius: 12 + (_glowAnim.value * 8),
@@ -1367,7 +1371,7 @@ class _EnhancedButtonState extends State<EnhancedButton>
                           widget.text,
                           style: TextStyle(
                             color:
-                                widget.enabled ? Colors.white : Colors.white54,
+                                widget.enabled ? Colors.white : _p.iconIdle,
                             fontWeight: FontWeight.w700,
                             fontSize: 16,
                             letterSpacing: -0.2,
@@ -1405,6 +1409,8 @@ class EnhancedSocialButton extends StatefulWidget {
 
 class _EnhancedSocialButtonState extends State<EnhancedSocialButton>
     with SingleTickerProviderStateMixin {
+  AuthPalette get _p => AuthPalette.of(context);
+
   late AnimationController _hoverController;
   late Animation<double> _hoverAnim;
   bool _isHovered = false;
@@ -1452,16 +1458,16 @@ class _EnhancedSocialButtonState extends State<EnhancedSocialButton>
               height: 48,
               decoration: BoxDecoration(
                 color: Color.lerp(
-                  const Color(0xFF0D1117),
-                  const Color(0xFF161B22),
+                  _p.buttonTop,
+                  _p.buttonBottom,
                   _hoverAnim.value,
                 ),
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
                   color:
                       Color.lerp(
-                        Colors.white.withAlpha((0.08 * 255).toInt()),
-                        Colors.white.withAlpha((0.15 * 255).toInt()),
+                        _p.buttonBorder,
+                        _p.buttonBorderStrong,
                         _hoverAnim.value,
                       )!,
                   width: 1,
@@ -1509,8 +1515,8 @@ class _EnhancedSocialButtonState extends State<EnhancedSocialButton>
                     const SizedBox(width: 12),
                     Text(
                       widget.text,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: _p.text,
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
                       ),

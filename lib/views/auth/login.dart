@@ -8,21 +8,8 @@ import '../../controller/services/OAuth_service.dart';
 import '../../controller/services/auth_service.dart';
 import '../../utils/logger.dart';
 import '../common_widgets/auth_header.dart';
+import 'auth_palette.dart';
 import 'forgot_password.dart';
-
-// Enhanced Palette
-const Color bgStart = Color(0xFF070B14);
-const Color bgEnd = Color(0xFF0E1624);
-
-const Color primaryA = Color(0xFF3D4DFF);
-const Color primaryB = Color(0xFF29C0FF);
-
-const Color panelTop = Color(0xFF0F1724);
-const Color panelBottom = Color(0xFF111827);
-const Color mutedText = Color(0xFF9AA8BF);
-const Color successColor = Color(0xFF10B981);
-const Color warningColor = Color(0xFFF59E0B);
-const Color errorColor = Color(0xFFEF4444);
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({
@@ -40,6 +27,8 @@ class LoginScreen extends StatefulWidget {
 
 class _LoginScreenState extends State<LoginScreen>
     with TickerProviderStateMixin {
+  AuthPalette get _p => AuthPalette.of(context);
+
   // Form state
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
@@ -193,7 +182,7 @@ class _LoginScreenState extends State<LoginScreen>
         SnackBar(
           content: Row(
             children: [
-              Icon(Icons.check_circle_rounded, color: successColor, size: 20),
+              Icon(Icons.check_circle_rounded, color: AuthPalette.success, size: 20),
               const SizedBox(width: 8),
               const Text(
                 'Welcome back! Signing you in...',
@@ -226,7 +215,7 @@ class _LoginScreenState extends State<LoginScreen>
           SnackBar(
             content: Row(
               children: [
-                Icon(Icons.error_rounded, color: errorColor, size: 20),
+                Icon(Icons.error_rounded, color: AuthPalette.error, size: 20),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
@@ -253,11 +242,25 @@ class _LoginScreenState extends State<LoginScreen>
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
     return Scaffold(
-      backgroundColor: bgStart,
+      backgroundColor: _p.bgStart,
       body: Stack(
         children: [
-          Positioned.fill(child: _buildBackground(size)),
+          Positioned.fill(
+            child: AnnotatedRegion<SystemUiOverlayStyle>(
+              value: _p.overlayStyle,
+              child: _buildBackground(size),
+            ),
+          ),
           SafeArea(child: _buildPortraitLayout(size)),
+          const SafeArea(
+            child: Align(
+              alignment: AlignmentDirectional.topEnd,
+              child: Padding(
+                padding: EdgeInsets.all(12),
+                child: AuthThemeToggle(),
+              ),
+            ),
+          ),
         ],
       ),
     );
@@ -269,7 +272,6 @@ class _LoginScreenState extends State<LoginScreen>
         AnimatedHeader(
           title: AppLocalizations.of(context)!.welcomeBack,
           subtitle: AppLocalizations.of(context)!.signInToAccount,
-          logoAssetPath: 'assets/logos/BlyFt_white.png',
           screenSize: size,
           isLandscape: false,
         ),
@@ -280,11 +282,11 @@ class _LoginScreenState extends State<LoginScreen>
 
   Widget _buildBackground(Size size) {
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [bgStart, bgEnd],
+          colors: [_p.bgStart, _p.bgEnd],
         ),
       ),
       child: Stack(
@@ -309,8 +311,8 @@ class _LoginScreenState extends State<LoginScreen>
                         center: const Alignment(-0.3, -0.4),
                         radius: 1.2,
                         colors: [
-                          primaryA.withAlpha((0.08 * 255).toInt()),
-                          primaryB.withAlpha((0.02 * 255).toInt()),
+                          AuthPalette.primaryA.withAlpha((0.08 * 255).toInt()),
+                          AuthPalette.primaryB.withAlpha((0.02 * 255).toInt()),
                           Colors.transparent,
                         ],
                         stops: const [0.0, 0.5, 1.0],
@@ -343,8 +345,8 @@ class _LoginScreenState extends State<LoginScreen>
                         center: const Alignment(0.4, -0.2),
                         radius: 1.0,
                         colors: [
-                          primaryB.withAlpha((0.06 * 255).toInt()),
-                          primaryA.withAlpha((0.01 * 255).toInt()),
+                          AuthPalette.primaryB.withAlpha((0.06 * 255).toInt()),
+                          AuthPalette.primaryA.withAlpha((0.01 * 255).toInt()),
                           Colors.transparent,
                         ],
                         stops: const [0.0, 0.6, 1.0],
@@ -377,7 +379,7 @@ class _LoginScreenState extends State<LoginScreen>
                     width: 4,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: primaryB.withAlpha((opacity * 255).toInt()),
+                      color: AuthPalette.primaryB.withAlpha((opacity * 255).toInt()),
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -400,11 +402,11 @@ class _LoginScreenState extends State<LoginScreen>
             offset: Offset(shakeOffset, 0),
             child: Container(
               width: double.infinity,
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
-                  colors: [panelTop, panelBottom],
+                  colors: [_p.panelTop, _p.panelBottom],
                 ),
                 borderRadius: BorderRadius.only(
                   topLeft: Radius.circular(24),
@@ -429,10 +431,8 @@ class _LoginScreenState extends State<LoginScreen>
                                 : (_emailValid || _passwordValid)
                                 ? 0.5
                                 : 0.0,
-                        backgroundColor: Colors.white.withAlpha(
-                          (0.1 * 255).toInt(),
-                        ),
-                        valueColor: AlwaysStoppedAnimation(primaryB),
+                        backgroundColor: _p.divider,
+                        valueColor: AlwaysStoppedAnimation(AuthPalette.primaryB),
                         minHeight: 2,
                       ),
 
@@ -489,7 +489,7 @@ class _LoginScreenState extends State<LoginScreen>
                                   ? Icons.visibility_off_rounded
                                   : Icons.visibility_rounded,
                               key: ValueKey(_obscurePassword),
-                              color: _passwordValid ? successColor : primaryA,
+                              color: _passwordValid ? AuthPalette.success : AuthPalette.primaryA,
                               size: 20,
                             ),
                           ),
@@ -524,7 +524,7 @@ class _LoginScreenState extends State<LoginScreen>
                             child: Text(
                               'Forgot Password?',
                               style: TextStyle(
-                                color: primaryB,
+                                color: AuthPalette.primaryB,
                                 fontWeight: FontWeight.w600,
                                 fontSize: 13,
                               ),
@@ -560,7 +560,7 @@ class _LoginScreenState extends State<LoginScreen>
                                 gradient: LinearGradient(
                                   colors: [
                                     Colors.transparent,
-                                    Colors.white.withAlpha((0.1 * 255).toInt()),
+                                    _p.divider,
                                     Colors.transparent,
                                   ],
                                 ),
@@ -572,7 +572,7 @@ class _LoginScreenState extends State<LoginScreen>
                             child: Text(
                               AppLocalizations.of(context)!.orContinueWith,
                               style: TextStyle(
-                                color: mutedText,
+                                color: _p.mutedText,
                                 fontSize: 12,
                                 fontWeight: FontWeight.w500,
                               ),
@@ -585,7 +585,7 @@ class _LoginScreenState extends State<LoginScreen>
                                 gradient: LinearGradient(
                                   colors: [
                                     Colors.transparent,
-                                    Colors.white.withAlpha((0.1 * 255).toInt()),
+                                    _p.divider,
                                     Colors.transparent,
                                   ],
                                 ),
@@ -666,7 +666,7 @@ class _LoginScreenState extends State<LoginScreen>
                               },
                               icon: Icons.apple_rounded,
                               text: AppLocalizations.of(context)!.apple,
-                              iconColor: Colors.white,
+                              iconColor: _p.text,
                               isLoading: _isLoading,
                             ),
                           ),
@@ -686,7 +686,7 @@ class _LoginScreenState extends State<LoginScreen>
                             TextSpan(
                               text: "Don't have an account? ",
                               style: TextStyle(
-                                color: mutedText,
+                                color: _p.mutedText,
                                 fontSize: 14,
                                 fontWeight: FontWeight.w500,
                               ),
@@ -697,7 +697,7 @@ class _LoginScreenState extends State<LoginScreen>
                                         context,
                                       )!.createAccount2,
                                   style: TextStyle(
-                                    color: primaryB,
+                                    color: AuthPalette.primaryB,
                                     fontWeight: FontWeight.w700,
                                     fontSize: 14,
                                   ),
@@ -755,6 +755,8 @@ class EnhancedTextField extends StatefulWidget {
 
 class _EnhancedTextFieldState extends State<EnhancedTextField>
     with SingleTickerProviderStateMixin {
+  AuthPalette get _p => AuthPalette.of(context);
+
   bool _focused = false;
   bool _hasContent = false;
   late AnimationController _animController;
@@ -794,11 +796,11 @@ class _EnhancedTextFieldState extends State<EnhancedTextField>
   }
 
   Color get _getBorderColor {
-    if (widget.errorText != null && _hasContent) return errorColor;
-    if (widget.isValid && _hasContent) return successColor;
-    if (_focused) return primaryA;
-    if (_hasContent) return const Color(0xFF374151);
-    return const Color(0xFF1F2937);
+    if (widget.errorText != null && _hasContent) return AuthPalette.error;
+    if (widget.isValid && _hasContent) return AuthPalette.success;
+    if (_focused) return AuthPalette.primaryA;
+    if (_hasContent) return _p.fieldBorderFilled;
+    return _p.fieldBorder;
   }
 
   @override
@@ -808,10 +810,10 @@ class _EnhancedTextFieldState extends State<EnhancedTextField>
       children: [
         Text(
           widget.label,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w600,
-            color: Colors.white,
+            color: _p.text,
           ),
         ),
         const SizedBox(height: 8),
@@ -825,7 +827,7 @@ class _EnhancedTextFieldState extends State<EnhancedTextField>
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 200),
             decoration: BoxDecoration(
-              color: const Color(0xFF0B131A),
+              color: _p.fieldFill,
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
                 color: _getBorderColor,
@@ -835,7 +837,7 @@ class _EnhancedTextFieldState extends State<EnhancedTextField>
                   _focused
                       ? [
                         BoxShadow(
-                          color: primaryA.withAlpha((0.1 * 255).toInt()),
+                          color: AuthPalette.primaryA.withAlpha((0.1 * 255).toInt()),
                           blurRadius: 8,
                           offset: const Offset(0, 2),
                         ),
@@ -847,15 +849,16 @@ class _EnhancedTextFieldState extends State<EnhancedTextField>
               obscureText: widget.obscureText,
               validator: widget.validator,
               keyboardType: widget.keyboardType,
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: _p.text,
                 fontSize: 15,
                 fontWeight: FontWeight.w500,
               ),
               decoration: InputDecoration(
+                filled: false,
                 hintText: widget.hintText,
                 hintStyle: TextStyle(
-                  color: Colors.white.withAlpha((0.4 * 255).toInt()),
+                  color: _p.hint,
                   fontSize: 14,
                   fontWeight: FontWeight.w400,
                 ),
@@ -865,10 +868,10 @@ class _EnhancedTextFieldState extends State<EnhancedTextField>
                     return Icon(
                       widget.icon,
                       color: Color.lerp(
-                        _focused ? primaryA : Colors.white54,
+                        _focused ? AuthPalette.primaryA : _p.iconIdle,
                         widget.isValid && _hasContent
-                            ? successColor
-                            : (_focused ? primaryA : Colors.white54),
+                            ? AuthPalette.success
+                            : (_focused ? AuthPalette.primaryA : _p.iconIdle),
                         _animation.value,
                       ),
                       size: 20,
@@ -880,7 +883,7 @@ class _EnhancedTextFieldState extends State<EnhancedTextField>
                     (_hasContent && widget.isValid
                         ? Icon(
                           Icons.check_circle_rounded,
-                          color: successColor,
+                          color: AuthPalette.success,
                           size: 20,
                         )
                         : null),
@@ -899,7 +902,7 @@ class _EnhancedTextFieldState extends State<EnhancedTextField>
             child: Text(
               widget.errorText!,
               style: TextStyle(
-                color: errorColor,
+                color: AuthPalette.error,
                 fontSize: 12,
                 fontWeight: FontWeight.w500,
               ),
@@ -934,6 +937,8 @@ class EnhancedSocialButton extends StatefulWidget {
 
 class _EnhancedSocialButtonState extends State<EnhancedSocialButton>
     with SingleTickerProviderStateMixin {
+  AuthPalette get _p => AuthPalette.of(context);
+
   late AnimationController _hoverController;
   late Animation<double> _hoverAnim;
   bool _isHovered = false;
@@ -987,16 +992,16 @@ class _EnhancedSocialButtonState extends State<EnhancedSocialButton>
               height: 48,
               decoration: BoxDecoration(
                 color: Color.lerp(
-                  const Color(0xFF0D1117),
-                  const Color(0xFF161B22),
+                  _p.buttonTop,
+                  _p.buttonBottom,
                   _hoverAnim.value,
                 ),
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
                   color:
                       Color.lerp(
-                        Colors.white.withAlpha((0.08 * 255).toInt()),
-                        Colors.white.withAlpha((0.15 * 255).toInt()),
+                        _p.buttonBorder,
+                        _p.buttonBorderStrong,
                         _hoverAnim.value,
                       )!,
                   width: 1,
@@ -1025,13 +1030,13 @@ class _EnhancedSocialButtonState extends State<EnhancedSocialButton>
                 ),
                 child:
                     widget.isLoading
-                        ? const SizedBox(
+                        ? SizedBox(
                           height: 20,
                           width: 20,
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
                             valueColor: AlwaysStoppedAnimation<Color>(
-                              Colors.white,
+                              _p.text,
                             ),
                           ),
                         )
@@ -1061,8 +1066,8 @@ class _EnhancedSocialButtonState extends State<EnhancedSocialButton>
                             const SizedBox(width: 12),
                             Text(
                               widget.text,
-                              style: const TextStyle(
-                                color: Colors.white,
+                              style: TextStyle(
+                                color: _p.text,
                                 fontSize: 14,
                                 fontWeight: FontWeight.w600,
                               ),

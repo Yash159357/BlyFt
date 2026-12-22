@@ -7,19 +7,7 @@ import 'package:flutter/services.dart';
 import '../../l10n/app_localizations.dart';
 
 import '../common_widgets/auth_header.dart';
-
-const Color bgStart = Color(0xFF070B14);
-const Color bgEnd = Color(0xFF0E1624);
-
-const Color primaryA = Color(0xFF3D4DFF);
-const Color primaryB = Color(0xFF29C0FF);
-
-const Color panelTop = Color(0xFF0F1724);
-const Color panelBottom = Color(0xFF111827);
-const Color mutedText = Color(0xFF9AA8BF);
-const Color successColor = Color(0xFF10B981);
-const Color warningColor = Color(0xFFF59E0B);
-const Color errorColor = Color(0xFFEF4444);
+import 'auth_palette.dart';
 
 class ForgotPasswordScreen extends StatefulWidget {
   final void Function() goToLoginPage;
@@ -31,6 +19,8 @@ class ForgotPasswordScreen extends StatefulWidget {
 
 class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
     with TickerProviderStateMixin {
+  AuthPalette get _p => AuthPalette.of(context);
+
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _otpController = TextEditingController();
@@ -226,7 +216,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
         SnackBar(
           content: Row(
             children: [
-              Icon(Icons.error_rounded, color: errorColor, size: 20),
+              Icon(Icons.error_rounded, color: AuthPalette.error, size: 20),
               const SizedBox(width: 8),
               const Text(
                 'Please enter a valid email',
@@ -262,7 +252,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
                 children: [
                   Icon(
                     Icons.check_circle_rounded,
-                    color: successColor,
+                    color: AuthPalette.success,
                     size: 20,
                   ),
                   const SizedBox(width: 8),
@@ -292,7 +282,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
         SnackBar(
           content: Row(
             children: [
-              Icon(Icons.error_rounded, color: errorColor, size: 20),
+              Icon(Icons.error_rounded, color: AuthPalette.error, size: 20),
               const SizedBox(width: 8),
               const Text(
                 'Please enter a valid email',
@@ -316,7 +306,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
         SnackBar(
           content: Row(
             children: [
-              Icon(Icons.timer_rounded, color: warningColor, size: 20),
+              Icon(Icons.timer_rounded, color: AuthPalette.warning, size: 20),
               const SizedBox(width: 8),
               Text(
                 'Please wait $_remainingSeconds seconds before resending OTP',
@@ -384,7 +374,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
                     children: [
                       Icon(
                         Icons.check_circle_rounded,
-                        color: successColor,
+                        color: AuthPalette.success,
                         size: 20,
                       ),
                       const SizedBox(width: 8),
@@ -417,11 +407,25 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
     return Scaffold(
-      backgroundColor: bgStart,
+      backgroundColor: _p.bgStart,
       body: Stack(
         children: [
-          Positioned.fill(child: _buildBackground(size)),
+          Positioned.fill(
+            child: AnnotatedRegion<SystemUiOverlayStyle>(
+              value: _p.overlayStyle,
+              child: _buildBackground(size),
+            ),
+          ),
           SafeArea(child: _buildPortraitLayout(size)),
+          const SafeArea(
+            child: Align(
+              alignment: AlignmentDirectional.topEnd,
+              child: Padding(
+                padding: EdgeInsets.all(12),
+                child: AuthThemeToggle(),
+              ),
+            ),
+          ),
         ],
       ),
     );
@@ -433,7 +437,6 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
         AnimatedHeader(
           title: AppLocalizations.of(context)!.resetPassword,
           subtitle: AppLocalizations.of(context)!.enterEmailForReset,
-          logoAssetPath: 'assets/logos/BlyFt_white.png',
           screenSize: size,
           isLandscape: false,
         ),
@@ -444,11 +447,11 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
 
   Widget _buildBackground(Size size) {
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [bgStart, bgEnd],
+          colors: [_p.bgStart, _p.bgEnd],
         ),
       ),
       child: Stack(
@@ -473,8 +476,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
                         center: const Alignment(-0.3, -0.4),
                         radius: 1.2,
                         colors: [
-                          primaryA.withAlpha((0.08 * 255).toInt()),
-                          primaryB.withAlpha((0.02 * 255).toInt()),
+                          AuthPalette.primaryA.withAlpha((0.08 * 255).toInt()),
+                          AuthPalette.primaryB.withAlpha((0.02 * 255).toInt()),
                           Colors.transparent,
                         ],
                         stops: const [0.0, 0.5, 1.0],
@@ -507,8 +510,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
                         center: const Alignment(0.4, -0.2),
                         radius: 1.0,
                         colors: [
-                          primaryB.withAlpha((0.06 * 255).toInt()),
-                          primaryA.withAlpha((0.01 * 255).toInt()),
+                          AuthPalette.primaryB.withAlpha((0.06 * 255).toInt()),
+                          AuthPalette.primaryA.withAlpha((0.01 * 255).toInt()),
                           Colors.transparent,
                         ],
                         stops: const [0.0, 0.6, 1.0],
@@ -541,7 +544,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
                     width: 4,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: primaryB.withAlpha((opacity * 255).toInt()),
+                      color: AuthPalette.primaryB.withAlpha((opacity * 255).toInt()),
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -564,11 +567,11 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
             offset: Offset(shakeOffset, 0),
             child: Container(
               width: double.infinity,
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
-                  colors: [panelTop, panelBottom],
+                  colors: [_p.panelTop, _p.panelBottom],
                 ),
                 borderRadius: BorderRadius.only(
                   topLeft: Radius.circular(24),
@@ -588,10 +591,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
                       // Progress indicator
                       LinearProgressIndicator(
                         value: _getProgressValue(),
-                        backgroundColor: Colors.white.withAlpha(
-                          (0.1 * 255).toInt(),
-                        ),
-                        valueColor: AlwaysStoppedAnimation(primaryB),
+                        backgroundColor: _p.divider,
+                        valueColor: AlwaysStoppedAnimation(AuthPalette.primaryB),
                         minHeight: 2,
                       ),
 
@@ -666,19 +667,19 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
                                           : Container(
                                             height: 48,
                                             decoration: BoxDecoration(
-                                              color: const Color(0xFF0D1117),
+                                              color: _p.buttonTop,
                                               borderRadius:
                                                   BorderRadius.circular(12),
                                               border: Border.all(
                                                 color:
                                                     _remainingSeconds > 0 ||
                                                             _isLoading
-                                                        ? Colors.white
+                                                        ? _p.text
                                                             .withAlpha(
                                                               (0.08 * 255)
                                                                   .toInt(),
                                                             )
-                                                        : primaryB.withAlpha(
+                                                        : AuthPalette.primaryB.withAlpha(
                                                           (0.3 * 255).toInt(),
                                                         ),
                                                 width: 1,
@@ -704,8 +705,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
                                                           _remainingSeconds >
                                                                       0 ||
                                                                   _isLoading
-                                                              ? mutedText
-                                                              : primaryB,
+                                                              ? _p.mutedText
+                                                              : AuthPalette.primaryB,
                                                       fontWeight:
                                                           FontWeight.w600,
                                                       fontSize: 12,
@@ -747,7 +748,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
                                   : Icons.visibility_rounded,
                               key: ValueKey(_obscureNewPassword),
                               color:
-                                  _newPasswordValid ? successColor : primaryA,
+                                  _newPasswordValid ? AuthPalette.success : AuthPalette.primaryA,
                               size: 20,
                             ),
                           ),
@@ -791,8 +792,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
                               key: ValueKey(_obscureConfirmPassword),
                               color:
                                   _confirmPasswordValid
-                                      ? successColor
-                                      : primaryA,
+                                      ? AuthPalette.success
+                                      : AuthPalette.primaryA,
                               size: 20,
                             ),
                           ),
@@ -836,7 +837,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
                           child: Text(
                             AppLocalizations.of(context)!.backToLogin,
                             style: TextStyle(
-                              color: mutedText,
+                              color: _p.mutedText,
                               fontSize: 14,
                               fontWeight: FontWeight.w600,
                             ),
@@ -900,6 +901,8 @@ class EnhancedTextField extends StatefulWidget {
 
 class _EnhancedTextFieldState extends State<EnhancedTextField>
     with SingleTickerProviderStateMixin {
+  AuthPalette get _p => AuthPalette.of(context);
+
   bool _focused = false;
   bool _hasContent = false;
   late AnimationController _animController;
@@ -939,11 +942,11 @@ class _EnhancedTextFieldState extends State<EnhancedTextField>
   }
 
   Color get _getBorderColor {
-    if (widget.errorText != null && _hasContent) return errorColor;
-    if (widget.isValid && _hasContent) return successColor;
-    if (_focused) return primaryA;
-    if (_hasContent) return const Color(0xFF374151);
-    return const Color(0xFF1F2937);
+    if (widget.errorText != null && _hasContent) return AuthPalette.error;
+    if (widget.isValid && _hasContent) return AuthPalette.success;
+    if (_focused) return AuthPalette.primaryA;
+    if (_hasContent) return _p.fieldBorderFilled;
+    return _p.fieldBorder;
   }
 
   @override
@@ -953,10 +956,10 @@ class _EnhancedTextFieldState extends State<EnhancedTextField>
       children: [
         Text(
           widget.label,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w600,
-            color: Colors.white,
+            color: _p.text,
           ),
         ),
         const SizedBox(height: 8),
@@ -970,7 +973,7 @@ class _EnhancedTextFieldState extends State<EnhancedTextField>
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 200),
             decoration: BoxDecoration(
-              color: const Color(0xFF0B131A),
+              color: _p.fieldFill,
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
                 color: _getBorderColor,
@@ -980,7 +983,7 @@ class _EnhancedTextFieldState extends State<EnhancedTextField>
                   _focused
                       ? [
                         BoxShadow(
-                          color: primaryA.withAlpha((0.1 * 255).toInt()),
+                          color: AuthPalette.primaryA.withAlpha((0.1 * 255).toInt()),
                           blurRadius: 8,
                           offset: const Offset(0, 2),
                         ),
@@ -992,15 +995,16 @@ class _EnhancedTextFieldState extends State<EnhancedTextField>
               obscureText: widget.obscureText,
               validator: widget.validator,
               keyboardType: widget.keyboardType,
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: _p.text,
                 fontSize: 15,
                 fontWeight: FontWeight.w500,
               ),
               decoration: InputDecoration(
+                filled: false,
                 hintText: widget.hintText,
                 hintStyle: TextStyle(
-                  color: Colors.white.withAlpha((0.4 * 255).toInt()),
+                  color: _p.hint,
                   fontSize: 14,
                   fontWeight: FontWeight.w400,
                 ),
@@ -1010,10 +1014,10 @@ class _EnhancedTextFieldState extends State<EnhancedTextField>
                     return Icon(
                       widget.icon,
                       color: Color.lerp(
-                        _focused ? primaryA : Colors.white54,
+                        _focused ? AuthPalette.primaryA : _p.iconIdle,
                         widget.isValid && _hasContent
-                            ? successColor
-                            : (_focused ? primaryA : Colors.white54),
+                            ? AuthPalette.success
+                            : (_focused ? AuthPalette.primaryA : _p.iconIdle),
                         _animation.value,
                       ),
                       size: 20,
@@ -1025,7 +1029,7 @@ class _EnhancedTextFieldState extends State<EnhancedTextField>
                     (_hasContent && widget.isValid
                         ? Icon(
                           Icons.check_circle_rounded,
-                          color: successColor,
+                          color: AuthPalette.success,
                           size: 20,
                         )
                         : null),
@@ -1044,7 +1048,7 @@ class _EnhancedTextFieldState extends State<EnhancedTextField>
             child: Text(
               widget.errorText!,
               style: TextStyle(
-                color: errorColor,
+                color: AuthPalette.error,
                 fontSize: 12,
                 fontWeight: FontWeight.w500,
               ),
@@ -1075,6 +1079,8 @@ class EnhancedButton extends StatefulWidget {
 
 class _EnhancedButtonState extends State<EnhancedButton>
     with SingleTickerProviderStateMixin {
+  AuthPalette get _p => AuthPalette.of(context);
+
   late AnimationController _animController;
   late Animation<double> _scaleAnim;
   late Animation<double> _glowAnim;
@@ -1130,7 +1136,7 @@ class _EnhancedButtonState extends State<EnhancedButton>
                         ? const LinearGradient(
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
-                          colors: [primaryA, primaryB],
+                          colors: [AuthPalette.primaryA, AuthPalette.primaryB],
                         )
                         : LinearGradient(
                           colors: [
@@ -1143,7 +1149,7 @@ class _EnhancedButtonState extends State<EnhancedButton>
                     widget.enabled && !widget.isLoading
                         ? [
                           BoxShadow(
-                            color: primaryA.withAlpha(
+                            color: AuthPalette.primaryA.withAlpha(
                               ((0.3 + (_glowAnim.value * 0.2)) * 255).toInt(),
                             ),
                             blurRadius: 12 + (_glowAnim.value * 8),
@@ -1178,7 +1184,7 @@ class _EnhancedButtonState extends State<EnhancedButton>
                           widget.text,
                           style: TextStyle(
                             color:
-                                widget.enabled ? Colors.white : Colors.white54,
+                                widget.enabled ? Colors.white : _p.iconIdle,
                             fontWeight: FontWeight.w700,
                             fontSize: 16,
                             letterSpacing: -0.2,
@@ -1212,6 +1218,8 @@ class EnhancedSecondaryButton extends StatefulWidget {
 
 class _EnhancedSecondaryButtonState extends State<EnhancedSecondaryButton>
     with SingleTickerProviderStateMixin {
+  AuthPalette get _p => AuthPalette.of(context);
+
   late AnimationController _hoverController;
   late Animation<double> _hoverAnim;
   bool _isHovered = false;
@@ -1268,16 +1276,16 @@ class _EnhancedSecondaryButtonState extends State<EnhancedSecondaryButton>
               height: 42,
               decoration: BoxDecoration(
                 color: Color.lerp(
-                  const Color(0xFF0D1117),
-                  const Color(0xFF161B22),
+                  _p.buttonTop,
+                  _p.buttonBottom,
                   _hoverAnim.value,
                 ),
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
                   color:
                       Color.lerp(
-                        Colors.white.withAlpha((0.08 * 255).toInt()),
-                        primaryB.withAlpha((0.3 * 255).toInt()),
+                        _p.buttonBorder,
+                        AuthPalette.primaryB.withAlpha((0.3 * 255).toInt()),
                         _hoverAnim.value,
                       )!,
                   width: 1,
@@ -1286,7 +1294,7 @@ class _EnhancedSecondaryButtonState extends State<EnhancedSecondaryButton>
                     _isHovered
                         ? [
                           BoxShadow(
-                            color: primaryB.withAlpha((0.1 * 255).toInt()),
+                            color: AuthPalette.primaryB.withAlpha((0.1 * 255).toInt()),
                             blurRadius: 8,
                             offset: const Offset(0, 2),
                           ),
@@ -1321,7 +1329,7 @@ class _EnhancedSecondaryButtonState extends State<EnhancedSecondaryButton>
                             color:
                                 widget.onPressed != null
                                     ? Colors.white
-                                    : Colors.white54,
+                                    : _p.iconIdle,
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
                           ),

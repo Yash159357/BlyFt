@@ -50,7 +50,9 @@
     "notifySendTest",
     "notifyTestSent",
     "notifySaveFailed",
-    "notifyFootnote"
+    "notifyFootnote",
+    "switchToLightMode",
+    "switchToDarkMode"
   ],
 
   "es": [
@@ -104,7 +106,9 @@
     "notifySendTest",
     "notifyTestSent",
     "notifySaveFailed",
-    "notifyFootnote"
+    "notifyFootnote",
+    "switchToLightMode",
+    "switchToDarkMode"
   ],
 
   "fr": [
@@ -158,7 +162,9 @@
     "notifySendTest",
     "notifyTestSent",
     "notifySaveFailed",
-    "notifyFootnote"
+    "notifyFootnote",
+    "switchToLightMode",
+    "switchToDarkMode"
   ],
 
   "it": [
@@ -212,7 +218,9 @@
     "notifySendTest",
     "notifyTestSent",
     "notifySaveFailed",
-    "notifyFootnote"
+    "notifyFootnote",
+    "switchToLightMode",
+    "switchToDarkMode"
   ],
 
   "ja": [
@@ -266,7 +274,9 @@
     "notifySendTest",
     "notifyTestSent",
     "notifySaveFailed",
-    "notifyFootnote"
+    "notifyFootnote",
+    "switchToLightMode",
+    "switchToDarkMode"
   ],
 
   "ru": [
@@ -320,7 +330,9 @@
     "notifySendTest",
     "notifyTestSent",
     "notifySaveFailed",
-    "notifyFootnote"
+    "notifyFootnote",
+    "switchToLightMode",
+    "switchToDarkMode"
   ],
 
   "zh": [
@@ -374,6 +386,8 @@
     "notifySendTest",
     "notifyTestSent",
     "notifySaveFailed",
-    "notifyFootnote"
+    "notifyFootnote",
+    "switchToLightMode",
+    "switchToDarkMode"
   ]
 }
