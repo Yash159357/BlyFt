@@ -2,28 +2,48 @@ import 'package:flutter/material.dart';
 
 class AppTheme {
   final String name;
-  final Color primaryColor;
+
+  /// The colour as designed, whatever the mode.
+  final Color basePrimary;
   final Color secondaryColor;
   final int colorValue;
   final bool isDarkMode;
 
   const AppTheme({
     required this.name,
-    required this.primaryColor,
+    required Color primaryColor,
     required this.secondaryColor,
     required this.colorValue,
     this.isDarkMode = true,
-  });
+  }) : basePrimary = primaryColor;
 
+  /// The BlyFt brand colour (the navy of the logo tile). Default.
   static const defaultTheme = AppTheme(
-    name: 'Blue',
-    primaryColor: Colors.blue,
-    secondaryColor: Colors.blueAccent,
-    colorValue: 0xFF2196F3,
+    name: 'Navy',
+    primaryColor: Color(0xFF1F2F5C),
+    secondaryColor: Color(0xFF3B6FE0),
+    colorValue: 0xFF1F2F5C,
   );
+
+  /// Dark colours disappear on a dark background, so in dark mode they are
+  /// swapped for this brighter blue (the same one the sign-in screens use).
+  static const Color _darkModeBrand = Color(0xFF3B6FE0);
+
+  /// The colour to paint with: [basePrimary], unless it is too dark to see in
+  /// dark mode. Everything in the app reads this, so Navy stays readable.
+  Color get primaryColor =>
+      isDarkMode && basePrimary.computeLuminance() < 0.05
+          ? _darkModeBrand
+          : basePrimary;
 
   static const availableThemes = [
     defaultTheme,
+    AppTheme(
+      name: 'Blue',
+      primaryColor: Colors.blue,
+      secondaryColor: Colors.blueAccent,
+      colorValue: 0xFF2196F3,
+    ),
     AppTheme(
       name: 'Purple',
       primaryColor: Colors.purple,
@@ -93,7 +113,7 @@ class AppTheme {
   }) {
     return AppTheme(
       name: name ?? this.name,
-      primaryColor: primaryColor ?? this.primaryColor,
+      primaryColor: primaryColor ?? basePrimary,
       secondaryColor: secondaryColor ?? this.secondaryColor,
       colorValue: colorValue ?? this.colorValue,
       isDarkMode: isDarkMode ?? this.isDarkMode,
@@ -104,7 +124,9 @@ class AppTheme {
 MaterialColor _createMaterialColor(Color color) {
   final strengths = <double>[.05];
   final swatch = <int, Color>{};
-  final int r = (color.r * 255.0).round() & 0xff, g = (color.g * 255.0).round() & 0xff, b = (color.b * 255.0).round() & 0xff;
+  final int r = (color.r * 255.0).round() & 0xff,
+      g = (color.g * 255.0).round() & 0xff,
+      b = (color.b * 255.0).round() & 0xff;
 
   for (int i = 1; i < 10; i++) {
     strengths.add(0.1 * i);
@@ -125,17 +147,19 @@ MaterialColor _createMaterialColor(Color color) {
 
 ThemeData createAppTheme(AppTheme appTheme) {
   final brightness = appTheme.isDarkMode ? Brightness.dark : Brightness.light;
-  final surfaceColor = appTheme.isDarkMode ? const Color(0xFF1E1E1E) : Colors.white;
+  final surfaceColor =
+      appTheme.isDarkMode ? const Color(0xFF1E1E1E) : Colors.white;
+  final primary = appTheme.primaryColor;
   final onSurfaceColor = appTheme.isDarkMode ? Colors.white : Colors.black87;
 
   return ThemeData(
     useMaterial3: true,
     brightness: brightness,
-    primarySwatch: _createMaterialColor(appTheme.primaryColor),
-    primaryColor: appTheme.primaryColor,
+    primarySwatch: _createMaterialColor(primary),
+    primaryColor: primary,
     colorScheme: ColorScheme(
       brightness: brightness,
-      primary: appTheme.primaryColor,
+      primary: primary,
       secondary: appTheme.secondaryColor,
       surface: surfaceColor,
       error: Colors.red,
@@ -148,28 +172,28 @@ ThemeData createAppTheme(AppTheme appTheme) {
       backgroundColor: surfaceColor,
       foregroundColor: onSurfaceColor,
       elevation: 0,
-      iconTheme: IconThemeData(color: appTheme.primaryColor),
+      iconTheme: IconThemeData(color: primary),
     ),
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
-        backgroundColor: appTheme.primaryColor,
+        backgroundColor: primary,
         foregroundColor: Colors.white,
       ),
     ),
     floatingActionButtonTheme: FloatingActionButtonThemeData(
-      backgroundColor: appTheme.primaryColor,
+      backgroundColor: primary,
       foregroundColor: Colors.white,
     ),
     switchTheme: SwitchThemeData(
       thumbColor: WidgetStateProperty.resolveWith((states) {
         if (states.contains(WidgetState.selected)) {
-          return appTheme.primaryColor;
+          return primary;
         }
         return Colors.grey[400];
       }),
       trackColor: WidgetStateProperty.resolveWith((states) {
         if (states.contains(WidgetState.selected)) {
-          return appTheme.primaryColor.withAlpha((0.3 * 255).toInt());
+          return primary.withAlpha((0.3 * 255).toInt());
         }
         return Colors.grey[800];
       }),
@@ -178,18 +202,12 @@ ThemeData createAppTheme(AppTheme appTheme) {
       color: surfaceColor,
       elevation: 1,
       margin: const EdgeInsets.all(8),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
     ),
     textTheme: TextTheme(
       bodyLarge: TextStyle(color: onSurfaceColor),
       bodyMedium: TextStyle(color: onSurfaceColor),
-      titleLarge: TextStyle(
-        color: onSurfaceColor,
-        fontWeight: FontWeight.bold,
-      ),
+      titleLarge: TextStyle(color: onSurfaceColor, fontWeight: FontWeight.bold),
     ),
   );
 }
-
