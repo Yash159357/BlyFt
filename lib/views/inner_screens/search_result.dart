@@ -3,13 +3,14 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:blyft/controller/bloc/bookmark_bloc/bookmark_bloc.dart';
 import 'package:blyft/controller/bloc/bookmark_bloc/bookmark_event.dart';
 import 'package:blyft/controller/cubit/theme/theme_cubit.dart';
+import 'package:blyft/views/auth/auth_palette.dart';
+import 'package:blyft/views/common_widgets/onboarding_kit.dart';
+import 'package:blyft/views/common_widgets/particle_backdrop.dart';
 import 'package:blyft/controller/services/news_services.dart';
 import 'package:blyft/models/article_model.dart';
-import 'package:blyft/views/common_widgets/common_appbar.dart';
 import 'package:blyft/views/common_widgets/list_of_article.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../l10n/app_localizations.dart';
-import 'package:blyft/models/theme_model.dart';
 
 class SearchResultsScreen extends StatefulWidget {
   final String query;
@@ -21,18 +22,15 @@ class SearchResultsScreen extends StatefulWidget {
 }
 
 class _SearchResultsScreenState extends State<SearchResultsScreen>
-    with TickerProviderStateMixin {
+    with SingleTickerProviderStateMixin {
   late Future<List<Article>> _searchResults;
   late Animation<double> _animation;
   late AnimationController _animationController;
-  late AnimationController _particleAnimationController;
   final NewsService _newsService = NewsService();
 
   @override
   void initState() {
     super.initState();
-    print('SEARCH_RESULT: Screen initialized');
-    print('SEARCH_RESULT: Navigated to SearchResultsScreen with query: ${widget.query}');
     _searchResults = _newsService.searchNews(widget.query);
 
     _animationController = AnimationController(
@@ -45,11 +43,6 @@ class _SearchResultsScreenState extends State<SearchResultsScreen>
       curve: Curves.easeInOut,
     );
 
-    _particleAnimationController = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 5),
-    )..repeat();
-
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         _animationController.forward();
@@ -60,47 +53,59 @@ class _SearchResultsScreenState extends State<SearchResultsScreen>
   @override
   void dispose() {
     _animationController.dispose();
-    _particleAnimationController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final currentTheme = context.watch<ThemeCubit>().currentTheme;
-    final theme = Theme.of(context);
+    final p = AuthPalette.of(context);
+    final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
-      backgroundColor: theme.colorScheme.surface,
-      body: FutureBuilder<List<Article>>(
-        future: _searchResults,
-        builder: (context, snapshot) {
-          return CustomScrollView(
-            physics: const BouncingScrollPhysics(),
-            slivers: [
-              SliverAppBar(
-                backgroundColor: theme.colorScheme.surface.withAlpha((0.85 * 255).toInt()),
-                expandedHeight: 70,
-                pinned: true,
-                elevation: 0,
-                flexibleSpace: FlexibleSpaceBar(
-                  background: ParticlesHeader(
-                    title: "${AppLocalizations.of(context)!.resultsFor} ${widget.query}",
-                    themeColor: currentTheme.primaryColor,
-                    particleAnimation: _particleAnimationController,
+      backgroundColor: p.bgStart,
+      body: OnboardingBackground(
+        child: Stack(
+          children: [
+            const ParticleBackdrop(height: 240),
+            SafeArea(
+              child: Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+                    child: Row(
+                      children: [
+                        ScreenBackButton(
+                          onTap: () => Navigator.of(context).pop(),
+                        ),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Text(
+                            '${l10n.resultsFor} ${widget.query}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 22,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: -0.3,
+                              color: p.text,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-                centerTitle: true,
-                leading: IconButton(
-                  icon: const Icon(Icons.arrow_back_ios_new, size: 20),
-                  color: theme.colorScheme.onSurface.withAlpha((0.7 * 255).toInt()),
-                  onPressed: () => Navigator.of(context).pop(),
-                ),
+                  Expanded(
+                    child: FutureBuilder<List<Article>>(
+                      future: _searchResults,
+                      builder:
+                          (context, snapshot) => _content(snapshot, p, l10n),
+                    ),
+                  ),
+                ],
               ),
-              const SliverToBoxAdapter(child: SizedBox(height: 35)),
-              _buildContentSlivers(snapshot, currentTheme),
-            ],
-          );
-        },
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -132,180 +137,118 @@ class _SearchResultsScreenState extends State<SearchResultsScreen>
     }
   }
 
-  Widget _buildContentSlivers(
-      AsyncSnapshot<List<Article>> snapshot,
-      AppTheme currentTheme,
-      ) {
-    final theme = Theme.of(context);
+  Widget _content(
+    AsyncSnapshot<List<Article>> snapshot,
+    AuthPalette p,
+    AppLocalizations l10n,
+  ) {
+    final brand = brandOf(context);
 
     if (snapshot.connectionState == ConnectionState.waiting) {
-      return SliverFillRemaining(
-        child: Center(
-          child: CircularProgressIndicator(
-            color: currentTheme.primaryColor,
-          ),
-        ),
+      return Center(
+        child: CircularProgressIndicator(color: brand, strokeWidth: 3),
       );
     }
 
     if (snapshot.hasError) {
-      return SliverFillRemaining(
-        child: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                Icons.error_outline,
-                size: 60,
-                color: theme.colorScheme.error,
-              ),
-              const SizedBox(height: 16),
-              Text(
-                '${AppLocalizations.of(context)!.error}: ${snapshot.error}',
-                style: TextStyle(
-                  color: theme.colorScheme.error,
-                  fontSize: 16,
-                ),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 20),
-              ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: currentTheme.primaryColor,
-                  foregroundColor: theme.colorScheme.onPrimary,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 24,
-                    vertical: 12,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                ),
-                onPressed: () {
-                  setState(() {
-                    _searchResults = _newsService.searchNews(widget.query);
-                  });
-                },
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Icons.refresh, size: 18),
-                    const SizedBox(width: 8),
-                    Text(AppLocalizations.of(context)!.retrySearch),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
+      return _message(
+        p,
+        icon: Icons.error_outline_rounded,
+        iconColor: AuthPalette.error,
+        title: '${l10n.error}: ${snapshot.error}',
+        buttonLabel: l10n.retrySearch,
+        onPressed:
+            () => setState(() {
+              _searchResults = _newsService.searchNews(widget.query);
+            }),
       );
     }
 
     final results = snapshot.data ?? [];
-
     if (results.isEmpty) {
-      return SliverFillRemaining(
-        child: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Container(
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  color: theme.cardColor,
-                  borderRadius: BorderRadius.circular(100),
-                  boxShadow: [
-                    BoxShadow(
-                      color: currentTheme.primaryColor.withAlpha((0.15 * 255).toInt()),
-                      blurRadius: 20,
-                      spreadRadius: 5,
-                    ),
-                  ],
-                ),
-                child: Icon(
-                  Icons.search_off,
-                  size: 70,
-                  color: currentTheme.primaryColor,
-                ),
-              ),
-              const SizedBox(height: 24),
-              Text(
-                AppLocalizations.of(context)!.noResultsFoundFor(widget.query),
-                style: theme.textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.w600,
-                ),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 8),
-              Text(
-                AppLocalizations.of(context)!.tryDifferentSearch,
-                style: theme.textTheme.titleMedium?.copyWith(
-                  color: theme.colorScheme.onSurface.withAlpha((0.7 * 255).toInt()),
-                ),
-              ),
-              const SizedBox(height: 24),
-              ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: currentTheme.primaryColor,
-                  foregroundColor: theme.colorScheme.onPrimary,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 32,
-                    vertical: 16,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  elevation: 4,
-                  shadowColor: currentTheme.primaryColor.withAlpha((0.5 * 255).toInt()),
-                ),
-                onPressed: () => Navigator.of(context).pop(),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Icons.search),
-                    const SizedBox(width: 8),
-                    Text(
-                      AppLocalizations.of(context)!.searchAgain,
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
+      return _message(
+        p,
+        icon: Icons.search_off_rounded,
+        iconColor: brand,
+        title: l10n.noResultsFoundFor(widget.query),
+        subtitle: l10n.tryDifferentSearch,
+        buttonLabel: l10n.searchAgain,
+        onPressed: () => Navigator.of(context).pop(),
       );
     }
 
-    return SliverList(
-      delegate: SliverChildBuilderDelegate((context, index) {
-        final article = results[index];
-        return FadeTransition(
-          opacity: _animation,
-          child: SlideTransition(
-            position: Tween<Offset>(
-              begin: const Offset(0, 0.1),
-              end: Offset.zero,
-            ).animate(_animation),
-            child: Padding(
-              padding: const EdgeInsets.only(bottom: 10, left: 22, right: 22),
-              child: ArticleListItem(
-                onSide: () => context.read<BookmarkBloc>().add(
+    return FadeTransition(
+      opacity: _animation,
+      child: ListView.builder(
+        physics: const BouncingScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+        itemCount: results.length,
+        itemBuilder: (context, index) {
+          final article = results[index];
+          return ArticleListItem(
+            onSide:
+                () => context.read<BookmarkBloc>().add(
                   ToggleBookmarkEvent(article),
                 ),
-                article: article,
-                onTap: () => _launchArticle(article.url),
-                showBookmark: true,
-                showRemove: false,
+            article: article,
+            onTap: () => _launchArticle(article.url),
+            showBookmark: true,
+            showRemove: false,
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _message(
+    AuthPalette p, {
+    required IconData icon,
+    required Color iconColor,
+    required String title,
+    String? subtitle,
+    required String buttonLabel,
+    required VoidCallback onPressed,
+  }) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 84,
+              height: 84,
+              decoration: BoxDecoration(
+                color: iconColor.withAlpha(31),
+                borderRadius: BorderRadius.circular(26),
+                border: Border.all(color: p.fieldBorder),
+              ),
+              child: Icon(icon, size: 40, color: iconColor),
+            ),
+            const SizedBox(height: 24),
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w800,
+                letterSpacing: -0.3,
+                color: p.text,
               ),
             ),
-          ),
-        );
-      }, childCount: results.length),
+            if (subtitle != null) ...[
+              const SizedBox(height: 8),
+              Text(
+                subtitle,
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 14, height: 1.5, color: p.mutedText),
+              ),
+            ],
+            const SizedBox(height: 28),
+            CtaButton(label: buttonLabel, onPressed: onPressed),
+          ],
+        ),
+      ),
     );
   }
 }
-
