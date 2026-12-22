@@ -12,6 +12,13 @@ class AuthScreen extends StatefulWidget {
 }
 
 class AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
+  // Login sits in the middle, so every move (login <-> sign up, login <->
+  // forgot password) is between neighbouring pages and never slides across
+  // the page that is not involved.
+  static const int _signupIndex = 0;
+  static const int _loginIndex = 1;
+  static const int _forgotPasswordIndex = 2;
+
   late PageController _pageController;
   late List<Widget> _pages;
   late AnimationController _backgroundController;
@@ -20,7 +27,7 @@ class AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
-    _pageController = PageController();
+    _pageController = PageController(initialPage: _loginIndex);
 
     // Background animation controller
     _backgroundController = AnimationController(
@@ -35,11 +42,11 @@ class AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
     _backgroundController.repeat();
 
     _pages = [
+      SignupScreen(goToLoginPage: goToLoginPage),
       LoginScreen(
         goToSignupPage: goToSignupPage,
         goToForgotPasswordPage: goToForgotPasswordPage,
       ),
-      SignupScreen(goToLoginPage: goToLoginPage),
       ForgotPasswordScreen(goToLoginPage: goToLoginPage),
     ];
   }
@@ -53,7 +60,7 @@ class AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
 
   void goToLoginPage() {
     _pageController.animateToPage(
-      0,
+      _loginIndex,
       duration: const Duration(milliseconds: 600),
       curve: Curves.easeInOutCubic,
     );
@@ -61,7 +68,7 @@ class AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
 
   void goToSignupPage() {
     _pageController.animateToPage(
-      1,
+      _signupIndex,
       duration: const Duration(milliseconds: 600),
       curve: Curves.easeInOutCubic,
     );
@@ -69,7 +76,7 @@ class AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
 
   void goToForgotPasswordPage() {
     _pageController.animateToPage(
-      2,
+      _forgotPasswordIndex,
       duration: const Duration(milliseconds: 600),
       curve: Curves.easeInOutCubic,
     );
