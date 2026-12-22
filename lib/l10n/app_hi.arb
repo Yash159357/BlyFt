@@ -427,5 +427,9 @@
   "createNewPasswordSubtitle": "ऐसा पासवर्ड चुनें जो पहले इस्तेमाल न किया हो",
   "newCodeSent": "नया कोड भेजा जा रहा है",
   "couldNotSendCode": "कोड नहीं भेजा जा सका। कृपया फिर से कोशिश करें।",
-  "couldNotVerifyCode": "कोड की जाँच नहीं हो सकी। कृपया फिर से कोशिश करें।"
+  "couldNotVerifyCode": "कोड की जाँच नहीं हो सकी। कृपया फिर से कोशिश करें।",
+  "verificationCode": "सत्यापन कोड",
+  "sendCodeLink": "कोड भेजें",
+  "sendingCode": "कोड भेज रहे हैं…",
+  "didntGetCode": "कोड नहीं मिला?"
 }

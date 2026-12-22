@@ -2121,6 +2121,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t check the code. Please try again.'**
   String get couldNotVerifyCode;
+
+  /// No description provided for @verificationCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification code'**
+  String get verificationCode;
+
+  /// No description provided for @sendCodeLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Send code'**
+  String get sendCodeLink;
+
+  /// No description provided for @sendingCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending code…'**
+  String get sendingCode;
+
+  /// No description provided for @didntGetCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Didn\'t get the code?'**
+  String get didntGetCode;
 }
 
 class _AppLocalizationsDelegate
