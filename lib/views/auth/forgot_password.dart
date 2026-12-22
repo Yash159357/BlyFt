@@ -132,13 +132,11 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
     final isValid =
         email.isNotEmpty &&
         RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(email);
-    if (_emailValid != isValid) {
+    final error = email.isEmpty ? null : (isValid ? null : 'Please enter a valid email');
+    if (_emailValid != isValid || _emailError != error) {
       setState(() {
         _emailValid = isValid;
-        _emailError =
-            email.isEmpty
-                ? null
-                : (isValid ? null : 'Please enter a valid email');
+        _emailError = error;
       });
     }
   }
@@ -146,11 +144,11 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
   void _validateOtp() {
     final otp = _otpController.text;
     final isValid = otp.length == 6;
-    if (_otpValid != isValid) {
+    final error = otp.isEmpty ? null : (isValid ? null : 'OTP must be 6 digits');
+    if (_otpValid != isValid || _otpError != error) {
       setState(() {
         _otpValid = isValid;
-        _otpError =
-            otp.isEmpty ? null : (isValid ? null : 'OTP must be 6 digits');
+        _otpError = error;
       });
     }
   }
@@ -158,15 +156,15 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
   void _validateNewPassword() {
     final password = _newPasswordController.text;
     final isValid = password.length >= 8;
-    if (_newPasswordValid != isValid) {
+    final error = password.isEmpty ? null : (isValid ? null : 'Password must be at least 8 characters');
+    if (_newPasswordValid != isValid || _newPasswordError != error) {
       setState(() {
         _newPasswordValid = isValid;
-        _newPasswordError =
-            password.isEmpty
-                ? null
-                : (isValid ? null : 'Password must be at least 8 characters');
+        _newPasswordError = error;
       });
     }
+    // The confirmation must be re-checked when the password it mirrors changes.
+    if (_confirmPasswordController.text.isNotEmpty) _validateConfirmPassword();
   }
 
   void _validateConfirmPassword() {
@@ -174,13 +172,11 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
     final isValid =
         confirmPassword.isNotEmpty &&
         confirmPassword == _newPasswordController.text;
-    if (_confirmPasswordValid != isValid) {
+    final error = confirmPassword.isEmpty ? null : (isValid ? null : 'Passwords do not match');
+    if (_confirmPasswordValid != isValid || _confirmPasswordError != error) {
       setState(() {
         _confirmPasswordValid = isValid;
-        _confirmPasswordError =
-            confirmPassword.isEmpty
-                ? null
-                : (isValid ? null : 'Passwords do not match');
+        _confirmPasswordError = error;
       });
     }
   }

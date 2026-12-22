@@ -124,15 +124,11 @@ class _LoginScreenState extends State<LoginScreen>
     final isValid =
         email.isNotEmpty &&
         RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(email);
-    if (_emailValid != isValid) {
+    final error = email.isEmpty ? null : (isValid ? null : AppLocalizations.of(context)!.pleaseEnterValidEmail);
+    if (_emailValid != isValid || _emailError != error) {
       setState(() {
         _emailValid = isValid;
-        _emailError =
-            email.isEmpty
-                ? null
-                : (isValid
-                    ? null
-                    : AppLocalizations.of(context)!.pleaseEnterValidEmail);
+        _emailError = error;
       });
     }
   }
@@ -140,13 +136,11 @@ class _LoginScreenState extends State<LoginScreen>
   void _validatePassword() {
     final password = _passwordController.text;
     final isValid = password.length >= 6;
-    if (_passwordValid != isValid) {
+    final error = password.isEmpty ? null : (isValid ? null : 'Password must be at least 6 characters');
+    if (_passwordValid != isValid || _passwordError != error) {
       setState(() {
         _passwordValid = isValid;
-        _passwordError =
-            password.isEmpty
-                ? null
-                : (isValid ? null : 'Password must be at least 6 characters');
+        _passwordError = error;
       });
     }
   }

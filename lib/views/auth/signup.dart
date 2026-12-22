@@ -118,13 +118,11 @@ class _SignupScreenState extends State<SignupScreen>
   void _validateName() {
     final name = _nameController.text;
     final isValid = name.isNotEmpty && name.length >= 2;
-    if (_nameValid != isValid) {
+    final error = name.isEmpty ? null : (isValid ? null : 'Name must be at least 2 characters');
+    if (_nameValid != isValid || _nameError != error) {
       setState(() {
         _nameValid = isValid;
-        _nameError =
-            name.isEmpty
-                ? null
-                : (isValid ? null : 'Name must be at least 2 characters');
+        _nameError = error;
       });
     }
   }
@@ -134,13 +132,11 @@ class _SignupScreenState extends State<SignupScreen>
     final isValid =
         email.isNotEmpty &&
         RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(email);
-    if (_emailValid != isValid) {
+    final error = email.isEmpty ? null : (isValid ? null : AppLocalizations.of(context)!.pleaseEnterValidEmail);
+    if (_emailValid != isValid || _emailError != error) {
       setState(() {
         _emailValid = isValid;
-        _emailError =
-            email.isEmpty
-                ? null
-                : (isValid ? null : AppLocalizations.of(context)!.pleaseEnterValidEmail);
+        _emailError = error;
       });
     }
   }
@@ -162,14 +158,12 @@ class _SignupScreenState extends State<SignupScreen>
               ? PasswordStrength.strong
               : PasswordStrength.medium;
     }
-    if (_passwordValid != isValid || _passwordStrength != newStrength) {
+    final error = password.isEmpty ? null : (isValid ? null : AppLocalizations.of(context)!.passwordMustBeAtLeast8Characters);
+    if (_passwordValid != isValid || _passwordStrength != newStrength || _passwordError != error) {
       setState(() {
         _passwordValid = isValid;
         _passwordStrength = newStrength;
-        _passwordError =
-            password.isEmpty
-                ? null
-                : (isValid ? null : AppLocalizations.of(context)!.passwordMustBeAtLeast8Characters);
+        _passwordError = error;
       });
     }
   }
