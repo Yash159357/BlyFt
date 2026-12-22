@@ -1,6 +1,8 @@
 import 'dart:math' as math;
 
 import 'package:blyft/controller/services/auth_service.dart';
+import 'package:blyft/controller/services/OAuth_service.dart';
+import 'package:blyft/utils/logger.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:blyft/l10n/app_localizations.dart';
@@ -167,6 +169,27 @@ class _SignupScreenState extends State<SignupScreen>
 
   bool get _canSignup =>
       _nameValid && _emailValid && _passwordValid && !_isLoading;
+
+
+  /// Google / Apple on the sign-up screen. The backend creates the account
+  /// the first time an email signs in, so this is the same call as on login;
+  /// on success OAuthService takes the user into the app.
+  Future<void> _oauth(
+    String provider,
+    Future<bool> Function(BuildContext) signIn,
+  ) async {
+    HapticFeedback.lightImpact();
+    setState(() => _isLoading = true);
+    try {
+      final done = await signIn(context);
+      if (!done) Log.w('<SIGNUP_SCREEN> $provider sign up was not completed');
+    } catch (e) {
+      // OAuthService already shows the error.
+      Log.e('<SIGNUP_SCREEN> $provider sign up error: $e');
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
 
   Future<void> _handleSignup() async {
     HapticFeedback.lightImpact();
@@ -583,26 +606,28 @@ class _SignupScreenState extends State<SignupScreen>
                         children: [
                           Expanded(
                             child: EnhancedSocialButton(
-                              onPressed: () {
-                                HapticFeedback.lightImpact();
-                                // Google signup logic
-                              },
+                              onPressed: () => _oauth(
+                                'Google',
+                                OAuthService.signInWithGoogle,
+                              ),
                               icon: Icons.g_mobiledata_rounded,
                               text: AppLocalizations.of(context)!.google,
                               iconColor: const Color(0xFFDB4437),
                               imagePath: 'assets/logos/google.png',
+                              isLoading: _isLoading,
                             ),
                           ),
                           SizedBox(width: 10), // was 12
                           Expanded(
                             child: EnhancedSocialButton(
-                              onPressed: () {
-                                HapticFeedback.lightImpact();
-                                // Apple signup logic
-                              },
+                              onPressed: () => _oauth(
+                                'Apple',
+                                OAuthService.signInWithApple,
+                              ),
                               icon: Icons.apple_rounded,
                               text: AppLocalizations.of(context)!.apple,
                               iconColor: _p.text,
+                              isLoading: _isLoading,
                             ),
                           ),
                         ],
@@ -1091,6 +1116,7 @@ class EnhancedSocialButton extends StatefulWidget {
   final String text;
   final Color iconColor;
   final String? imagePath;
+  final bool isLoading;
 
   const EnhancedSocialButton({
     super.key,
@@ -1099,6 +1125,7 @@ class EnhancedSocialButton extends StatefulWidget {
     required this.text,
     required this.iconColor,
     this.imagePath,
+    this.isLoading = false,
   });
 
   @override
@@ -1184,7 +1211,7 @@ class _EnhancedSocialButtonState extends State<EnhancedSocialButton>
                         : null,
               ),
               child: ElevatedButton(
-                onPressed: widget.onPressed,
+                onPressed: widget.isLoading ? null : widget.onPressed,
                 style: ElevatedButton.styleFrom(
                   enableFeedback: false,
                   backgroundColor: Colors.transparent,
@@ -1195,7 +1222,16 @@ class _EnhancedSocialButtonState extends State<EnhancedSocialButton>
                     borderRadius: BorderRadius.circular(12),
                   ),
                 ),
-                child: Row(
+                child: widget.isLoading
+                    ? SizedBox(
+                        height: 20,
+                        width: 20,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          valueColor: AlwaysStoppedAnimation<Color>(_p.text),
+                        ),
+                      )
+                    : Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     widget.imagePath != null
