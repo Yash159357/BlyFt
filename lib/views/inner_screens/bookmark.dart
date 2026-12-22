@@ -6,10 +6,10 @@ import 'package:blyft/views/common_widgets/list_of_article.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:blyft/controller/bloc/bookmark_bloc/bookmark_bloc.dart';
 import 'package:blyft/controller/bloc/bookmark_bloc/bookmark_state.dart';
-import 'package:blyft/controller/cubit/theme/theme_cubit.dart';
 import 'package:blyft/models/article_model.dart';
-import 'package:blyft/views/common_widgets/common_appbar.dart';
-import 'package:blyft/models/theme_model.dart';
+import 'package:blyft/views/auth/auth_palette.dart';
+import 'package:blyft/views/common_widgets/onboarding_kit.dart';
+import 'package:blyft/views/common_widgets/particle_backdrop.dart';
 import 'package:blyft/l10n/app_localizations.dart';
 
 class BookmarkScreen extends StatefulWidget {
@@ -20,10 +20,9 @@ class BookmarkScreen extends StatefulWidget {
 }
 
 class _BookmarkScreenState extends State<BookmarkScreen>
-    with TickerProviderStateMixin {
+    with SingleTickerProviderStateMixin {
   late Animation<double> _animation;
   late AnimationController _animationController;
-  late AnimationController _particleAnimationController;
 
   @override
   void initState() {
@@ -42,11 +41,6 @@ class _BookmarkScreenState extends State<BookmarkScreen>
       curve: Curves.easeInOut,
     );
 
-    _particleAnimationController = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 5),
-    )..repeat();
-
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         _animationController.forward();
@@ -57,7 +51,6 @@ class _BookmarkScreenState extends State<BookmarkScreen>
   @override
   void dispose() {
     _animationController.dispose();
-    _particleAnimationController.dispose();
     super.dispose();
   }
 
@@ -73,152 +66,59 @@ class _BookmarkScreenState extends State<BookmarkScreen>
 
   @override
   Widget build(BuildContext context) {
-    final currentTheme = context.watch<ThemeCubit>().currentTheme;
-    final theme = Theme.of(context);
+    final p = AuthPalette.of(context);
+    final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
-      backgroundColor: theme.colorScheme.surface,
-      body: CustomScrollView(
-        physics: const BouncingScrollPhysics(),
-        slivers: [
-          SliverAppBar(
-            backgroundColor: theme.colorScheme.surface.withAlpha((0.85 * 255).toInt()),
-            expandedHeight: 70,
-            pinned: true,
-            elevation: 0,
-            flexibleSpace: FlexibleSpaceBar(
-              background: ParticlesHeader(
-                title: AppLocalizations.of(context)!.bookmarks,
-                themeColor: currentTheme.primaryColor,
-                particleAnimation: _particleAnimationController,
-              ),
-            ),
-            centerTitle: true,
-            leading: IconButton(
-              icon: const Icon(Icons.arrow_back_ios_new, size: 20),
-              color: theme.colorScheme.onSurface.withAlpha((0.7 * 255).toInt()),
-              onPressed: () {
-                Log.i('BOOKMARK_SCREEN: Navigating back');
-                Navigator.of(context).pop();
-              },
-            ),
-          ),
-          SliverPadding(
-            padding: const EdgeInsets.only(top: 20),
-            sliver: SliverList(
-              delegate: SliverChildListDelegate([
-                FadeTransition(
-                  opacity: _animation,
-                  child: SlideTransition(
-                    position: Tween<Offset>(
-                      begin: const Offset(0, 0.1),
-                      end: Offset.zero,
-                    ).animate(_animation),
-                    child: BlocBuilder<BookmarkBloc, BookmarkState>(
-                      builder: (context, state) {
-                        if (state is BookmarksLoaded) {
-                          Log.i(
-                            'BOOKMARK_SCREEN: Bookmarks loaded (${state.bookmarks.length} items)',
-                          );
-                          return state.bookmarks.isEmpty
-                              ? _buildEmptyState(currentTheme)
-                              : _buildBookmarksList(state.bookmarks);
-                        }
-                        Log.i('BOOKMARK_SCREEN: Loading bookmarks...');
-                        return Center(
-                          child: CircularProgressIndicator(
-                            color: currentTheme.primaryColor,
-                            strokeWidth: 3,
+      backgroundColor: p.bgStart,
+      body: OnboardingBackground(
+        child: Stack(
+          children: [
+            const ParticleBackdrop(height: 240),
+            SafeArea(
+              child: Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+                    child: Row(
+                      children: [
+                        ScreenBackButton(
+                          onTap: () {
+                            Log.i('BOOKMARK_SCREEN: Navigating back');
+                            Navigator.of(context).pop();
+                          },
+                        ),
+                        const SizedBox(width: 14),
+                        Text(
+                          l10n.bookmarks,
+                          style: TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -0.3,
+                            color: p.text,
                           ),
-                        );
-                      },
+                        ),
+                      ],
                     ),
                   ),
-                ),
-              ]),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildEmptyState(AppTheme currentTheme) {
-    final theme = Theme.of(context);
-    return Center(
-      child: Container(
-        padding: const EdgeInsets.all(30),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(25),
-              decoration: BoxDecoration(
-                color: theme.cardColor,
-                borderRadius: BorderRadius.circular(100),
-                boxShadow: [
-                  BoxShadow(
-                    color: currentTheme.primaryColor.withAlpha((0.15 * 255).toInt()),
-                    blurRadius: 20,
-                    spreadRadius: 5,
-                  ),
-                ],
-              ),
-              child: Icon(
-                Icons.bookmark_border_rounded,
-                size: 70,
-                color: currentTheme.primaryColor,
-              ),
-            ),
-            const SizedBox(height: 32),
-            Text(
-              AppLocalizations.of(context)!.noBookmarksYet,
-              style: theme.textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.w600,
-                letterSpacing: 0.5,
-              ),
-            ),
-            const SizedBox(height: 12),
-            Text(
-              AppLocalizations.of(context)!.articlesSavedWillAppearHere,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.titleMedium?.copyWith(
-                color: theme.colorScheme.onSurface.withAlpha((0.7 * 255).toInt()),
-                height: 1.5,
-              ),
-            ),
-            const SizedBox(height: 32),
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: currentTheme.primaryColor,
-                foregroundColor: theme.colorScheme.onPrimary,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 32,
-                  vertical: 16,
-                ),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                elevation: 4,
-                shadowColor: currentTheme.primaryColor.withAlpha((0.5 * 255).toInt()),
-              ),
-              onPressed: () {
-                Log.i(
-                  'BOOKMARK_SCREEN: Discover News button tapped - Navigating back',
-                );
-                Navigator.of(context).pop();
-              },
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.explore_outlined),
-                  const SizedBox(width: 8),
-                  Text(
-                    AppLocalizations.of(context)!.discoverNews,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: 0.5,
+                  Expanded(
+                    child: FadeTransition(
+                      opacity: _animation,
+                      child: BlocBuilder<BookmarkBloc, BookmarkState>(
+                        builder: (context, state) {
+                          if (state is BookmarksLoaded) {
+                            return state.bookmarks.isEmpty
+                                ? _buildEmptyState(p, l10n)
+                                : _buildBookmarksList(state.bookmarks);
+                          }
+                          return Center(
+                            child: CircularProgressIndicator(
+                              color: brandOf(context),
+                              strokeWidth: 3,
+                            ),
+                          );
+                        },
+                      ),
                     ),
                   ),
                 ],
@@ -230,15 +130,68 @@ class _BookmarkScreenState extends State<BookmarkScreen>
     );
   }
 
+  Widget _buildEmptyState(AuthPalette p, AppLocalizations l10n) {
+    final brand = brandOf(context);
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 84,
+              height: 84,
+              decoration: BoxDecoration(
+                color: brand.withAlpha(31),
+                borderRadius: BorderRadius.circular(26),
+                border: Border.all(color: p.fieldBorder),
+              ),
+              child: Icon(
+                Icons.bookmark_border_rounded,
+                size: 40,
+                color: brand,
+              ),
+            ),
+            const SizedBox(height: 24),
+            Text(
+              l10n.noBookmarksYet,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w800,
+                letterSpacing: -0.3,
+                color: p.text,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              l10n.articlesSavedWillAppearHere,
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 14, height: 1.5, color: p.mutedText),
+            ),
+            const SizedBox(height: 28),
+            CtaButton(
+              label: l10n.discoverNews,
+              onPressed: () {
+                Log.i('BOOKMARK_SCREEN: Discover News tapped - going back');
+                Navigator.of(context).pop();
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _buildBookmarksList(List<Article> bookmarks) {
     return ListView.builder(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
+      physics: const BouncingScrollPhysics(),
+      padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
       itemCount: bookmarks.length,
       itemBuilder: (context, index) {
         final article = bookmarks[index];
         return Padding(
-          padding: const EdgeInsets.only(bottom: 10, left: 22, right: 22),
+          padding: EdgeInsets.zero,
           child: ArticleListItem(
             showRemove: true,
             article: article,
@@ -256,4 +209,3 @@ class _BookmarkScreenState extends State<BookmarkScreen>
     );
   }
 }
-
