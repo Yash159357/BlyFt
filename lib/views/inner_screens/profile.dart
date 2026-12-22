@@ -321,7 +321,6 @@ class _ProfileScreenState extends State<ProfileScreen>
                 SafeArea(
                   child: Column(
                     children: [
-                      _topBar(p, l10n),
                       Expanded(
                         child:
                             state.status == UserProfileStatus.error
@@ -339,12 +338,26 @@ class _ProfileScreenState extends State<ProfileScreen>
                                   physics: const BouncingScrollPhysics(),
                                   padding: const EdgeInsets.fromLTRB(
                                     20,
-                                    8,
+                                    16,
                                     20,
                                     32,
                                   ),
                                   children: [
-                                    Center(child: _avatar(p, state, user)),
+                                    Stack(
+                                      children: [
+                                        Center(
+                                          child: Padding(
+                                            padding: const EdgeInsets.only(
+                                              top: 8,
+                                            ),
+                                            child: _avatar(p, state, user),
+                                          ),
+                                        ),
+                                        ScreenBackButton(
+                                          onTap: () => Navigator.pop(context),
+                                        ),
+                                      ],
+                                    ),
                                     const SizedBox(height: 28),
                                     _group(p, [
                                       _nameRow(p, l10n),
@@ -408,31 +421,6 @@ class _ProfileScreenState extends State<ProfileScreen>
 
   String? _date(DateTime? d) =>
       d == null ? null : '${d.day}/${d.month}/${d.year}';
-
-  Widget _topBar(AuthPalette p, AppLocalizations l10n) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
-      child: Row(
-        children: [
-          ScreenBackButton(onTap: () => Navigator.pop(context)),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Text(
-              l10n.profileSettings,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.w800,
-                letterSpacing: -0.3,
-                color: p.text,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 
   Widget _avatar(AuthPalette p, UserProfileState state, user) {
     final brand = brandOf(context);
