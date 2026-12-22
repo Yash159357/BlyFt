@@ -36,7 +36,8 @@ class _SignupScreenState extends State<SignupScreen>
   String? _nameError;
   String? _emailError;
   String? _passwordError;
-  PasswordStrength _passwordStrength = PasswordStrength.weak;
+  // null while the password field is empty: there is nothing to rate yet.
+  PasswordStrength? _passwordStrength;
 
   // Animations
   late final AnimationController _fadeController;
@@ -139,11 +140,12 @@ class _SignupScreenState extends State<SignupScreen>
   void _validatePassword() {
     final password = _passwordController.text;
     final isValid = password.length >= 8;
-    PasswordStrength newStrength;
-    if (password.length < 6) {
-      newStrength = PasswordStrength.weak;
+    PasswordStrength? newStrength;
+    if (password.isEmpty) {
+      newStrength = null;
     } else if (password.length < 8) {
-      newStrength = PasswordStrength.medium;
+      // Below the minimum length (the same rule as the error message).
+      newStrength = PasswordStrength.weak;
     } else {
       bool hasUppercase = password.contains(RegExp(r'[A-Z]'));
       bool hasDigits = password.contains(RegExp(r'[0-9]'));
@@ -652,12 +654,26 @@ class _SignupScreenState extends State<SignupScreen>
 enum PasswordStrength { weak, medium, strong }
 
 class PasswordStrengthIndicator extends StatelessWidget {
-  final PasswordStrength strength;
+  /// null hides the indicator (nothing typed yet).
+  final PasswordStrength? strength;
 
   const PasswordStrengthIndicator({super.key, required this.strength});
 
   @override
   Widget build(BuildContext context) {
+    final strength = this.strength;
+    return AnimatedSize(
+      duration: const Duration(milliseconds: 200),
+      curve: Curves.easeOut,
+      alignment: Alignment.topCenter,
+      child:
+          strength == null
+              ? const SizedBox(width: double.infinity)
+              : _buildMeter(context, strength),
+    );
+  }
+
+  Widget _buildMeter(BuildContext context, PasswordStrength strength) {
     final p = AuthPalette.of(context);
     String strengthText;
     Color textColor;
