@@ -467,22 +467,15 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
                 top: 80 + yOsc,
                 child: Transform.rotate(
                   angle: 0.15 * math.sin(t * 2 * math.pi),
-                  child: Container(
-                    width: 200,
-                    height: 200,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(100),
-                      gradient: RadialGradient(
-                        center: const Alignment(-0.3, -0.4),
-                        radius: 1.2,
-                        colors: [
-                          _p.bubbleAStart,
-                          _p.bubbleAEnd,
-                          Colors.transparent,
-                        ],
-                        stops: const [0.0, 0.5, 1.0],
-                      ),
-                    ),
+                  child: AuthBubble(
+                    diameter: 200,
+                    palette: _p,
+                    center: const Alignment(-0.3, -0.4),
+                    radius: 1.2,
+                    start: _p.bubbleAStart,
+                    end: _p.bubbleAEnd,
+                    stops: const [0.0, 0.5, 1.0],
+                    flip: false,
                   ),
                 ),
               );
@@ -501,22 +494,15 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
                 top: 140 + y,
                 child: Transform.scale(
                   scale: p,
-                  child: Container(
-                    width: 160,
-                    height: 160,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(80),
-                      gradient: RadialGradient(
-                        center: const Alignment(0.4, -0.2),
-                        radius: 1.0,
-                        colors: [
-                          _p.bubbleBStart,
-                          _p.bubbleBEnd,
-                          Colors.transparent,
-                        ],
-                        stops: const [0.0, 0.6, 1.0],
-                      ),
-                    ),
+                  child: AuthBubble(
+                    diameter: 160,
+                    palette: _p,
+                    center: const Alignment(0.4, -0.2),
+                    radius: 1.0,
+                    start: _p.bubbleBStart,
+                    end: _p.bubbleBEnd,
+                    stops: const [0.0, 0.6, 1.0],
+                    flip: true,
                   ),
                 ),
               );
@@ -593,7 +579,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
                       LinearProgressIndicator(
                         value: _getProgressValue(),
                         backgroundColor: _p.divider,
-                        valueColor: AlwaysStoppedAnimation(AuthPalette.primaryB),
+                        valueColor: AlwaysStoppedAnimation(_p.accent),
                         minHeight: 2,
                       ),
 

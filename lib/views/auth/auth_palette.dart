@@ -80,8 +80,8 @@ class AuthPalette {
   final Color disabledFill;
   final Color disabledText;
 
-  /// Primary button (Login, Create account, …). Neutral so it matches the
-  /// logo: white like the mark in dark mode, graphite like the tile in light.
+  /// Primary button (Login, Create account, …): deep royal blue, a touch
+  /// brighter in dark mode so it stands out on the navy background.
   final Color ctaStart;
   final Color ctaEnd;
   final Color ctaText;
@@ -135,11 +135,11 @@ class AuthPalette {
     accent: primaryB,
     disabledFill: Color(0xFF1F2937),
     disabledText: Color(0xFF6B7280),
-    buttonGlow: 0.25,
-    ctaStart: Colors.white,
-    ctaEnd: Color(0xFFE6EAF2),
-    ctaText: Color(0xFF0B1220),
-    ctaShadow: Colors.black,
+    buttonGlow: 0.3,
+    ctaStart: Color(0xFF4A5BFF),
+    ctaEnd: Color(0xFF2E3BCC),
+    ctaText: Colors.white,
+    ctaShadow: Color(0xFF3D4DFF),
     tileStart: Color(0xFF121843),
     tileEnd: Color(0xFF11273A),
     // Same as before this change: faint indigo / cyan.
@@ -174,11 +174,11 @@ class AuthPalette {
     accent: primaryA,
     disabledFill: Color(0xFFE2E8F0),
     disabledText: Color(0xFF94A3B8),
-    buttonGlow: 0.18,
-    ctaStart: Color(0xFF2B2D33),
-    ctaEnd: Color(0xFF18191D),
+    buttonGlow: 0.22,
+    ctaStart: Color(0xFF2F45D6),
+    ctaEnd: Color(0xFF1E2D99),
     ctaText: Colors.white,
-    ctaShadow: Color(0xFF18191D),
+    ctaShadow: Color(0xFF1E2D99),
     tileStart: Color(0xFF2B2D33),
     tileEnd: Color(0xFF18191D),
     // Pink + blue mix, visible but soft on the light background.
@@ -243,6 +243,123 @@ class AuthThemeToggle extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Background bubble for the sign-in screens.
+///
+/// Dark mode keeps the original faint radial glow. Light mode draws a glossy
+/// "soap bubble": an iridescent pink → lilac → blue body, a bright rim and a
+/// small highlight, so it reads as a real bubble on the pale background.
+class AuthBubble extends StatelessWidget {
+  const AuthBubble({
+    super.key,
+    required this.diameter,
+    required this.palette,
+    required this.center,
+    required this.radius,
+    required this.start,
+    required this.end,
+    required this.stops,
+    this.flip = false,
+  });
+
+  final double diameter;
+  final AuthPalette palette;
+
+  // Dark-mode glow (unchanged from the original design).
+  final Alignment center;
+  final double radius;
+  final Color start;
+  final Color end;
+  final List<double> stops;
+
+  /// Mirror the light-mode colours so two bubbles don't look identical.
+  final bool flip;
+
+  @override
+  Widget build(BuildContext context) {
+    if (palette.isDark) {
+      return Container(
+        width: diameter,
+        height: diameter,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(diameter / 2),
+          gradient: RadialGradient(
+            center: center,
+            radius: radius,
+            colors: [start, end, Colors.transparent],
+            stops: stops,
+          ),
+        ),
+      );
+    }
+
+    final d = diameter * 1.2;
+    const pink = Color(0xFFF9A8D4);
+    const lilac = Color(0xFFC4B5FD);
+    const blue = Color(0xFF93C5FD);
+    final body = flip ? const [blue, lilac, pink] : const [pink, lilac, blue];
+    return SizedBox(
+      width: d,
+      height: d,
+      child: Stack(
+        children: [
+          // Iridescent body.
+          Container(
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  body[0].withAlpha(120),
+                  body[1].withAlpha(90),
+                  body[2].withAlpha(120),
+                ],
+              ),
+            ),
+          ),
+          // Thin-film rim: clear centre, brighter edge.
+          Container(
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: RadialGradient(
+                colors: [
+                  Colors.white.withAlpha(70),
+                  Colors.white.withAlpha(0),
+                  Colors.white.withAlpha(0),
+                  Colors.white.withAlpha(140),
+                ],
+                stops: const [0.0, 0.45, 0.82, 1.0],
+              ),
+              border: Border.all(color: Colors.white.withAlpha(150), width: 1),
+            ),
+          ),
+          // Specular highlight.
+          Positioned(
+            left: d * 0.2,
+            top: d * 0.14,
+            child: Transform.rotate(
+              angle: -0.6,
+              child: Container(
+                width: d * 0.28,
+                height: d * 0.13,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(d),
+                  gradient: RadialGradient(
+                    colors: [
+                      Colors.white.withAlpha(220),
+                      Colors.white.withAlpha(0),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
