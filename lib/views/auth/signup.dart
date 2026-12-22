@@ -886,17 +886,8 @@ class _SignupScreenState extends State<SignupScreen>
                       const SizedBox(height: 20), // was 24
                       // Login link
                       Center(
-                        child: TextButton(
-                          onPressed: () {
-                            HapticFeedback.lightImpact();
-                            widget.goToLoginPage();
-                          },
-                          style: TextButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(
-                              vertical: 10,
-                              horizontal: 14,
-                            ), // reduced
-                          ),
+                        child: AuthLink(
+                          onTap: widget.goToLoginPage,
                           child: Text.rich(
                             TextSpan(
                               text: AppLocalizations.of(context)!.alreadyHaveAccount,
@@ -1301,6 +1292,7 @@ class _EnhancedButtonState extends State<EnhancedButton>
                         ? widget.onPressed
                         : null,
                 style: ElevatedButton.styleFrom(
+                  enableFeedback: false,
                   backgroundColor: Colors.transparent,
                   disabledBackgroundColor: Colors.transparent,
                   elevation: 0,
@@ -1455,6 +1447,7 @@ class _EnhancedSocialButtonState extends State<EnhancedSocialButton>
               child: ElevatedButton(
                 onPressed: widget.onPressed,
                 style: ElevatedButton.styleFrom(
+                  enableFeedback: false,
                   backgroundColor: Colors.transparent,
                   disabledBackgroundColor: Colors.transparent,
                   elevation: 0,
