@@ -67,7 +67,8 @@
     "createNewPasswordSubtitle",
     "newCodeSent",
     "couldNotSendCode",
-    "couldNotVerifyCode"
+    "couldNotVerifyCode",
+    "verificationCode"
   ],
 
   "es": [
@@ -138,7 +139,8 @@
     "createNewPasswordSubtitle",
     "newCodeSent",
     "couldNotSendCode",
-    "couldNotVerifyCode"
+    "couldNotVerifyCode",
+    "verificationCode"
   ],
 
   "fr": [
@@ -209,7 +211,8 @@
     "createNewPasswordSubtitle",
     "newCodeSent",
     "couldNotSendCode",
-    "couldNotVerifyCode"
+    "couldNotVerifyCode",
+    "verificationCode"
   ],
 
   "it": [
@@ -280,7 +283,8 @@
     "createNewPasswordSubtitle",
     "newCodeSent",
     "couldNotSendCode",
-    "couldNotVerifyCode"
+    "couldNotVerifyCode",
+    "verificationCode"
   ],
 
   "ja": [
@@ -351,7 +355,8 @@
     "createNewPasswordSubtitle",
     "newCodeSent",
     "couldNotSendCode",
-    "couldNotVerifyCode"
+    "couldNotVerifyCode",
+    "verificationCode"
   ],
 
   "ru": [
@@ -422,7 +427,8 @@
     "createNewPasswordSubtitle",
     "newCodeSent",
     "couldNotSendCode",
-    "couldNotVerifyCode"
+    "couldNotVerifyCode",
+    "verificationCode"
   ],
 
   "zh": [
@@ -493,6 +499,7 @@
     "createNewPasswordSubtitle",
     "newCodeSent",
     "couldNotSendCode",
-    "couldNotVerifyCode"
+    "couldNotVerifyCode",
+    "verificationCode"
   ]
 }

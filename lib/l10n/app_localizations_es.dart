@@ -1070,4 +1070,7 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get couldNotVerifyCode =>
       'Couldn\'t check the code. Please try again.';
+
+  @override
+  String get verificationCode => 'Verification code';
 }

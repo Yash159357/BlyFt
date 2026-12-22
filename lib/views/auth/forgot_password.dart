@@ -173,7 +173,10 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
   }
 
   bool get _canReset =>
-      _newPasswordValid && _confirmPasswordValid && !_isLoading;
+      _step == _ResetStep.password &&
+      _newPasswordValid &&
+      _confirmPasswordValid &&
+      !_isLoading;
 
   // ---- timer for "resend code" ------------------------------------------
 
@@ -301,10 +304,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
       // Let the green boxes register before moving on.
       await Future.delayed(const Duration(milliseconds: 450));
       if (!mounted) return;
-      setState(() {
-        _step = _ResetStep.password;
-        _otpStatus = OtpStatus.idle;
-      });
+      // The boxes stay green (and locked) while the password is chosen.
+      setState(() => _step = _ResetStep.password);
     } catch (e) {
       if (!mounted) return;
       HapticFeedback.heavyImpact();
@@ -367,6 +368,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
       _confirmPasswordController.clear();
       setState(() {
         _step = _ResetStep.email;
+        _otpStatus = OtpStatus.idle;
         _remainingSeconds = 0;
       });
       widget.goToLoginPage();
@@ -381,7 +383,10 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
       if (message.toLowerCase().contains('token') ||
           message.toLowerCase().contains('code')) {
         _otpController.clear();
-        setState(() => _step = _ResetStep.email);
+        setState(() {
+          _step = _ResetStep.email;
+          _otpStatus = OtpStatus.idle;
+        });
       }
     }
   }
@@ -598,15 +603,28 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
 
                       const SizedBox(height: 24),
 
-                      AnimatedSwitcher(
-                        duration: const Duration(milliseconds: 250),
-                        child: KeyedSubtree(
-                          key: ValueKey(_step),
-                          child: switch (_step) {
-                            _ResetStep.email => _buildEmailStep(),
-                            _ResetStep.code => _buildCodeStep(),
-                            _ResetStep.password => _buildPasswordStep(),
-                          },
+                      _buildEmailSection(),
+                      const SizedBox(height: 20),
+                      _Lockable(
+                        key: const ValueKey('lock-code'),
+                        locked: _step == _ResetStep.email,
+                        child: _buildCodeSection(),
+                      ),
+                      const SizedBox(height: 4),
+                      _Lockable(
+                        key: const ValueKey('lock-password'),
+                        locked: _step != _ResetStep.password,
+                        child: _buildPasswordSection(),
+                      ),
+                      const SizedBox(height: 24),
+                      SizedBox(
+                        width: double.infinity,
+                        height: 48,
+                        child: EnhancedButton(
+                          onPressed: _canReset ? _submitReset : null,
+                          isLoading: _isLoading && _step == _ResetStep.password,
+                          text: AppLocalizations.of(context)!.resetPasswordButton,
+                          enabled: _canReset,
                         ),
                       ),
 
@@ -640,45 +658,99 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
 
   double _getProgressValue() => (_step.index + 1) / 3;
 
-  Widget _buildEmailStep() {
+  Widget _buildEmailSection() {
     final l10n = AppLocalizations.of(context)!;
+    final editable = _step == _ResetStep.email;
+    final canResend = _remainingSeconds == 0 && !_isLoading;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        EnhancedTextField(
-          controller: _emailController,
-          label: l10n.emailAddress,
-          hintText: l10n.enterYourEmail,
-          icon: Icons.mail_outline_rounded,
-          keyboardType: TextInputType.emailAddress,
-          isValid: _emailValid,
-          errorText: _emailError,
-          validator: (v) {
-            if (v == null || v.isEmpty) return l10n.emailIsRequired;
-            if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(v)) {
-              return l10n.pleaseEnterValidEmail;
-            }
-            return null;
-          },
-        ),
-        const SizedBox(height: 24),
-        SizedBox(
-          width: double.infinity,
-          height: 48,
-          child: EnhancedButton(
-            onPressed: _emailValid && !_isLoading ? _sendCode : null,
-            isLoading: _isLoading,
-            text: l10n.sendCode,
-            enabled: _emailValid,
+        _Lockable(
+          key: const ValueKey('lock-email'),
+          locked: !editable,
+          child: EnhancedTextField(
+            controller: _emailController,
+            label: l10n.emailAddress,
+            hintText: l10n.enterYourEmail,
+            icon: Icons.mail_outline_rounded,
+            keyboardType: TextInputType.emailAddress,
+            isValid: _emailValid,
+            errorText: _emailError,
+            validator: (v) {
+              if (v == null || v.isEmpty) return l10n.emailIsRequired;
+              if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(v)) {
+                return l10n.pleaseEnterValidEmail;
+              }
+              return null;
+            },
           ),
         ),
+        const SizedBox(height: 16),
+        if (editable)
+          SizedBox(
+            width: double.infinity,
+            height: 48,
+            child: EnhancedButton(
+              onPressed: _emailValid && !_isLoading ? _sendCode : null,
+              isLoading: _isLoading,
+              text: l10n.sendCode,
+              enabled: _emailValid,
+            ),
+          )
+        else if (_step == _ResetStep.code)
+          // The code was sent: resend / change email sit right under the email.
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Flexible(
+                child:
+                    canResend
+                        ? AuthLink(
+                          padding: const EdgeInsets.symmetric(vertical: 8),
+                          onTap: () => _sendCode(resend: true),
+                          child: Text(
+                            l10n.resendCode,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: _p.accent,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 13,
+                            ),
+                          ),
+                        )
+                        : Text(
+                          l10n.resendCodeIn(_remainingLabel),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(color: _p.mutedText, fontSize: 13),
+                        ),
+              ),
+              const SizedBox(width: 12),
+              Flexible(
+                child: AuthLink(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  onTap: _useDifferentEmail,
+                  child: Text(
+                    l10n.useDifferentEmail,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: _p.mutedText,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
       ],
     );
   }
 
-  Widget _buildCodeStep() {
+  Widget _buildCodeSection() {
     final l10n = AppLocalizations.of(context)!;
-    final canResend = _remainingSeconds == 0 && !_isLoading;
     final status = _otpStatus;
     final hint =
         status == OtpStatus.verifying
@@ -695,12 +767,23 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        Text(
+          l10n.verificationCode,
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            color: _p.text,
+          ),
+        ),
+        const SizedBox(height: 8),
         OtpInput(
           controller: _otpController,
           status: status,
+          enabled: _step != _ResetStep.email,
+          autofocus: false,
           onCompleted: _verifyCode,
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: 10),
         SizedBox(
           height: 20,
           child: Row(
@@ -731,49 +814,11 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
             ],
           ),
         ),
-        const SizedBox(height: 12),
-        Center(
-          child:
-              canResend
-                  ? AuthLink(
-                    onTap: () => _sendCode(resend: true),
-                    child: Text(
-                      l10n.resendCode,
-                      style: TextStyle(
-                        color: _p.accent,
-                        fontWeight: FontWeight.w700,
-                        fontSize: 14,
-                      ),
-                    ),
-                  )
-                  : Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 10),
-                    child: Text(
-                      _isLoading
-                          ? l10n.verifyingCode
-                          : l10n.resendCodeIn(_remainingLabel),
-                      style: TextStyle(color: _p.mutedText, fontSize: 14),
-                    ),
-                  ),
-        ),
-        Center(
-          child: AuthLink(
-            onTap: _useDifferentEmail,
-            child: Text(
-              l10n.useDifferentEmail,
-              style: TextStyle(
-                color: _p.mutedText,
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-        ),
       ],
     );
   }
 
-  Widget _buildPasswordStep() {
+  Widget _buildPasswordSection() {
     final l10n = AppLocalizations.of(context)!;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -845,18 +890,28 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
             return null;
           },
         ),
-        const SizedBox(height: 24),
-        SizedBox(
-          width: double.infinity,
-          height: 48,
-          child: EnhancedButton(
-            onPressed: _canReset ? _submitReset : null,
-            isLoading: _isLoading,
-            text: l10n.resetPasswordButton,
-            enabled: _canReset,
-          ),
-        ),
       ],
+    );
+  }
+}
+
+/// A part of the form that is shown but cannot be used yet: dimmed, ignores
+/// taps and keeps keyboard focus out, until the step before it is done.
+class _Lockable extends StatelessWidget {
+  const _Lockable({super.key, required this.locked, required this.child});
+
+  final bool locked;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedOpacity(
+      duration: const Duration(milliseconds: 250),
+      opacity: locked ? 0.55 : 1,
+      child: IgnorePointer(
+        ignoring: locked,
+        child: ExcludeFocus(excluding: locked, child: child),
+      ),
     );
   }
 }

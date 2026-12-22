@@ -18,6 +18,7 @@ class OtpInput extends StatefulWidget {
     this.status = OtpStatus.idle,
     this.length = 6,
     this.autofocus = true,
+    this.enabled = true,
   });
 
   final TextEditingController controller;
@@ -25,6 +26,9 @@ class OtpInput extends StatefulWidget {
   final OtpStatus status;
   final int length;
   final bool autofocus;
+
+  /// false while the code cannot be entered yet (the email step).
+  final bool enabled;
 
   @override
   State<OtpInput> createState() => _OtpInputState();
@@ -46,6 +50,12 @@ class _OtpInputState extends State<OtpInput> {
     super.didUpdateWidget(old);
     // After a wrong code the boxes are cleared: bring the keyboard back so the
     // user can type the next attempt straight away.
+    // The code step just opened: start typing straight away.
+    if (!old.enabled && widget.enabled) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _focusField();
+      });
+    }
     if (old.status == OtpStatus.error && widget.status == OtpStatus.idle) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _focusField();
@@ -69,6 +79,7 @@ class _OtpInputState extends State<OtpInput> {
   }
 
   bool get _locked =>
+      !widget.enabled ||
       widget.status == OtpStatus.verifying ||
       widget.status == OtpStatus.success;
 

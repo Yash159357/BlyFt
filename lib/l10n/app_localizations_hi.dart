@@ -1062,4 +1062,7 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get couldNotVerifyCode =>
       'कोड की जाँच नहीं हो सकी। कृपया फिर से कोशिश करें।';
+
+  @override
+  String get verificationCode => 'सत्यापन कोड';
 }
