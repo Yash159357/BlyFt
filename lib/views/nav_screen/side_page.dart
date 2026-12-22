@@ -1,20 +1,24 @@
-import 'package:blyft/controller/cubit/theme/theme_cubit.dart';
-import 'package:blyft/controller/cubit/theme/theme_state.dart';
 import 'package:blyft/controller/services/news_services.dart';
+import 'package:blyft/l10n/app_localizations.dart';
 import 'package:blyft/models/article_model.dart';
 import 'package:blyft/models/news_category.dart';
 import 'package:blyft/utils/logger.dart';
-import 'package:blyft/views/common_widgets/common_appbar.dart';
+import 'package:blyft/views/auth/auth_palette.dart';
+import 'package:blyft/views/common_widgets/common_appbar.dart'
+    show ParticlesPainter;
+import 'package:blyft/views/common_widgets/onboarding_kit.dart';
+import 'package:blyft/views/common_widgets/user_initials.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:blyft/l10n/app_localizations.dart';
 
 import '../../controller/cubit/user_profile/user_profile_cubit.dart';
 import '../../controller/cubit/user_profile/user_profile_state.dart';
-import 'package:blyft/views/common_widgets/user_initials.dart';
 
+/// The page on the left of the feed: profile, search, shortcuts, top news and
+/// topics. One continuous surface in the same look as the sign-in screens.
 class SidePage extends StatefulWidget {
   const SidePage({super.key});
 
@@ -22,48 +26,28 @@ class SidePage extends StatefulWidget {
   State<SidePage> createState() => _SidePageState();
 }
 
-class _SidePageState extends State<SidePage> with TickerProviderStateMixin {
+class _SidePageState extends State<SidePage>
+    with SingleTickerProviderStateMixin {
   final NewsService _newsService = NewsService();
   late Future<List<Article>> _topNewsFuture;
   final TextEditingController _searchController = TextEditingController();
-  late Animation<double> _animation;
-  late AnimationController _animationController;
-  late AnimationController _particleAnimationController;
+  late final AnimationController _particles;
 
   @override
   void initState() {
     super.initState();
-    Log.i('SIDE_PAGE: Screen started');
-    _topNewsFuture = _newsService.fetchGeneralNews(page: 1, pageSize: 3);
-
-    context.read<UserProfileCubit>().loadUserProfile();
-
-    _animationController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 800),
-    );
-
-    _animation = CurvedAnimation(
-      parent: _animationController,
-      curve: Curves.easeInOut,
-    );
-
-    _particleAnimationController = AnimationController(
+    _particles = AnimationController(
       vsync: this,
       duration: const Duration(seconds: 5),
     )..repeat();
-
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) {
-        _animationController.forward();
-      }
-    });
+    Log.i('SIDE_PAGE: Screen started');
+    _topNewsFuture = _newsService.fetchGeneralNews(page: 1, pageSize: 3);
+    context.read<UserProfileCubit>().loadUserProfile();
   }
 
   @override
   void dispose() {
-    _animationController.dispose();
-    _particleAnimationController.dispose();
+    _particles.dispose();
     _searchController.dispose();
     super.dispose();
   }
@@ -87,7 +71,9 @@ class _SidePageState extends State<SidePage> with TickerProviderStateMixin {
     final query = _searchController.text.trim();
     if (query.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context)!.pleaseEnterSearchQuery)),
+        SnackBar(
+          content: Text(AppLocalizations.of(context)!.pleaseEnterSearchQuery),
+        ),
       );
       return;
     }
@@ -96,527 +82,525 @@ class _SidePageState extends State<SidePage> with TickerProviderStateMixin {
     _searchController.clear();
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final textScaler = MediaQuery.textScalerOf(context);
-
-    return BlocBuilder<ThemeCubit, ThemeState>(
-      builder: (context, themeState) {
-        final currentTheme = themeState.currentTheme;
-
-        return GestureDetector(
-          onHorizontalDragEnd: (details) {
-            if (details.primaryVelocity! < -5) {
-              Log.i('SIDE_PAGE: Navigating to Home via swipe gesture');
-              context.goNamed(
-                'home',
-                pathParameters: {
-                  'category': NewsCategory.forYou.index.toString(),
-                },
-              );
-            }
-          },
-          behavior: HitTestBehavior.opaque,
-          child: Scaffold(
-            backgroundColor: theme.colorScheme.surface,
-            body: CustomScrollView(
-              physics: const BouncingScrollPhysics(),
-              slivers: [
-                SliverAppBar(
-                  backgroundColor: theme.colorScheme.surface.withAlpha(
-                    (0.85 * 255).toInt(),
-                  ),
-                  expandedHeight: 155,
-                  elevation: 0,
-                  flexibleSpace: FlexibleSpaceBar(
-                    background: ParticlesHeader(
-                      title: "",
-                      themeColor: currentTheme.primaryColor,
-                      particleAnimation: _particleAnimationController,
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                BlocBuilder<UserProfileCubit, UserProfileState>(
-                                  builder: (context, state) {
-                                    return CircleAvatar(
-                                      radius: 24,
-                                      backgroundColor:
-                                          _hasProfileImage(state, state.user)
-                                              ? Colors.transparent
-                                              : theme.colorScheme.primary,
-                                      backgroundImage: _getProfileImage(
-                                        state,
-                                        state.user,
-                                      ),
-                                      child: InkWell(
-                                        onTap: () {
-                                          Log.i('SIDE_PAGE: Navigating to Profile');
-                                          context.push("/sidepage/profile");
-                                        },
-                                        child:
-                                            !_hasProfileImage(state, state.user)
-                                                ? Center(
-                                                  child: Text(
-                                                    userInitials(
-                                                      state.user?.displayName,
-                                                    ),
-                                                    style: TextStyle(
-                                                      fontSize: 18,
-                                                      fontWeight:
-                                                          FontWeight.bold,
-                                                      color:
-                                                          theme
-                                                              .colorScheme
-                                                              .onPrimary,
-                                                    ),
-                                                  ),
-                                                )
-                                                : null,
-                                      ),
-                                    );
-                                  },
-                                ),
-                                const Spacer(),
-                                TextButton.icon(
-                                  onPressed: () {
-                                    Log.i('SIDE_PAGE: MY FEED button tapped - Navigating to Home');
-                                    context.goNamed(
-                                      'home',
-                                      pathParameters: {
-                                        'category':
-                                            NewsCategory.forYou.index
-                                                .toString(),
-                                      },
-                                    );
-                                  },
-                                  icon: Text(
-                                      AppLocalizations.of(context)!.myFeed.toUpperCase(),
-                                      style: theme.textTheme.labelLarge?.copyWith(
-                                        fontWeight: FontWeight.bold,
-                                        color: theme.colorScheme.onSurface,
-                                      ),
-                                    ),
-                                  label: Icon(
-                                    Icons.arrow_forward,
-                                    size: 18,
-                                    color: theme.colorScheme.onSurface,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 16),
-                            TextField(
-                              controller: _searchController,
-                              style: theme.textTheme.bodyLarge,
-                              decoration: InputDecoration(
-                                isDense: true,
-                                hintText: AppLocalizations.of(context)!.searchNewsTopics,
-                                hintStyle: theme.textTheme.bodyLarge?.copyWith(
-                                  color: theme.colorScheme.onSurface.withAlpha(
-                                    (0.6 * 255).toInt(),
-                                  ),
-                                ),
-                                suffixIcon: IconButton(
-                                  icon: const Icon(Icons.search),
-                                  color: theme.colorScheme.onSurface.withAlpha(
-                                    (0.7 * 255).toInt(),
-                                  ),
-                                  onPressed: _handleSearch,
-                                ),
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(30),
-                                  borderSide: BorderSide.none,
-                                ),
-                                filled: true,
-                                fillColor: theme
-                                    .colorScheme
-                                    .surfaceContainerHighest
-                                    .withAlpha((0.7 * 255).toInt()),
-                              ),
-                              onSubmitted: (_) {
-                                Log.i('SIDE_PAGE: Search submitted via keyboard');
-                                _handleSearch();
-                              },
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                SliverToBoxAdapter(
-                  child: Container(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          currentTheme.primaryColor.withAlpha(
-                            (0.1 * 255).toInt(),
-                          ),
-                          Colors.transparent,
-                        ],
-                      ),
-                    ),
-                    child: FadeTransition(
-                      opacity: _animation,
-                      child: SlideTransition(
-                        position: Tween<Offset>(
-                          begin: const Offset(0, 0.1),
-                          end: Offset.zero,
-                        ).animate(_animation),
-                        child: Padding(
-                          padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              SizedBox(
-                                height: 100,
-                                child: ListView(
-                                  scrollDirection: Axis.horizontal,
-                                  physics: const BouncingScrollPhysics(),
-                                  shrinkWrap: true,
-                                  children: [
-                                    _buildMenuButton(
-                                      AppLocalizations.of(context)!.myFeed,
-                                      Icons.home,
-                                      context,
-                                      NewsCategory.forYou,
-                                      currentTheme.primaryColor,
-                                    ),
-                                    _buildMenuButton(
-                                      AppLocalizations.of(context)!.topStories,
-                                      Icons.trending_up,
-                                      context,
-                                      NewsCategory.trending,
-                                      currentTheme.primaryColor,
-                                    ),
-                                    _buildMenuButton(
-                                      AppLocalizations.of(context)!.bookmarks,
-                                      Icons.bookmark,
-                                      context,
-                                      null,
-                                      currentTheme.primaryColor,
-                                    ),
-                                    _buildMenuButton(
-                                      AppLocalizations.of(context)!.settings,
-                                      Icons.settings,
-                                      context,
-                                      null,
-                                      currentTheme.primaryColor,
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              const SizedBox(height: 24),
-                              Text(
-                                AppLocalizations.of(context)!.topNews.toUpperCase(),
-                                style: theme.textTheme.titleMedium?.copyWith(
-                                  fontWeight: FontWeight.bold,
-                                  letterSpacing: 1.1,
-                                ),
-                              ),
-                              const SizedBox(height: 8),
-                              FutureBuilder<List<Article>>(
-                                future: _topNewsFuture,
-                                builder: (context, snapshot) {
-                                  if (snapshot.connectionState ==
-                                      ConnectionState.waiting) {
-                                    return Column(
-                                      children: List.generate(
-                                        3,
-                                        (index) =>
-                                            _buildNewsItem(context, null),
-                                      ),
-                                    );
-                                  }
-                                  if (snapshot.hasError) {
-                                    return Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                        vertical: 16,
-                                      ),
-                                      child: Text(
-                                        AppLocalizations.of(context)!.failedToLoadTopNews,
-                                        style: TextStyle(
-                                          fontSize: textScaler.scale(14),
-                                          color: theme.colorScheme.error,
-                                        ),
-                                      ),
-                                    );
-                                  }
-                                  return Column(
-                                    children:
-                                        snapshot.data!
-                                            .map(
-                                              (article) => _buildNewsItem(
-                                                context,
-                                                article,
-                                              ),
-                                            )
-                                            .toList(),
-                                  );
-                                },
-                              ),
-                              const SizedBox(height: 24),
-                              Text(
-                                AppLocalizations.of(context)!.topics.toUpperCase(),
-                                style: theme.textTheme.titleMedium?.copyWith(
-                                  letterSpacing: 1.1,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                              const SizedBox(height: 16),
-                              GridView.count(
-                                shrinkWrap: true,
-                                physics: const NeverScrollableScrollPhysics(),
-                                crossAxisCount: 2,
-                                mainAxisSpacing: 12,
-                                crossAxisSpacing: 12,
-                                childAspectRatio: 1.65,
-                                padding: EdgeInsets.zero,
-                                children: [
-                                  _buildImageContainer(
-                                    AppLocalizations.of(context)!.technology,
-                                    'https://i.pinimg.com/736x/6b/8e/97/6b8e974572105a1e4096c1a8e2b6a7bc.jpg',
-                                    context,
-                                    NewsCategory.technology,
-                                  ),
-                                  _buildImageContainer(
-                                    AppLocalizations.of(context)!.politics,
-                                    'https://i.pinimg.com/736x/f2/c0/9c/f2c09c8daf5c64c92ea5738507f4ed26.jpg',
-                                    context,
-                                    NewsCategory.politics,
-                                  ),
-                                  _buildImageContainer(
-                                    AppLocalizations.of(context)!.sports,
-                                    'https://i.pinimg.com/736x/fe/67/49/fe674914b51da2170019d092e19f5440.jpg',
-                                    context,
-                                    NewsCategory.sports,
-                                  ),
-                                  _buildImageContainer(
-                                    AppLocalizations.of(context)!.entertainment,
-                                    'https://i.pinimg.com/736x/c1/f6/52/c1f6526d8499d10a45e27cee47281996.jpg',
-                                    context,
-                                    NewsCategory.entertainment,
-                                  ),
-                                  _buildImageContainer(
-                                    AppLocalizations.of(context)!.health,
-                                    'https://i.pinimg.com/736x/3d/42/04/3d42045f076135a461c62e1949a35099.jpg',
-                                    context,
-                                    NewsCategory.health,
-                                  ),
-                                  _buildImageContainer(
-                                    AppLocalizations.of(context)!.business,
-                                    'https://i.pinimg.com/736x/1c/4e/89/1c4e8918b36ea9a6e54eab713f630689.jpg',
-                                    context,
-                                    NewsCategory.business,
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 20),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
+  void _goHome(NewsCategory category) {
+    context.goNamed(
+      'home',
+      pathParameters: {'category': category.index.toString()},
     );
   }
 
-  Widget _buildMenuButton(
-    String text,
-    IconData icon,
-    BuildContext context,
-    NewsCategory? category,
-    Color themeColor,
-  ) {
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16.0),
-      child: InkWell(
-        onTap: () {
-          if (category != null) {
-            Log.i('SIDE_PAGE: Menu tapped: $text - Navigating to Home with category: $category');
-            context.goNamed(
-              'home',
-              pathParameters: {'category': category.index.toString()},
-            );
-          } else if (text == AppLocalizations.of(context)!.bookmarks) {
-            Log.i('SIDE_PAGE: Navigating to Bookmarks');
-            context.push('/sidepage/bookmark');
-          } else if (text == AppLocalizations.of(context)!.settings) {
-            Log.i('SIDE_PAGE: Navigating to Settings');
-            context.push('/sidepage/settings');
-          }
-        },
-        borderRadius: BorderRadius.circular(12),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icon, size: 45, color: themeColor),
-            const SizedBox(height: 8),
-            Text(
-              text,
-              style: theme.textTheme.labelMedium?.copyWith(
-                fontWeight: FontWeight.w600,
+  @override
+  Widget build(BuildContext context) {
+    final p = AuthPalette.of(context);
+    final l10n = AppLocalizations.of(context)!;
+
+    return GestureDetector(
+      onHorizontalDragEnd: (details) {
+        if ((details.primaryVelocity ?? 0) < -5) {
+          Log.i('SIDE_PAGE: Navigating to Home via swipe gesture');
+          _goHome(NewsCategory.forYou);
+        }
+      },
+      behavior: HitTestBehavior.opaque,
+      child: Scaffold(
+        backgroundColor: p.bgStart,
+        body: OnboardingBackground(
+          child: Stack(
+            children: [
+              _particleHeader(p),
+              SafeArea(
+                child: ListView(
+                  physics: const BouncingScrollPhysics(),
+                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
+                  children: [
+                    _header(p, l10n),
+                    const SizedBox(height: 16),
+                    _searchField(p, l10n),
+                    const SizedBox(height: 22),
+                    _shortcuts(p, l10n),
+                    const SizedBox(height: 28),
+                    _sectionLabel(p, l10n.topNews),
+                    const SizedBox(height: 12),
+                    _topNews(p, l10n),
+                    const SizedBox(height: 28),
+                    _sectionLabel(p, l10n.topics),
+                    const SizedBox(height: 12),
+                    _topics(l10n),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _buildNewsItem(BuildContext context, Article? article) {
-    final theme = Theme.of(context);
-    return Container(
-      margin: const EdgeInsets.symmetric(vertical: 8.0),
-      child: Row(
-        children: [
-          Container(
-            width: 80,
-            height: 80,
-            decoration: BoxDecoration(
-              color: theme.colorScheme.surfaceContainerHighest,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child:
-                article == null
-                    ? Center(
-                      child: SizedBox(
-                        width: 24,
-                        height: 24,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          valueColor: AlwaysStoppedAnimation<Color>(
-                            theme.brightness == Brightness.light
-                                ? Colors.black54
-                                : Colors.white70,
-                          ),
+  /// The drifting particles, kept from the old header, but faded out at the
+  /// bottom so there is no hard edge between header and page.
+  Widget _particleHeader(AuthPalette p) {
+    final brand = brandOf(context);
+    return Positioned(
+      top: 0,
+      left: 0,
+      right: 0,
+      height: 300,
+      child: IgnorePointer(
+        child: ShaderMask(
+          blendMode: BlendMode.dstIn,
+          shaderCallback:
+              (rect) => const LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Colors.white, Colors.transparent],
+                stops: [0.25, 1.0],
+              ).createShader(rect),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      brand.withAlpha(p.isDark ? 70 : 28),
+                      Colors.transparent,
+                    ],
+                  ),
+                ),
+              ),
+              AnimatedBuilder(
+                animation: _particles,
+                builder:
+                    (_, __) => CustomPaint(
+                      painter: ParticlesPainter(brand, _particles.value),
+                    ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _header(AuthPalette p, AppLocalizations l10n) {
+    final brand = brandOf(context);
+    return Row(
+      children: [
+        BlocBuilder<UserProfileCubit, UserProfileState>(
+          builder: (context, state) {
+            final hasImage = _hasProfileImage(state, state.user);
+            final name = state.user?.displayName;
+            return Expanded(
+              child: InkWell(
+                borderRadius: BorderRadius.circular(14),
+                onTap: () {
+                  Log.i('SIDE_PAGE: Navigating to Profile');
+                  context.push('/sidepage/profile');
+                },
+                child: Row(
+                  children: [
+                    Container(
+                      width: 46,
+                      height: 46,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(color: p.fieldBorder, width: 1.5),
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [p.tileStart, p.tileEnd],
+                        ),
+                        image:
+                            hasImage
+                                ? DecorationImage(
+                                  image: _getProfileImage(state, state.user)!,
+                                  fit: BoxFit.cover,
+                                )
+                                : null,
+                      ),
+                      alignment: Alignment.center,
+                      child:
+                          hasImage
+                              ? null
+                              : Text(
+                                userInitials(name),
+                                style: const TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w700,
+                                  color: Colors.white,
+                                ),
+                              ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        (name ?? '').trim().isEmpty ? 'BlyFt' : name!.trim(),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w700,
+                          color: p.text,
                         ),
                       ),
-                    )
-                    : ClipRRect(
-                      borderRadius: BorderRadius.circular(12),
-                      child: CachedNetworkImage(
-                        imageUrl: article.urlToImage,
-                        fit: BoxFit.cover,
-                        placeholder:
-                            (context, url) => Center(
-                              child: SizedBox(
-                                width: 24,
-                                height: 24,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  valueColor: AlwaysStoppedAnimation<Color>(
-                                    theme.brightness == Brightness.light
-                                        ? Colors.black54
-                                        : Colors.white70,
-                                  ),
-                                ),
-                              ),
-                            ),
-                        errorWidget:
-                            (context, url, error) => Container(
-                              color: theme.colorScheme.surfaceContainerHighest,
-                              child: Icon(
-                                Icons.image_not_supported,
-                                color: theme.colorScheme.onSurface.withAlpha(
-                                  (0.5 * 255).toInt(),
-                                ),
-                                size: 30,
-                              ),
-                            ),
-                      ),
                     ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  article?.title ?? 'Loading News!!',
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
+                  ],
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  article?.description ??
-                      'News description text will come here...',
-                  maxLines: 3,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurface.withAlpha(
-                      (0.7 * 255).toInt(),
+              ),
+            );
+          },
+        ),
+        const SizedBox(width: 12),
+        Semantics(
+          button: true,
+          label: l10n.myFeed,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(12),
+            onTap: () {
+              HapticFeedback.selectionClick();
+              Log.i('SIDE_PAGE: MY FEED button tapped - Navigating to Home');
+              _goHome(NewsCategory.forYou);
+            },
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              decoration: BoxDecoration(
+                color: p.fieldFill,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: p.fieldBorder),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    l10n.myFeed.toUpperCase(),
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 0.6,
+                      color: p.text,
                     ),
                   ),
-                ),
-              ],
+                  const SizedBox(width: 6),
+                  Icon(Icons.arrow_forward_rounded, size: 16, color: brand),
+                ],
+              ),
             ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _searchField(AuthPalette p, AppLocalizations l10n) {
+    return Container(
+      padding: const EdgeInsets.only(left: 14, right: 4),
+      decoration: BoxDecoration(
+        color: p.fieldFill,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: p.fieldBorder),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.search_rounded, size: 20, color: p.iconIdle),
+          const SizedBox(width: 10),
+          Expanded(
+            child: TextField(
+              controller: _searchController,
+              style: TextStyle(color: p.text, fontSize: 15),
+              cursorColor: brandOf(context),
+              textInputAction: TextInputAction.search,
+              decoration: InputDecoration(
+                hintText: l10n.searchNewsTopics,
+                hintStyle: TextStyle(color: p.hint, fontSize: 15),
+                border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                filled: false,
+                isDense: true,
+                contentPadding: const EdgeInsets.symmetric(vertical: 15),
+              ),
+              onSubmitted: (_) {
+                Log.i('SIDE_PAGE: Search submitted via keyboard');
+                _handleSearch();
+              },
+            ),
+          ),
+          IconButton(
+            tooltip: MaterialLocalizations.of(context).searchFieldLabel,
+            icon: Icon(Icons.arrow_forward_rounded, color: brandOf(context)),
+            onPressed: _handleSearch,
           ),
         ],
       ),
     );
   }
 
-  Widget _buildImageContainer(
-    String text,
-    String imageUrl,
-    BuildContext context,
-    NewsCategory category,
-  ) {
-    final theme = Theme.of(context);
-    return GestureDetector(
-      onTap: () {
-        Log.i('SIDE_PAGE: Topic tapped: $text - Navigating to Home with category: $category');
-        context.goNamed(
-          'home',
-          pathParameters: {'category': category.index.toString()},
+  /// Shortcuts: a row of equal cards that scrolls if more are added.
+  Widget _shortcuts(AuthPalette p, AppLocalizations l10n) {
+    final items = <_Shortcut>[
+      _Shortcut(
+        l10n.myFeed,
+        Icons.home_rounded,
+        () => _goHome(NewsCategory.forYou),
+      ),
+      _Shortcut(
+        l10n.topStories,
+        Icons.trending_up_rounded,
+        () => _goHome(NewsCategory.trending),
+      ),
+      _Shortcut(l10n.bookmarks, Icons.bookmark_rounded, () {
+        Log.i('SIDE_PAGE: Navigating to Bookmarks');
+        context.push('/sidepage/bookmark');
+      }),
+      _Shortcut(l10n.settings, Icons.settings_rounded, () {
+        Log.i('SIDE_PAGE: Navigating to Settings');
+        context.push('/sidepage/settings');
+      }),
+    ];
+    final width = MediaQuery.of(context).size.width;
+    // Four cards exactly fill the row; more would scroll.
+    final cardWidth = ((width - 40 - 3 * 10) / 4).clamp(84.0, 120.0);
+    return SizedBox(
+      height: 92,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        physics: const BouncingScrollPhysics(),
+        itemCount: items.length,
+        separatorBuilder: (_, __) => const SizedBox(width: 10),
+        itemBuilder: (_, i) => _ShortcutCard(item: items[i], width: cardWidth),
+      ),
+    );
+  }
+
+  Widget _sectionLabel(AuthPalette p, String text) {
+    return Text(
+      text.toUpperCase(),
+      style: TextStyle(
+        fontSize: 12,
+        fontWeight: FontWeight.w800,
+        letterSpacing: 1.2,
+        color: p.mutedText,
+      ),
+    );
+  }
+
+  Widget _topNews(AuthPalette p, AppLocalizations l10n) {
+    return FutureBuilder<List<Article>>(
+      future: _topNewsFuture,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return Column(children: List.generate(3, (_) => _newsItem(p, null)));
+        }
+        if (snapshot.hasError || snapshot.data == null) {
+          return Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            child: Text(
+              l10n.failedToLoadTopNews,
+              style: TextStyle(fontSize: 14, color: p.mutedText),
+            ),
+          );
+        }
+        return Column(
+          children: [for (final a in snapshot.data!) _newsItem(p, a)],
         );
       },
-      child: Container(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
-          image: DecorationImage(
-            image: NetworkImage(imageUrl),
-            fit: BoxFit.cover,
-            colorFilter: ColorFilter.mode(
-              Colors.black.withAlpha((0.4 * 255).toInt()),
-              BlendMode.darken,
+    );
+  }
+
+  Widget _newsItem(AuthPalette p, Article? article) {
+    Widget bar(double w, double h) => Container(
+      width: w,
+      height: h,
+      decoration: BoxDecoration(
+        color: p.fieldBorder,
+        borderRadius: BorderRadius.circular(4),
+      ),
+    );
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: SizedBox(
+              width: 80,
+              height: 80,
+              child:
+                  article == null
+                      ? Container(color: p.fieldFill)
+                      : CachedNetworkImage(
+                        imageUrl: article.urlToImage,
+                        fit: BoxFit.cover,
+                        placeholder: (_, __) => Container(color: p.fieldFill),
+                        errorWidget:
+                            (_, __, ___) => Container(
+                              color: p.fieldFill,
+                              child: Icon(
+                                Icons.image_not_supported_outlined,
+                                color: p.iconIdle,
+                                size: 26,
+                              ),
+                            ),
+                      ),
             ),
           ),
-        ),
-        child: Center(
-          child: Text(
-            text,
-            textAlign: TextAlign.center,
-            style: theme.textTheme.titleLarge?.copyWith(
-              color: Colors.white,
-              fontWeight: FontWeight.bold,
-              shadows: const [
-                Shadow(
-                  blurRadius: 10,
-                  color: Colors.black54,
-                  offset: Offset(2, 2),
+          const SizedBox(width: 14),
+          Expanded(
+            child:
+                article == null
+                    ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const SizedBox(height: 4),
+                        bar(double.infinity, 14),
+                        const SizedBox(height: 8),
+                        bar(160, 14),
+                        const SizedBox(height: 12),
+                        bar(double.infinity, 10),
+                      ],
+                    )
+                    : Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          article.title,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 14.5,
+                            fontWeight: FontWeight.w700,
+                            height: 1.3,
+                            color: p.text,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          article.description,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            height: 1.35,
+                            color: p.mutedText,
+                          ),
+                        ),
+                      ],
+                    ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _topics(AppLocalizations l10n) {
+    final topics = <(String, String, NewsCategory)>[
+      (
+        l10n.technology,
+        'https://i.pinimg.com/736x/6b/8e/97/6b8e974572105a1e4096c1a8e2b6a7bc.jpg',
+        NewsCategory.technology,
+      ),
+      (
+        l10n.politics,
+        'https://i.pinimg.com/736x/f2/c0/9c/f2c09c8daf5c64c92ea5738507f4ed26.jpg',
+        NewsCategory.politics,
+      ),
+      (
+        l10n.sports,
+        'https://i.pinimg.com/736x/fe/67/49/fe674914b51da2170019d092e19f5440.jpg',
+        NewsCategory.sports,
+      ),
+      (
+        l10n.entertainment,
+        'https://i.pinimg.com/736x/c1/f6/52/c1f6526d8499d10a45e27cee47281996.jpg',
+        NewsCategory.entertainment,
+      ),
+      (
+        l10n.health,
+        'https://i.pinimg.com/736x/3d/42/04/3d42045f076135a461c62e1949a35099.jpg',
+        NewsCategory.health,
+      ),
+      (
+        l10n.business,
+        'https://i.pinimg.com/736x/1c/4e/89/1c4e8918b36ea9a6e54eab713f630689.jpg',
+        NewsCategory.business,
+      ),
+    ];
+    return GridView.count(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      crossAxisCount: 2,
+      mainAxisSpacing: 12,
+      crossAxisSpacing: 12,
+      childAspectRatio: 1.7,
+      padding: EdgeInsets.zero,
+      children: [
+        for (final t in topics)
+          _TopicCard(
+            label: t.$1,
+            imageUrl: t.$2,
+            onTap: () {
+              Log.i('SIDE_PAGE: Topic tapped: ${t.$1}');
+              _goHome(t.$3);
+            },
+          ),
+      ],
+    );
+  }
+}
+
+class _Shortcut {
+  const _Shortcut(this.label, this.icon, this.onTap);
+  final String label;
+  final IconData icon;
+  final VoidCallback onTap;
+}
+
+class _ShortcutCard extends StatelessWidget {
+  const _ShortcutCard({required this.item, required this.width});
+
+  final _Shortcut item;
+  final double width;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = AuthPalette.of(context);
+    return Semantics(
+      button: true,
+      label: item.label,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: () {
+          HapticFeedback.selectionClick();
+          item.onTap();
+        },
+        child: Container(
+          width: width,
+          padding: const EdgeInsets.symmetric(horizontal: 6),
+          decoration: BoxDecoration(
+            color: p.fieldFill,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: p.fieldBorder),
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(item.icon, size: 26, color: brandOf(context)),
+              const SizedBox(height: 8),
+              Text(
+                item.label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w600,
+                  color: p.text,
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
@@ -624,3 +608,66 @@ class _SidePageState extends State<SidePage> with TickerProviderStateMixin {
   }
 }
 
+class _TopicCard extends StatelessWidget {
+  const _TopicCard({
+    required this.label,
+    required this.imageUrl,
+    required this.onTap,
+  });
+
+  final String label;
+  final String imageUrl;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = AuthPalette.of(context);
+    return Semantics(
+      button: true,
+      label: label,
+      child: GestureDetector(
+        onTap: () {
+          HapticFeedback.selectionClick();
+          onTap();
+        },
+        child: Container(
+          decoration: BoxDecoration(
+            color: p.fieldFill,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: p.fieldBorder),
+            image: DecorationImage(
+              image: CachedNetworkImageProvider(imageUrl),
+              fit: BoxFit.cover,
+            ),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: DecoratedBox(
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Color(0x14000000), Color(0xCC000000)],
+              ),
+            ),
+            child: Align(
+              alignment: Alignment.bottomLeft,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
