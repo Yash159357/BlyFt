@@ -2385,6 +2385,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Other sources on the web report it differently'**
   String get reasonWebContradicted;
+
+  /// No description provided for @reportStory.
+  ///
+  /// In en, this message translates to:
+  /// **'Report this story'**
+  String get reportStory;
+
+  /// No description provided for @reportWhatsWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s wrong with it?'**
+  String get reportWhatsWrong;
+
+  /// No description provided for @reportFake.
+  ///
+  /// In en, this message translates to:
+  /// **'It\'s fake or false'**
+  String get reportFake;
+
+  /// No description provided for @reportMisleading.
+  ///
+  /// In en, this message translates to:
+  /// **'It\'s misleading'**
+  String get reportMisleading;
+
+  /// No description provided for @reportOld.
+  ///
+  /// In en, this message translates to:
+  /// **'It\'s old news shown as new'**
+  String get reportOld;
+
+  /// No description provided for @reportOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Something else'**
+  String get reportOther;
+
+  /// No description provided for @reportThanks.
+  ///
+  /// In en, this message translates to:
+  /// **'Thanks. Our team will take a look.'**
+  String get reportThanks;
+
+  /// No description provided for @reportAlready.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve already reported this story.'**
+  String get reportAlready;
+
+  /// No description provided for @reportTooMany.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve sent many reports today. Please try again tomorrow.'**
+  String get reportTooMany;
+
+  /// No description provided for @reportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t send the report. Please try again.'**
+  String get reportFailed;
 }
 
 class _AppLocalizationsDelegate

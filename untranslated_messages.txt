@@ -111,7 +111,17 @@
     "reasonReviewUnproven",
     "reasonReviewTrue",
     "reasonWebSupported",
-    "reasonWebContradicted"
+    "reasonWebContradicted",
+    "reportStory",
+    "reportWhatsWrong",
+    "reportFake",
+    "reportMisleading",
+    "reportOld",
+    "reportOther",
+    "reportThanks",
+    "reportAlready",
+    "reportTooMany",
+    "reportFailed"
   ],
 
   "es": [
@@ -226,7 +236,17 @@
     "reasonReviewUnproven",
     "reasonReviewTrue",
     "reasonWebSupported",
-    "reasonWebContradicted"
+    "reasonWebContradicted",
+    "reportStory",
+    "reportWhatsWrong",
+    "reportFake",
+    "reportMisleading",
+    "reportOld",
+    "reportOther",
+    "reportThanks",
+    "reportAlready",
+    "reportTooMany",
+    "reportFailed"
   ],
 
   "fr": [
@@ -341,7 +361,17 @@
     "reasonReviewUnproven",
     "reasonReviewTrue",
     "reasonWebSupported",
-    "reasonWebContradicted"
+    "reasonWebContradicted",
+    "reportStory",
+    "reportWhatsWrong",
+    "reportFake",
+    "reportMisleading",
+    "reportOld",
+    "reportOther",
+    "reportThanks",
+    "reportAlready",
+    "reportTooMany",
+    "reportFailed"
   ],
 
   "it": [
@@ -456,7 +486,17 @@
     "reasonReviewUnproven",
     "reasonReviewTrue",
     "reasonWebSupported",
-    "reasonWebContradicted"
+    "reasonWebContradicted",
+    "reportStory",
+    "reportWhatsWrong",
+    "reportFake",
+    "reportMisleading",
+    "reportOld",
+    "reportOther",
+    "reportThanks",
+    "reportAlready",
+    "reportTooMany",
+    "reportFailed"
   ],
 
   "ja": [
@@ -571,7 +611,17 @@
     "reasonReviewUnproven",
     "reasonReviewTrue",
     "reasonWebSupported",
-    "reasonWebContradicted"
+    "reasonWebContradicted",
+    "reportStory",
+    "reportWhatsWrong",
+    "reportFake",
+    "reportMisleading",
+    "reportOld",
+    "reportOther",
+    "reportThanks",
+    "reportAlready",
+    "reportTooMany",
+    "reportFailed"
   ],
 
   "ru": [
@@ -686,7 +736,17 @@
     "reasonReviewUnproven",
     "reasonReviewTrue",
     "reasonWebSupported",
-    "reasonWebContradicted"
+    "reasonWebContradicted",
+    "reportStory",
+    "reportWhatsWrong",
+    "reportFake",
+    "reportMisleading",
+    "reportOld",
+    "reportOther",
+    "reportThanks",
+    "reportAlready",
+    "reportTooMany",
+    "reportFailed"
   ],
 
   "zh": [
@@ -801,6 +861,16 @@
     "reasonReviewUnproven",
     "reasonReviewTrue",
     "reasonWebSupported",
-    "reasonWebContradicted"
+    "reasonWebContradicted",
+    "reportStory",
+    "reportWhatsWrong",
+    "reportFake",
+    "reportMisleading",
+    "reportOld",
+    "reportOther",
+    "reportThanks",
+    "reportAlready",
+    "reportTooMany",
+    "reportFailed"
   ]
 }

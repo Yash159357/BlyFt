@@ -1277,5 +1277,15 @@
   "reasonReviewUnproven": "Marked unproven by the BlyFt team",
   "reasonReviewTrue": "Confirmed by the BlyFt team",
   "reasonWebSupported": "Other sources on the web report this too",
-  "reasonWebContradicted": "Other sources on the web report it differently"
+  "reasonWebContradicted": "Other sources on the web report it differently",
+  "reportStory": "Report this story",
+  "reportWhatsWrong": "What's wrong with it?",
+  "reportFake": "It's fake or false",
+  "reportMisleading": "It's misleading",
+  "reportOld": "It's old news shown as new",
+  "reportOther": "Something else",
+  "reportThanks": "Thanks. Our team will take a look.",
+  "reportAlready": "You've already reported this story.",
+  "reportTooMany": "You've sent many reports today. Please try again tomorrow.",
+  "reportFailed": "Couldn't send the report. Please try again."
 }

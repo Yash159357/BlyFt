@@ -1232,4 +1232,35 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get reasonWebContradicted =>
       'Other sources on the web report it differently';
+
+  @override
+  String get reportStory => 'Report this story';
+
+  @override
+  String get reportWhatsWrong => 'What\'s wrong with it?';
+
+  @override
+  String get reportFake => 'It\'s fake or false';
+
+  @override
+  String get reportMisleading => 'It\'s misleading';
+
+  @override
+  String get reportOld => 'It\'s old news shown as new';
+
+  @override
+  String get reportOther => 'Something else';
+
+  @override
+  String get reportThanks => 'Thanks. Our team will take a look.';
+
+  @override
+  String get reportAlready => 'You\'ve already reported this story.';
+
+  @override
+  String get reportTooMany =>
+      'You\'ve sent many reports today. Please try again tomorrow.';
+
+  @override
+  String get reportFailed => 'Couldn\'t send the report. Please try again.';
 }

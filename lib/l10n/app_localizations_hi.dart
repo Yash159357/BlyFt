@@ -1218,4 +1218,35 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get reasonWebContradicted =>
       'वेब पर दूसरे स्रोत इसे अलग तरह से बताते हैं';
+
+  @override
+  String get reportStory => 'इस खबर की शिकायत करें';
+
+  @override
+  String get reportWhatsWrong => 'इसमें क्या गलत है?';
+
+  @override
+  String get reportFake => 'यह फ़र्ज़ी या गलत है';
+
+  @override
+  String get reportMisleading => 'यह भ्रामक है';
+
+  @override
+  String get reportOld => 'पुरानी खबर नई बताकर दिखाई गई';
+
+  @override
+  String get reportOther => 'कुछ और';
+
+  @override
+  String get reportThanks => 'धन्यवाद। हमारी टीम इसे देखेगी।';
+
+  @override
+  String get reportAlready => 'आप इस खबर की शिकायत पहले ही कर चुके हैं।';
+
+  @override
+  String get reportTooMany =>
+      'आज आपने कई शिकायतें भेजी हैं। कृपया कल फिर कोशिश करें।';
+
+  @override
+  String get reportFailed => 'शिकायत नहीं भेजी जा सकी। कृपया फिर कोशिश करें।';
 }
