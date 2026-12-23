@@ -59,6 +59,7 @@ class _HomeScreenContentState extends State<_HomeScreenContent> {
   final GlobalKey _headlineKey = GlobalKey();
   final GlobalKey _chatbotKey = GlobalKey();
   int _tourIndex = 0;
+  bool _tourPending = false;
 
   // Reading signals: how long each card stayed on screen.
   List<Article> _articles = const [];
@@ -111,24 +112,31 @@ class _HomeScreenContentState extends State<_HomeScreenContent> {
         ),
       );
       if (!await TutorialService.shouldShowHomeScreenTutorial()) return;
+      _tourPending = true;
       if (await _waitForFirstCard()) await _showTutorial();
+      _tourPending = false;
     });
   }
 
-  /// Waits (up to ~10 s) until the card the tour points at is on screen and
-  /// nothing is covering the feed. False means try again next launch.
+  /// Waits until a story card is on screen and nothing covers the feed.
+  /// No time limit: on a slow network the first load can take a while.
+  /// False only if the feed was closed first (the tour then runs next launch).
   Future<bool> _waitForFirstCard() async {
-    for (var i = 0; i < 40; i++) {
+    while (true) {
       if (!mounted) return false;
       final onTop = ModalRoute.of(context)?.isCurrent ?? true;
       if (onTop && _chatbotKey.currentContext != null) {
         // Let the image and entrance animations finish first.
         await Future.delayed(const Duration(milliseconds: 600));
-        return mounted;
+        if (!mounted) return false;
+        // Still in view after the pause? (The user may have scrolled away.)
+        if (_chatbotKey.currentContext != null &&
+            (ModalRoute.of(context)?.isCurrent ?? true)) {
+          return true;
+        }
       }
-      await Future.delayed(const Duration(milliseconds: 250));
+      await Future.delayed(const Duration(milliseconds: 300));
     }
-    return false;
   }
 
   /// First visit to For You by a user with no feed preferences: ask for
@@ -286,6 +294,10 @@ class _HomeScreenContentState extends State<_HomeScreenContent> {
                   _recordDwell();
                   _shownIndex = index;
                   _shownAt = DateTime.now();
+                  // Before the tour has run, keep its targets on the card in view.
+                  if (_tourPending && _tourIndex != index) {
+                    setState(() => _tourIndex = index);
+                  }
                   context.read<NewsBloc>().add(UpdateNewsIndex(index));
 
                   if (!state.hasReachedMax && index >= articles.length - 3) {
