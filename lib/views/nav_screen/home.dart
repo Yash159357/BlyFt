@@ -26,7 +26,7 @@ import '../common_widgets/end_of_news.dart';
 import '../common_widgets/app_sheet.dart';
 import '../common_widgets/credibility.dart';
 import 'package:blyft/controller/services/report_repository.dart';
-import '../common_widgets/tutorial_overlay_widget.dart';
+import '../common_widgets/feed_tour.dart';
 import '../../controller/services/backend_service.dart';
 import 'package:blyft/controller/services/event_tracker.dart';
 import 'package:blyft/controller/services/preferences_repository.dart';
@@ -54,14 +54,11 @@ class _HomeScreenContent extends StatefulWidget {
 class _HomeScreenContentState extends State<_HomeScreenContent> {
   late PageController _pageController;
 
-  // Tutorial keys
-  final GlobalKey _swipeRightKey = GlobalKey();
-  final GlobalKey _swipeUpKey = GlobalKey();
-  final GlobalKey _chatbotKey = GlobalKey();
+  // What the first-run tour points at, on the card the feed opens on.
+  final GlobalKey _credibilityKey = GlobalKey();
   final GlobalKey _headlineKey = GlobalKey();
-  final GlobalKey _likeKey = GlobalKey();
-  final GlobalKey _dislikeKey = GlobalKey();
-  final GlobalKey _speakerKey = GlobalKey();
+  final GlobalKey _chatbotKey = GlobalKey();
+  int _tourIndex = 0;
 
   // Reading signals: how long each card stayed on screen.
   List<Article> _articles = const [];
@@ -94,6 +91,7 @@ class _HomeScreenContentState extends State<_HomeScreenContent> {
 
     _pageController = PageController(initialPage: initialPage);
     _shownIndex = initialPage;
+    _tourIndex = initialPage;
     _shownAt = DateTime.now();
 
     // Check if tutorial should be shown
@@ -112,16 +110,25 @@ class _HomeScreenContentState extends State<_HomeScreenContent> {
           lang: Localizations.localeOf(context).languageCode,
         ),
       );
-      final shouldShow = await TutorialService.shouldShowHomeScreenTutorial();
-      if (shouldShow && mounted) {
-        await Future.delayed(
-          const Duration(milliseconds: 2000),
-        ); // Increased delay
-        if (mounted) {
-          _showTutorial();
-        }
-      }
+      if (!await TutorialService.shouldShowHomeScreenTutorial()) return;
+      if (await _waitForFirstCard()) await _showTutorial();
     });
+  }
+
+  /// Waits (up to ~10 s) until the card the tour points at is on screen and
+  /// nothing is covering the feed. False means try again next launch.
+  Future<bool> _waitForFirstCard() async {
+    for (var i = 0; i < 40; i++) {
+      if (!mounted) return false;
+      final onTop = ModalRoute.of(context)?.isCurrent ?? true;
+      if (onTop && _chatbotKey.currentContext != null) {
+        // Let the image and entrance animations finish first.
+        await Future.delayed(const Duration(milliseconds: 600));
+        return mounted;
+      }
+      await Future.delayed(const Duration(milliseconds: 250));
+    }
+    return false;
   }
 
   /// First visit to For You by a user with no feed preferences: ask for
@@ -136,25 +143,49 @@ class _HomeScreenContentState extends State<_HomeScreenContent> {
     }
   }
 
-  void _showTutorial() {
-    // print("Starting tutorial with keys:");
-    // print("Swipe key: ${_swipeGestureKey.currentContext != null}");
-    // print("Chatbot key: ${_chatbotKey.currentContext != null}");
-    // print("Headline key: ${_headlineKey.currentContext != null}");
-
-    TutorialOverlay.showTutorial(
+  Future<void> _showTutorial() async {
+    final l10n = AppLocalizations.of(context)!;
+    await showFeedTour(
       context,
-      swipeRightKey: _swipeRightKey,
-      swipeUpKey: _swipeUpKey,
-      chatbotKey: _chatbotKey,
-      headlineKey: _headlineKey,
-      likeKey: _likeKey,
-      dislikeKey: _dislikeKey,
-      speakerKey: _speakerKey,
-      onFinish: () async {
-        await TutorialService.completeHomeScreenTutorial();
-      },
+      labels: FeedTourLabels(
+        next: l10n.next,
+        skip: l10n.tourSkip,
+        done: l10n.tourDone,
+      ),
+      steps: [
+        FeedTourStep(
+          icon: Icons.swipe_up_rounded,
+          title: l10n.tourSwipeUpTitle,
+          body: l10n.tourSwipeUpBody,
+          gesture: TourGesture.swipeUp,
+        ),
+        FeedTourStep(
+          icon: Icons.swipe_right_rounded,
+          title: l10n.tourSwipeRightTitle,
+          body: l10n.tourSwipeRightBody,
+          gesture: TourGesture.swipeRight,
+        ),
+        FeedTourStep(
+          target: _credibilityKey,
+          icon: Icons.verified_outlined,
+          title: l10n.tourCredibilityTitle,
+          body: l10n.tourCredibilityBody,
+        ),
+        FeedTourStep(
+          target: _headlineKey,
+          icon: Icons.bookmark_border_rounded,
+          title: l10n.tourSaveTitle,
+          body: l10n.tourSaveBody,
+        ),
+        FeedTourStep(
+          target: _chatbotKey,
+          icon: Icons.chat_bubble_outline_rounded,
+          title: l10n.tourChatTitle,
+          body: l10n.tourChatBody,
+        ),
+      ],
     );
+    await TutorialService.completeHomeScreenTutorial();
   }
 
   @override
@@ -270,11 +301,10 @@ class _HomeScreenContentState extends State<_HomeScreenContent> {
                   final article = articles[index];
                   return _NewsCard(
                     article: article,
-                    chatbotKey: index == 0 ? _chatbotKey : null,
-                    headlineKey: index == 0 ? _headlineKey : null,
-                    likeKey: index == 0 ? _likeKey : null,
-                    dislikeKey: index == 0 ? _dislikeKey : null,
-                    speakerKey: index == 0 ? _speakerKey : null,
+                    credibilityKey:
+                        index == _tourIndex ? _credibilityKey : null,
+                    headlineKey: index == _tourIndex ? _headlineKey : null,
+                    chatbotKey: index == _tourIndex ? _chatbotKey : null,
                   );
                 },
               ),
@@ -325,17 +355,6 @@ class _HomeScreenContentState extends State<_HomeScreenContent> {
                         ),
                       ],
                     ),
-                  ),
-                ),
-              ),
-              // Tutorial target areas (invisible and non-blocking)
-              Positioned.fill(
-                child: IgnorePointer(
-                  child: Stack(
-                    children: [
-                      Container(key: _swipeRightKey),
-                      Container(key: _swipeUpKey),
-                    ],
                   ),
                 ),
               ),
@@ -418,19 +437,15 @@ class _ReasonChip extends StatelessWidget {
 
 class _NewsCard extends StatefulWidget {
   final Article article;
-  final GlobalKey? chatbotKey;
+  final GlobalKey? credibilityKey;
   final GlobalKey? headlineKey;
-  final GlobalKey? likeKey;
-  final GlobalKey? dislikeKey;
-  final GlobalKey? speakerKey;
+  final GlobalKey? chatbotKey;
 
   const _NewsCard({
     required this.article,
-    this.chatbotKey,
+    this.credibilityKey,
     this.headlineKey,
-    this.likeKey,
-    this.dislikeKey,
-    this.speakerKey,
+    this.chatbotKey,
   });
 
   @override
@@ -764,7 +779,10 @@ class _NewsCardState extends State<_NewsCard> {
                     ),
                     if (widget.article.credibility != null) ...[
                       const Gap(8),
-                      CredibilityPill(article: widget.article),
+                      KeyedSubtree(
+                        key: widget.credibilityKey,
+                        child: CredibilityPill(article: widget.article),
+                      ),
                     ],
                     const Gap(12),
                     Expanded(
@@ -924,8 +942,7 @@ class _NewsCardState extends State<_NewsCard> {
                           ),
                           const Gap(8),
                           GestureDetector(
-                            key: widget.speakerKey,
-                            onTap: _speak,
+                              onTap: _speak,
                             child: Container(
                               padding: const EdgeInsets.all(6),
                               decoration: BoxDecoration(
@@ -975,7 +992,6 @@ class _NewsCardState extends State<_NewsCard> {
                               Row(
                                 children: [
                                   GestureDetector(
-                                    key: widget.likeKey,
                                     onTap: _handleLike,
                                     child: AnimatedContainer(
                                       duration: const Duration(
@@ -1009,7 +1025,6 @@ class _NewsCardState extends State<_NewsCard> {
                                   ),
                                   const Gap(12),
                                   GestureDetector(
-                                    key: widget.dislikeKey,
                                     onTap: _handleDislike,
                                     child: AnimatedContainer(
                                       duration: const Duration(

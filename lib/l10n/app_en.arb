@@ -1331,5 +1331,17 @@
   "reviewReasonMisleading": "Misleading",
   "reviewReasonOld": "Old news",
   "reviewReasonOther": "Other",
-  "reviewNoScore": "Not scored"
+  "reviewNoScore": "Not scored",
+  "tourSkip": "Skip",
+  "tourDone": "Start reading",
+  "tourSwipeUpTitle": "Swipe up for the next story",
+  "tourSwipeUpBody": "One story per screen. Keep swiping to catch up fast.",
+  "tourSwipeRightTitle": "Swipe right for more",
+  "tourSwipeRightBody": "Topics, bookmarks and settings are one swipe away.",
+  "tourCredibilityTitle": "How credible is it?",
+  "tourCredibilityBody": "Every story gets a score based on how many independent outlets confirm it. Tap it to see how we checked.",
+  "tourSaveTitle": "Save it for later",
+  "tourSaveBody": "Tap the headline to bookmark a story.",
+  "tourChatTitle": "Ask about any story",
+  "tourChatBody": "Tap here and BlyFt Assistant answers your questions about it."
 }

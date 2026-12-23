@@ -1383,4 +1383,44 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reviewNoScore => 'Not scored';
+
+  @override
+  String get tourSkip => 'Skip';
+
+  @override
+  String get tourDone => 'Start reading';
+
+  @override
+  String get tourSwipeUpTitle => 'Swipe up for the next story';
+
+  @override
+  String get tourSwipeUpBody =>
+      'One story per screen. Keep swiping to catch up fast.';
+
+  @override
+  String get tourSwipeRightTitle => 'Swipe right for more';
+
+  @override
+  String get tourSwipeRightBody =>
+      'Topics, bookmarks and settings are one swipe away.';
+
+  @override
+  String get tourCredibilityTitle => 'How credible is it?';
+
+  @override
+  String get tourCredibilityBody =>
+      'Every story gets a score based on how many independent outlets confirm it. Tap it to see how we checked.';
+
+  @override
+  String get tourSaveTitle => 'Save it for later';
+
+  @override
+  String get tourSaveBody => 'Tap the headline to bookmark a story.';
+
+  @override
+  String get tourChatTitle => 'Ask about any story';
+
+  @override
+  String get tourChatBody =>
+      'Tap here and BlyFt Assistant answers your questions about it.';
 }

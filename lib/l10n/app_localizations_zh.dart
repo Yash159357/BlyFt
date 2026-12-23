@@ -1360,4 +1360,40 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get reviewNoScore => 'Not scored';
+
+  @override
+  String get tourSkip => '跳过';
+
+  @override
+  String get tourDone => '开始阅读';
+
+  @override
+  String get tourSwipeUpTitle => '上滑查看下一条新闻';
+
+  @override
+  String get tourSwipeUpBody => '每屏一条新闻，继续滑动快速了解动态。';
+
+  @override
+  String get tourSwipeRightTitle => '右滑查看更多';
+
+  @override
+  String get tourSwipeRightBody => '话题、书签和设置，一滑即达。';
+
+  @override
+  String get tourCredibilityTitle => '可信度如何？';
+
+  @override
+  String get tourCredibilityBody => '每条新闻都会根据有多少家独立媒体证实而获得评分。点击即可查看我们的核查方式。';
+
+  @override
+  String get tourSaveTitle => '稍后阅读';
+
+  @override
+  String get tourSaveBody => '点击标题即可收藏新闻。';
+
+  @override
+  String get tourChatTitle => '就任何新闻提问';
+
+  @override
+  String get tourChatBody => '点击这里，BlyFt Assistant 会回答你关于这条新闻的问题。';
 }

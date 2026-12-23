@@ -1382,4 +1382,45 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get reviewNoScore => 'स्कोर नहीं';
+
+  @override
+  String get tourSkip => 'छोड़ें';
+
+  @override
+  String get tourDone => 'पढ़ना शुरू करें';
+
+  @override
+  String get tourSwipeUpTitle => 'अगली ख़बर के लिए ऊपर स्वाइप करें';
+
+  @override
+  String get tourSwipeUpBody =>
+      'हर स्क्रीन पर एक ख़बर। जल्दी अपडेट रहने के लिए स्वाइप करते रहें।';
+
+  @override
+  String get tourSwipeRightTitle => 'और देखने के लिए दाएँ स्वाइप करें';
+
+  @override
+  String get tourSwipeRightBody =>
+      'विषय, बुकमार्क और सेटिंग्स बस एक स्वाइप दूर हैं।';
+
+  @override
+  String get tourCredibilityTitle => 'यह ख़बर कितनी विश्वसनीय है?';
+
+  @override
+  String get tourCredibilityBody =>
+      'हर ख़बर को एक स्कोर मिलता है, जो इस पर आधारित है कि कितने स्वतंत्र स्रोत इसकी पुष्टि करते हैं। हमने कैसे जाँचा, यह देखने के लिए उस पर टैप करें।';
+
+  @override
+  String get tourSaveTitle => 'बाद के लिए सहेजें';
+
+  @override
+  String get tourSaveBody =>
+      'ख़बर को बुकमार्क करने के लिए हेडलाइन पर टैप करें।';
+
+  @override
+  String get tourChatTitle => 'किसी भी ख़बर के बारे में पूछें';
+
+  @override
+  String get tourChatBody =>
+      'यहाँ टैप करें, BlyFt असिस्टेंट उस ख़बर के बारे में आपके सवालों के जवाब देगा।';
 }
