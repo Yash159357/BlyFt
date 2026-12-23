@@ -24,6 +24,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:blyft/l10n/app_localizations.dart';
 import '../common_widgets/end_of_news.dart';
 import '../common_widgets/app_sheet.dart';
+import '../common_widgets/credibility.dart';
 import '../common_widgets/tutorial_overlay_widget.dart';
 import '../../controller/services/backend_service.dart';
 import 'package:blyft/controller/services/event_tracker.dart';
@@ -704,6 +705,10 @@ class _NewsCardState extends State<_NewsCard> {
                         ),
                       ),
                     ),
+                    if (widget.article.credibility != null) ...[
+                      const Gap(8),
+                      CredibilityPill(article: widget.article),
+                    ],
                     const Gap(12),
                     Expanded(
                       child: FittedBox(
