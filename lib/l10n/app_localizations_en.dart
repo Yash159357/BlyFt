@@ -1423,4 +1423,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get tourChatBody =>
       'Tap here and BlyFt Assistant answers your questions about it.';
+
+  @override
+  String get replayTour => 'Replay feed tour';
+
+  @override
+  String get replayTourSubtitle => 'See the quick guide to the feed again';
 }

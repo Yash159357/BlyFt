@@ -1396,4 +1396,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get tourChatBody => '点击这里，BlyFt Assistant 会回答你关于这条新闻的问题。';
+
+  @override
+  String get replayTour => '重新观看信息流导览';
+
+  @override
+  String get replayTourSubtitle => '再次查看信息流快速指南';
 }

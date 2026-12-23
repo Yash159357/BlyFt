@@ -1428,4 +1428,11 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get tourChatBody =>
       'Нажмите здесь, и BlyFt Assistant ответит на ваши вопросы о ней.';
+
+  @override
+  String get replayTour => 'Повторить обзор ленты';
+
+  @override
+  String get replayTourSubtitle =>
+      'Снова посмотреть краткое руководство по ленте';
 }
