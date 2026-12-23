@@ -27,6 +27,12 @@ class TutorialService {
     await prefs.setBool(_homeScreenTutorialKey, true);
   }
 
+  /// Makes the feed tour show again the next time the feed opens.
+  static Future<void> replayHomeScreenTutorial() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_homeScreenTutorialKey);
+  }
+
   // Reset tutorial for testing purposes
   static Future<void> resetTutorials() async {
     final prefs = await SharedPreferences.getInstance();

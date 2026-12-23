@@ -357,5 +357,7 @@
   "tourSaveTitle": "À lire plus tard",
   "tourSaveBody": "Touchez le titre pour enregistrer un article.",
   "tourChatTitle": "Posez une question sur un article",
-  "tourChatBody": "Touchez ici et BlyFt Assistant répond à vos questions sur l'article."
+  "tourChatBody": "Touchez ici et BlyFt Assistant répond à vos questions sur l'article.",
+  "replayTour": "Revoir la visite du fil",
+  "replayTourSubtitle": "Revoir le guide rapide du fil d'actualité"
 }

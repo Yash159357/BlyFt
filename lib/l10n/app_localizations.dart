@@ -2745,6 +2745,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tap here and BlyFt Assistant answers your questions about it.'**
   String get tourChatBody;
+
+  /// No description provided for @replayTour.
+  ///
+  /// In en, this message translates to:
+  /// **'Replay feed tour'**
+  String get replayTour;
+
+  /// No description provided for @replayTourSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'See the quick guide to the feed again'**
+  String get replayTourSubtitle;
 }
 
 class _AppLocalizationsDelegate

@@ -357,5 +357,7 @@
   "tourSaveTitle": "稍后阅读",
   "tourSaveBody": "点击标题即可收藏新闻。",
   "tourChatTitle": "就任何新闻提问",
-  "tourChatBody": "点击这里，BlyFt Assistant 会回答你关于这条新闻的问题。"
+  "tourChatBody": "点击这里，BlyFt Assistant 会回答你关于这条新闻的问题。",
+  "replayTour": "重新观看信息流导览",
+  "replayTourSubtitle": "再次查看信息流快速指南"
 }

@@ -357,5 +357,7 @@
   "tourSaveTitle": "Guárdala para después",
   "tourSaveBody": "Toca el titular para guardar una noticia.",
   "tourChatTitle": "Pregunta sobre cualquier noticia",
-  "tourChatBody": "Toca aquí y BlyFt Assistant responderá tus preguntas sobre ella."
+  "tourChatBody": "Toca aquí y BlyFt Assistant responderá tus preguntas sobre ella.",
+  "replayTour": "Repetir el tour del feed",
+  "replayTourSubtitle": "Vuelve a ver la guía rápida del feed"
 }

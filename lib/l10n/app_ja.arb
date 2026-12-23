@@ -357,5 +357,7 @@
   "tourSaveTitle": "あとで読む",
   "tourSaveBody": "見出しをタップするとブックマークできます。",
   "tourChatTitle": "ニュースについて質問",
-  "tourChatBody": "ここをタップすると、BlyFt Assistant がそのニュースについての質問に答えます。"
+  "tourChatBody": "ここをタップすると、BlyFt Assistant がそのニュースについての質問に答えます。",
+  "replayTour": "フィードのツアーをもう一度見る",
+  "replayTourSubtitle": "フィードの簡単なガイドをもう一度見る"
 }

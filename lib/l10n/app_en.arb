@@ -1343,5 +1343,7 @@
   "tourSaveTitle": "Save it for later",
   "tourSaveBody": "Tap the headline to bookmark a story.",
   "tourChatTitle": "Ask about any story",
-  "tourChatBody": "Tap here and BlyFt Assistant answers your questions about it."
+  "tourChatBody": "Tap here and BlyFt Assistant answers your questions about it.",
+  "replayTour": "Replay feed tour",
+  "replayTourSubtitle": "See the quick guide to the feed again"
 }

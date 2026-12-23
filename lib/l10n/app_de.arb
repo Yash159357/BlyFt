@@ -344,5 +344,7 @@
   "tourSaveTitle": "Für später speichern",
   "tourSaveBody": "Tippe auf die Überschrift, um eine Meldung zu speichern.",
   "tourChatTitle": "Frag zu jeder Meldung",
-  "tourChatBody": "Tippe hier und der BlyFt Assistant beantwortet deine Fragen dazu."
+  "tourChatBody": "Tippe hier und der BlyFt Assistant beantwortet deine Fragen dazu.",
+  "replayTour": "Feed-Tour wiederholen",
+  "replayTourSubtitle": "Die kurze Einführung in den Feed noch einmal ansehen"
 }

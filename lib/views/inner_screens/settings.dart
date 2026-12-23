@@ -5,6 +5,7 @@ import 'package:blyft/controller/cubit/user_profile/user_profile_cubit.dart';
 import 'package:blyft/controller/cubit/user_profile/user_profile_state.dart';
 import 'package:blyft/controller/services/auth_service.dart';
 import 'package:blyft/controller/services/review_repository.dart';
+import 'package:blyft/controller/services/tutorial_service.dart';
 import 'package:blyft/l10n/app_localizations.dart';
 import 'package:blyft/views/auth/auth_palette.dart';
 import 'package:blyft/views/common_widgets/common_appbar.dart'
@@ -22,6 +23,7 @@ import '../../controller/cubit/theme/theme_state.dart';
 import '../../controller/cubit/locale/locale_cubit.dart';
 import '../../controller/cubit/locale/locale_state.dart';
 import '../../controller/services/notification_service.dart';
+import '../../models/news_category.dart';
 import '../../models/theme_model.dart';
 import 'package:blyft/views/common_widgets/user_initials.dart';
 
@@ -1185,6 +1187,16 @@ class _SettingsScreenState extends State<SettingsScreen>
           title: l10n.shareApp,
           subtitle: l10n.tellYourFriends,
           onTap: () => Share.share(l10n.shareAppMessage),
+        ),
+        _row(
+          p,
+          icon: Icons.school_outlined,
+          title: l10n.replayTour,
+          subtitle: l10n.replayTourSubtitle,
+          onTap: () async {
+            await TutorialService.replayHomeScreenTutorial();
+            if (mounted) context.go('/home/${NewsCategory.forYou.index}');
+          },
         ),
         _row(
           p,
