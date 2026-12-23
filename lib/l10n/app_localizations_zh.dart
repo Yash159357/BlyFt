@@ -601,10 +601,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get report => '举报';
 
   @override
-  String get aboutUnity => '关于Unity';
+  String get aboutBlyft => '关于BlyFt';
 
   @override
-  String get unityNews => 'Unity 新闻';
+  String get blyftNews => 'BlyFt 新闻';
 
   @override
   String get aiChatAssistant => 'AI聊天助手';

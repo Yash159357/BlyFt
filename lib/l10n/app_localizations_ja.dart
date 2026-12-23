@@ -601,10 +601,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get report => '報告';
 
   @override
-  String get aboutUnity => 'Unityについて';
+  String get aboutBlyft => 'BlyFtについて';
 
   @override
-  String get unityNews => 'Unity News';
+  String get blyftNews => 'BlyFt News';
 
   @override
   String get aiChatAssistant => 'AIチャットアシスタント';

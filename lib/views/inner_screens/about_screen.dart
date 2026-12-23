@@ -93,7 +93,7 @@ class _AboutUsScreenState extends State<AboutUsScreen>
                         const SizedBox(width: 14),
                         Expanded(
                           child: Text(
-                            l10n.aboutUnity,
+                            l10n.aboutBlyft,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
@@ -118,7 +118,7 @@ class _AboutUsScreenState extends State<AboutUsScreen>
                               const SizedBox(width: 14),
                               Expanded(
                                 child: Text(
-                                  l10n.unityNews,
+                                  l10n.blyftNews,
                                   style: TextStyle(
                                     fontSize: 17,
                                     fontWeight: FontWeight.w800,

@@ -611,10 +611,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get report => 'Сообщить';
 
   @override
-  String get aboutUnity => 'О Unity';
+  String get aboutBlyft => 'О BlyFt';
 
   @override
-  String get unityNews => 'Unity News';
+  String get blyftNews => 'BlyFt News';
 
   @override
   String get aiChatAssistant => 'ИИ Чат-Ассистент';
