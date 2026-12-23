@@ -808,8 +808,8 @@
   "@other": {
     "description": "Other option"
   },
-  "newsAiAssistant": "NewsAI Assistant",
-  "@newsAiAssistant": {
+  "blyftAssistant": "BlyFt Assistant",
+  "@blyftAssistant": {
     "description": "AI assistant name"
   },
   "poweredByGemini": "Powered by Gemini",

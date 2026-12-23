@@ -334,7 +334,7 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  l10n.newsAiAssistant,
+                  l10n.blyftAssistant,
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w800,

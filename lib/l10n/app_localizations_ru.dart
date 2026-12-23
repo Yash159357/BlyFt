@@ -596,7 +596,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get other => 'Другое';
 
   @override
-  String get newsAiAssistant => 'Новостной ИИ-Ассистент';
+  String get blyftAssistant => 'Ассистент BlyFt';
 
   @override
   String get poweredByGemini => 'Работает на Gemini';

@@ -586,7 +586,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get other => 'その他';
 
   @override
-  String get newsAiAssistant => 'ニュースAIアシスタント';
+  String get blyftAssistant => 'BlyFtアシスタント';
 
   @override
   String get poweredByGemini => 'Geminiによって動作';

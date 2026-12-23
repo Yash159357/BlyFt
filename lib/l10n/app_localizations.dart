@@ -1261,8 +1261,8 @@ abstract class AppLocalizations {
   /// AI assistant name
   ///
   /// In en, this message translates to:
-  /// **'NewsAI Assistant'**
-  String get newsAiAssistant;
+  /// **'BlyFt Assistant'**
+  String get blyftAssistant;
 
   /// AI powered by text
   ///
