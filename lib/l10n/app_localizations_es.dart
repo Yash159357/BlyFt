@@ -613,10 +613,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get report => 'Reportar';
 
   @override
-  String get aboutUnity => 'Acerca de Unity';
+  String get aboutBlyft => 'Acerca de BlyFt';
 
   @override
-  String get unityNews => 'Unity News';
+  String get blyftNews => 'BlyFt News';
 
   @override
   String get aiChatAssistant => 'Asistente de Chat IA';

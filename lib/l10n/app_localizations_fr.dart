@@ -617,10 +617,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get report => 'Signaler';
 
   @override
-  String get aboutUnity => 'À propos d\'Unity';
+  String get aboutBlyft => 'À propos de BlyFt';
 
   @override
-  String get unityNews => 'Unity News';
+  String get blyftNews => 'BlyFt News';
 
   @override
   String get aiChatAssistant => 'Assistant de Chat IA';

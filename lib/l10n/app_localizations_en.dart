@@ -608,10 +608,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get report => 'Report';
 
   @override
-  String get aboutUnity => 'About Unity';
+  String get aboutBlyft => 'About BlyFt';
 
   @override
-  String get unityNews => 'Unity News';
+  String get blyftNews => 'BlyFt News';
 
   @override
   String get aiChatAssistant => 'AI Chat Assistant';

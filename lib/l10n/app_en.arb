@@ -828,13 +828,13 @@
   "@report": {
     "description": "Report option"
   },
-  "aboutUnity": "About Unity",
-  "@aboutUnity": {
-    "description": "About Unity title"
+  "aboutBlyft": "About BlyFt",
+  "@aboutBlyft": {
+    "description": "About BlyFt title"
   },
-  "unityNews": "Unity News",
-  "@unityNews": {
-    "description": "Unity News subtitle"
+  "blyftNews": "BlyFt News",
+  "@blyftNews": {
+    "description": "BlyFt News subtitle"
   },
   "aiChatAssistant": "AI Chat Assistant",
   "@aiChatAssistant": {

@@ -1288,17 +1288,17 @@ abstract class AppLocalizations {
   /// **'Report'**
   String get report;
 
-  /// About Unity title
+  /// About BlyFt title
   ///
   /// In en, this message translates to:
-  /// **'About Unity'**
-  String get aboutUnity;
+  /// **'About BlyFt'**
+  String get aboutBlyft;
 
-  /// Unity News subtitle
+  /// BlyFt News subtitle
   ///
   /// In en, this message translates to:
-  /// **'Unity News'**
-  String get unityNews;
+  /// **'BlyFt News'**
+  String get blyftNews;
 
   /// AI Chat Assistant feature title
   ///

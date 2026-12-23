@@ -609,10 +609,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get report => 'रिपोर्ट करें';
 
   @override
-  String get aboutUnity => 'Unity के बारे में';
+  String get aboutBlyft => 'BlyFt के बारे में';
 
   @override
-  String get unityNews => 'Unity समाचार';
+  String get blyftNews => 'BlyFt समाचार';
 
   @override
   String get aiChatAssistant => 'AI चैट असिस्टेंट';
