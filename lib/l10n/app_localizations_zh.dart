@@ -586,7 +586,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get other => '其他';
 
   @override
-  String get newsAiAssistant => '新闻AI助手';
+  String get blyftAssistant => 'BlyFt 助手';
 
   @override
   String get poweredByGemini => '由Gemini驱动';

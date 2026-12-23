@@ -598,7 +598,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get other => 'Otro';
 
   @override
-  String get newsAiAssistant => 'Asistente de Noticias IA';
+  String get blyftAssistant => 'Asistente de BlyFt';
 
   @override
   String get poweredByGemini => 'Potenciado por Gemini';

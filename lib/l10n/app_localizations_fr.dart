@@ -602,7 +602,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get other => 'Autre';
 
   @override
-  String get newsAiAssistant => 'Assistant IA d\'Actualités';
+  String get blyftAssistant => 'Assistant BlyFt';
 
   @override
   String get poweredByGemini => 'Alimenté par Gemini';

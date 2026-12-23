@@ -599,7 +599,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get other => 'Andere';
 
   @override
-  String get newsAiAssistant => 'Nachrichten-KI-Assistent';
+  String get blyftAssistant => 'BlyFt-Assistent';
 
   @override
   String get poweredByGemini => 'Unterstützt von Gemini';
