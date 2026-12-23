@@ -2445,6 +2445,234 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t send the report. Please try again.'**
   String get reportFailed;
+
+  /// No description provided for @teamSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Team'**
+  String get teamSection;
+
+  /// No description provided for @reviewQueue.
+  ///
+  /// In en, this message translates to:
+  /// **'Review queue'**
+  String get reviewQueue;
+
+  /// No description provided for @reviewQueueSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stories readers reported or outlets dispute'**
+  String get reviewQueueSubtitle;
+
+  /// No description provided for @reviewEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to review right now.'**
+  String get reviewEmpty;
+
+  /// No description provided for @reviewWhyReported.
+  ///
+  /// In en, this message translates to:
+  /// **'Reported · {count}'**
+  String reviewWhyReported(String count);
+
+  /// No description provided for @reviewWhyDisputed.
+  ///
+  /// In en, this message translates to:
+  /// **'Outlets disagree'**
+  String get reviewWhyDisputed;
+
+  /// No description provided for @reviewWhyUnconfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Single source'**
+  String get reviewWhyUnconfirmed;
+
+  /// No description provided for @reviewWhyFactchecked.
+  ///
+  /// In en, this message translates to:
+  /// **'Fact-checked'**
+  String get reviewWhyFactchecked;
+
+  /// No description provided for @reviewWhyWideLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Widely covered, low score'**
+  String get reviewWhyWideLow;
+
+  /// No description provided for @reviewOutlets.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 outlet} other{{count} outlets}}'**
+  String reviewOutlets(int count);
+
+  /// No description provided for @reviewClaims.
+  ///
+  /// In en, this message translates to:
+  /// **'Claims'**
+  String get reviewClaims;
+
+  /// No description provided for @reviewBacked.
+  ///
+  /// In en, this message translates to:
+  /// **'Backed by {supports} · disputed by {contradicts}'**
+  String reviewBacked(String supports, String contradicts);
+
+  /// No description provided for @reviewLaterUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Later update, not a contradiction'**
+  String get reviewLaterUpdate;
+
+  /// No description provided for @reviewFactChecks.
+  ///
+  /// In en, this message translates to:
+  /// **'Fact-checks'**
+  String get reviewFactChecks;
+
+  /// No description provided for @reviewCoverage.
+  ///
+  /// In en, this message translates to:
+  /// **'Coverage'**
+  String get reviewCoverage;
+
+  /// No description provided for @reviewReaderReports.
+  ///
+  /// In en, this message translates to:
+  /// **'Reader reports'**
+  String get reviewReaderReports;
+
+  /// No description provided for @reviewBrigading.
+  ///
+  /// In en, this message translates to:
+  /// **'Burst of reports from new accounts: not counted in the score.'**
+  String get reviewBrigading;
+
+  /// No description provided for @reviewNewAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'new account'**
+  String get reviewNewAccount;
+
+  /// No description provided for @reviewVerdict.
+  ///
+  /// In en, this message translates to:
+  /// **'Verdict'**
+  String get reviewVerdict;
+
+  /// No description provided for @verdictTrue.
+  ///
+  /// In en, this message translates to:
+  /// **'True'**
+  String get verdictTrue;
+
+  /// No description provided for @verdictMisleading.
+  ///
+  /// In en, this message translates to:
+  /// **'Misleading'**
+  String get verdictMisleading;
+
+  /// No description provided for @verdictFalse.
+  ///
+  /// In en, this message translates to:
+  /// **'False'**
+  String get verdictFalse;
+
+  /// No description provided for @verdictUnproven.
+  ///
+  /// In en, this message translates to:
+  /// **'Unproven'**
+  String get verdictUnproven;
+
+  /// No description provided for @reviewNoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What did you find?'**
+  String get reviewNoteHint;
+
+  /// No description provided for @reviewLinkHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Evidence link (optional)'**
+  String get reviewLinkHint;
+
+  /// No description provided for @reviewSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save verdict'**
+  String get reviewSave;
+
+  /// No description provided for @reviewClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove verdict'**
+  String get reviewClear;
+
+  /// No description provided for @reviewSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved. New score: {score}%'**
+  String reviewSaved(String score);
+
+  /// No description provided for @reviewSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save. {error}'**
+  String reviewSaveFailed(String error);
+
+  /// No description provided for @reviewNoteRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a note for this verdict.'**
+  String get reviewNoteRequired;
+
+  /// No description provided for @reviewCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Current verdict: {verdict}'**
+  String reviewCurrent(String verdict);
+
+  /// No description provided for @reviewHighStakes.
+  ///
+  /// In en, this message translates to:
+  /// **'Serious claim'**
+  String get reviewHighStakes;
+
+  /// No description provided for @reviewOpinion.
+  ///
+  /// In en, this message translates to:
+  /// **'Opinion piece'**
+  String get reviewOpinion;
+
+  /// No description provided for @reviewReasonFake.
+  ///
+  /// In en, this message translates to:
+  /// **'Fake'**
+  String get reviewReasonFake;
+
+  /// No description provided for @reviewReasonMisleading.
+  ///
+  /// In en, this message translates to:
+  /// **'Misleading'**
+  String get reviewReasonMisleading;
+
+  /// No description provided for @reviewReasonOld.
+  ///
+  /// In en, this message translates to:
+  /// **'Old news'**
+  String get reviewReasonOld;
+
+  /// No description provided for @reviewReasonOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get reviewReasonOther;
+
+  /// No description provided for @reviewNoScore.
+  ///
+  /// In en, this message translates to:
+  /// **'Not scored'**
+  String get reviewNoScore;
 }
 
 class _AppLocalizationsDelegate
