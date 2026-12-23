@@ -345,5 +345,17 @@
   "pleaseEnterReason": "请输入原因（最多50个字符）",
   "maxAllowed50Chars": "最多允许50个字符",
   "pleaseSpecifyMax50": "请指定（最多50个字符）",
-  "failedToGetResponse": "无法获取响应"
+  "failedToGetResponse": "无法获取响应",
+  "tourSkip": "跳过",
+  "tourDone": "开始阅读",
+  "tourSwipeUpTitle": "上滑查看下一条新闻",
+  "tourSwipeUpBody": "每屏一条新闻，继续滑动快速了解动态。",
+  "tourSwipeRightTitle": "右滑查看更多",
+  "tourSwipeRightBody": "话题、书签和设置，一滑即达。",
+  "tourCredibilityTitle": "可信度如何？",
+  "tourCredibilityBody": "每条新闻都会根据有多少家独立媒体证实而获得评分。点击即可查看我们的核查方式。",
+  "tourSaveTitle": "稍后阅读",
+  "tourSaveBody": "点击标题即可收藏新闻。",
+  "tourChatTitle": "就任何新闻提问",
+  "tourChatBody": "点击这里，BlyFt Assistant 会回答你关于这条新闻的问题。"
 }

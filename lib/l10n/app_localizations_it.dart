@@ -1393,4 +1393,44 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get reviewNoScore => 'Not scored';
+
+  @override
+  String get tourSkip => 'Salta';
+
+  @override
+  String get tourDone => 'Inizia a leggere';
+
+  @override
+  String get tourSwipeUpTitle => 'Scorri in alto per la notizia successiva';
+
+  @override
+  String get tourSwipeUpBody =>
+      'Una notizia per schermata. Continua a scorrere per restare aggiornato.';
+
+  @override
+  String get tourSwipeRightTitle => 'Scorri a destra per altro';
+
+  @override
+  String get tourSwipeRightBody =>
+      'Argomenti, preferiti e impostazioni a portata di gesto.';
+
+  @override
+  String get tourCredibilityTitle => 'Quanto è credibile?';
+
+  @override
+  String get tourCredibilityBody =>
+      'Ogni notizia riceve un punteggio in base a quante testate indipendenti la confermano. Toccalo per vedere come l\'abbiamo verificata.';
+
+  @override
+  String get tourSaveTitle => 'Salvala per dopo';
+
+  @override
+  String get tourSaveBody => 'Tocca il titolo per salvare una notizia.';
+
+  @override
+  String get tourChatTitle => 'Chiedi di qualsiasi notizia';
+
+  @override
+  String get tourChatBody =>
+      'Tocca qui e BlyFt Assistant risponde alle tue domande sulla notizia.';
 }

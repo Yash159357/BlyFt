@@ -1387,4 +1387,45 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get reviewNoScore => 'Not scored';
+
+  @override
+  String get tourSkip => 'Пропустить';
+
+  @override
+  String get tourDone => 'Начать чтение';
+
+  @override
+  String get tourSwipeUpTitle => 'Смахните вверх — следующая новость';
+
+  @override
+  String get tourSwipeUpBody =>
+      'Одна новость на экран. Листайте, чтобы быть в курсе.';
+
+  @override
+  String get tourSwipeRightTitle => 'Смахните вправо — ещё больше';
+
+  @override
+  String get tourSwipeRightBody =>
+      'Темы, закладки и настройки — в одно движение.';
+
+  @override
+  String get tourCredibilityTitle => 'Насколько это достоверно?';
+
+  @override
+  String get tourCredibilityBody =>
+      'Каждая новость получает оценку по числу независимых изданий, которые её подтверждают. Нажмите, чтобы узнать, как мы проверяли.';
+
+  @override
+  String get tourSaveTitle => 'Сохранить на потом';
+
+  @override
+  String get tourSaveBody =>
+      'Нажмите на заголовок, чтобы добавить новость в закладки.';
+
+  @override
+  String get tourChatTitle => 'Спросите о любой новости';
+
+  @override
+  String get tourChatBody =>
+      'Нажмите здесь, и BlyFt Assistant ответит на ваши вопросы о ней.';
 }

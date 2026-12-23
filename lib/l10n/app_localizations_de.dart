@@ -1397,4 +1397,45 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get reviewNoScore => 'Not scored';
+
+  @override
+  String get tourSkip => 'Überspringen';
+
+  @override
+  String get tourDone => 'Los geht\'s';
+
+  @override
+  String get tourSwipeUpTitle => 'Nach oben wischen für die nächste Meldung';
+
+  @override
+  String get tourSwipeUpBody =>
+      'Eine Meldung pro Bildschirm. Weiterwischen und schnell informiert sein.';
+
+  @override
+  String get tourSwipeRightTitle => 'Nach rechts wischen für mehr';
+
+  @override
+  String get tourSwipeRightBody =>
+      'Themen, Lesezeichen und Einstellungen sind nur einen Wisch entfernt.';
+
+  @override
+  String get tourCredibilityTitle => 'Wie glaubwürdig ist das?';
+
+  @override
+  String get tourCredibilityBody =>
+      'Jede Meldung erhält eine Bewertung danach, wie viele unabhängige Medien sie bestätigen. Tippe darauf, um zu sehen, wie wir geprüft haben.';
+
+  @override
+  String get tourSaveTitle => 'Für später speichern';
+
+  @override
+  String get tourSaveBody =>
+      'Tippe auf die Überschrift, um eine Meldung zu speichern.';
+
+  @override
+  String get tourChatTitle => 'Frag zu jeder Meldung';
+
+  @override
+  String get tourChatBody =>
+      'Tippe hier und der BlyFt Assistant beantwortet deine Fragen dazu.';
 }

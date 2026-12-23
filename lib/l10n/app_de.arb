@@ -332,5 +332,17 @@
   "pleaseEnterReason": "Bitte geben Sie einen Grund ein (max. 50 Zeichen)",
   "maxAllowed50Chars": "Maximal 50 Zeichen erlaubt",
   "pleaseSpecifyMax50": "Bitte angeben (max. 50 Zeichen)",
-  "failedToGetResponse": "Antwort konnte nicht abgerufen werden"
+  "failedToGetResponse": "Antwort konnte nicht abgerufen werden",
+  "tourSkip": "Überspringen",
+  "tourDone": "Los geht's",
+  "tourSwipeUpTitle": "Nach oben wischen für die nächste Meldung",
+  "tourSwipeUpBody": "Eine Meldung pro Bildschirm. Weiterwischen und schnell informiert sein.",
+  "tourSwipeRightTitle": "Nach rechts wischen für mehr",
+  "tourSwipeRightBody": "Themen, Lesezeichen und Einstellungen sind nur einen Wisch entfernt.",
+  "tourCredibilityTitle": "Wie glaubwürdig ist das?",
+  "tourCredibilityBody": "Jede Meldung erhält eine Bewertung danach, wie viele unabhängige Medien sie bestätigen. Tippe darauf, um zu sehen, wie wir geprüft haben.",
+  "tourSaveTitle": "Für später speichern",
+  "tourSaveBody": "Tippe auf die Überschrift, um eine Meldung zu speichern.",
+  "tourChatTitle": "Frag zu jeder Meldung",
+  "tourChatBody": "Tippe hier und der BlyFt Assistant beantwortet deine Fragen dazu."
 }

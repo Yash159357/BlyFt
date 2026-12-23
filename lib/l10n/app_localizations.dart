@@ -2673,6 +2673,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not scored'**
   String get reviewNoScore;
+
+  /// No description provided for @tourSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get tourSkip;
+
+  /// No description provided for @tourDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Start reading'**
+  String get tourDone;
+
+  /// No description provided for @tourSwipeUpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe up for the next story'**
+  String get tourSwipeUpTitle;
+
+  /// No description provided for @tourSwipeUpBody.
+  ///
+  /// In en, this message translates to:
+  /// **'One story per screen. Keep swiping to catch up fast.'**
+  String get tourSwipeUpBody;
+
+  /// No description provided for @tourSwipeRightTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe right for more'**
+  String get tourSwipeRightTitle;
+
+  /// No description provided for @tourSwipeRightBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Topics, bookmarks and settings are one swipe away.'**
+  String get tourSwipeRightBody;
+
+  /// No description provided for @tourCredibilityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How credible is it?'**
+  String get tourCredibilityTitle;
+
+  /// No description provided for @tourCredibilityBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Every story gets a score based on how many independent outlets confirm it. Tap it to see how we checked.'**
+  String get tourCredibilityBody;
+
+  /// No description provided for @tourSaveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Save it for later'**
+  String get tourSaveTitle;
+
+  /// No description provided for @tourSaveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the headline to bookmark a story.'**
+  String get tourSaveBody;
+
+  /// No description provided for @tourChatTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask about any story'**
+  String get tourChatTitle;
+
+  /// No description provided for @tourChatBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap here and BlyFt Assistant answers your questions about it.'**
+  String get tourChatBody;
 }
 
 class _AppLocalizationsDelegate

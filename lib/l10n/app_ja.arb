@@ -345,5 +345,17 @@
   "pleaseEnterReason": "理由を入力してください（最大50文字）",
   "maxAllowed50Chars": "最大50文字まで許可されています",
   "pleaseSpecifyMax50": "指定してください（最大50文字）",
-  "failedToGetResponse": "応答を取得できませんでした"
+  "failedToGetResponse": "応答を取得できませんでした",
+  "tourSkip": "スキップ",
+  "tourDone": "読み始める",
+  "tourSwipeUpTitle": "上にスワイプで次のニュース",
+  "tourSwipeUpBody": "1画面に1つのニュース。スワイプしてすばやくチェック。",
+  "tourSwipeRightTitle": "右にスワイプでその他",
+  "tourSwipeRightBody": "トピック、ブックマーク、設定にすぐアクセス。",
+  "tourCredibilityTitle": "どのくらい信頼できる？",
+  "tourCredibilityBody": "各ニュースには、独立したメディアがいくつ裏付けているかに基づくスコアが付きます。タップすると確認方法が見られます。",
+  "tourSaveTitle": "あとで読む",
+  "tourSaveBody": "見出しをタップするとブックマークできます。",
+  "tourChatTitle": "ニュースについて質問",
+  "tourChatBody": "ここをタップすると、BlyFt Assistant がそのニュースについての質問に答えます。"
 }

@@ -1365,4 +1365,41 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get reviewNoScore => 'Not scored';
+
+  @override
+  String get tourSkip => 'スキップ';
+
+  @override
+  String get tourDone => '読み始める';
+
+  @override
+  String get tourSwipeUpTitle => '上にスワイプで次のニュース';
+
+  @override
+  String get tourSwipeUpBody => '1画面に1つのニュース。スワイプしてすばやくチェック。';
+
+  @override
+  String get tourSwipeRightTitle => '右にスワイプでその他';
+
+  @override
+  String get tourSwipeRightBody => 'トピック、ブックマーク、設定にすぐアクセス。';
+
+  @override
+  String get tourCredibilityTitle => 'どのくらい信頼できる？';
+
+  @override
+  String get tourCredibilityBody =>
+      '各ニュースには、独立したメディアがいくつ裏付けているかに基づくスコアが付きます。タップすると確認方法が見られます。';
+
+  @override
+  String get tourSaveTitle => 'あとで読む';
+
+  @override
+  String get tourSaveBody => '見出しをタップするとブックマークできます。';
+
+  @override
+  String get tourChatTitle => 'ニュースについて質問';
+
+  @override
+  String get tourChatBody => 'ここをタップすると、BlyFt Assistant がそのニュースについての質問に答えます。';
 }

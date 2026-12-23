@@ -345,5 +345,17 @@
   "pleaseEnterReason": "Inserisci un motivo (max 50 caratteri)",
   "maxAllowed50Chars": "Massimo consentito: 50 caratteri",
   "pleaseSpecifyMax50": "Specifica (max 50 caratteri)",
-  "failedToGetResponse": "Impossibile ottenere risposta"
+  "failedToGetResponse": "Impossibile ottenere risposta",
+  "tourSkip": "Salta",
+  "tourDone": "Inizia a leggere",
+  "tourSwipeUpTitle": "Scorri in alto per la notizia successiva",
+  "tourSwipeUpBody": "Una notizia per schermata. Continua a scorrere per restare aggiornato.",
+  "tourSwipeRightTitle": "Scorri a destra per altro",
+  "tourSwipeRightBody": "Argomenti, preferiti e impostazioni a portata di gesto.",
+  "tourCredibilityTitle": "Quanto è credibile?",
+  "tourCredibilityBody": "Ogni notizia riceve un punteggio in base a quante testate indipendenti la confermano. Toccalo per vedere come l'abbiamo verificata.",
+  "tourSaveTitle": "Salvala per dopo",
+  "tourSaveBody": "Tocca il titolo per salvare una notizia.",
+  "tourChatTitle": "Chiedi di qualsiasi notizia",
+  "tourChatBody": "Tocca qui e BlyFt Assistant risponde alle tue domande sulla notizia."
 }
